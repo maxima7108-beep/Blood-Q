@@ -28,7 +28,7 @@
       rooms: rooms,
       startNumber: 1,
       avgServiceMin: 4,
-      priorityEnabled: true,
+      priorityEnabled: false,
       allowSteal: true,
       voice: true,
       autoPrint: true,

@@ -28,7 +28,7 @@
       rooms: rooms,
       startNumber: 1,
       avgServiceMin: 4,
-      priorityEnabled: true,
+      priorityEnabled: false,
       allowSteal: true,
       voice: true,
       autoPrint: true,
@@ -232,9 +232,14 @@ const Q = globalThis.QCore;
 const ROOM_ACTIONS = { next: 1, recall: 1, done: 1, noshow: 1, pause: 1, callId: 1 };
 const ADMIN_ACTIONS = { settings: 1, reset: 1 };
 
+// رمز كل غرفة = رقمها (غرفة 1 = 1 ... غرفة 6 = 6)
+function validRoom(s, room, key) {
+  const r = parseInt(room, 10);
+  return r >= 1 && r <= s.settings.roomCount && Q.normPin(key) === String(r);
+}
 function pub(s) {
   const c = JSON.parse(JSON.stringify(s));
-  delete c.settings.pin; delete c.settings.roomKey;
+  delete c.settings.pin; delete c.settings.roomKey; delete c.settings._pv;
   c.secure = true; c.transport = 'ws';
   return c;
 }
@@ -255,7 +260,8 @@ export class Queue {
     }
     const out = Q.reduce(s, { type: 'noop' });
     this.state = out.state;
-    if (!this.state.settings.roomKey) this.state.settings.roomKey = String(this.env.ROOM_KEY || '0000');
+    const pv = String(this.env.PIN_VERSION || '1');
+    if (this.state.settings._pv !== pv) { if (this.env.ADMIN_PIN) this.state.settings.pin = String(this.env.ADMIN_PIN); this.state.settings.priorityEnabled = false; this.state.settings._pv = pv; await this.save(); }
     return this.state;
   }
   async save() { await this.ctx.storage.put('state', this.state); }
@@ -280,13 +286,13 @@ export class Queue {
       const b = await req.json().catch(() => ({}));
       return J({
         admin: b.pin != null && Q.normPin(b.pin) === Q.normPin(s.settings.pin),
-        room: b.roomKey != null && Q.normPin(b.roomKey) === Q.normPin(s.settings.roomKey)
+        room: b.roomKey != null && validRoom(s, b.room, b.roomKey)
       });
     }
     if (p === '/api/action' && req.method === 'POST') {
       const a = await req.json().catch(() => null);
       if (!a || typeof a.type !== 'string') return J({ error: 'طلب غير صالح' }, 400);
-      if (ROOM_ACTIONS[a.type] && Q.normPin(a.key) !== Q.normPin(s.settings.roomKey)) return J({ error: 'رمز الغرف غير صحيح', auth: 'room', state: pub(s) }, 401);
+      if (ROOM_ACTIONS[a.type] && !validRoom(s, a.room, a.key)) return J({ error: 'رمز الغرفة غير صحيح', auth: 'room', state: pub(s) }, 401);
       if (ADMIN_ACTIONS[a.type] && Q.normPin(a.pin) !== Q.normPin(s.settings.pin)) return J({ error: 'الرقم السري غير صحيح', auth: 'admin', state: pub(s) }, 401);
       if (a.type === 'issue') { const now = Date.now(); if (now - this.lastIssue < 700) return J({ error: 'لحظة من فضلك… حاول مرة ثانية', state: pub(s) }, 429); this.lastIssue = now; }
       if (a.type === 'settings' && a.settings) {

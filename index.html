@@ -352,7 +352,7 @@ input,textarea,select{font-family:inherit}
       rooms: rooms,
       startNumber: 1,
       avgServiceMin: 4,
-      priorityEnabled: true,
+      priorityEnabled: false,
       allowSteal: true,
       voice: true,
       autoPrint: true,
@@ -553,7 +553,7 @@ input,textarea,select{font-family:inherit}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.4';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -662,11 +662,11 @@ const Sync = {
   async dispatch(action) {
     if (this.mode === 'server') {
       try {
-        if (this.secure && action.key == null) { try { action.key = localStorage.getItem('bq_room_key') || ''; } catch (e) {} }
+        if (this.secure && action.key == null && action.room) { try { action.key = localStorage.getItem('bq_room_key_' + action.room) || ''; } catch (e) {} }
         const r = await fetch('api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action) });
         const j = await r.json();
         if (j.state) { this.state = j.state; this.emit(); }
-        if (j.auth === 'room') { try { localStorage.removeItem('bq_room_key'); } catch (e) {} setTimeout(route, 1200); }
+        if (j.auth === 'room') { try { localStorage.removeItem('bq_room_key_' + action.room); } catch (e) {} setTimeout(route, 1200); }
         if (j.auth === 'admin') { SS.del('bq_pin'); setTimeout(route, 1200); }
         return j;
       } catch (e) { return { error: 'تعذر الاتصال بالخادم' }; }
@@ -832,7 +832,6 @@ function viewKiosk() {
       <div class="k-title">أهلاً بك 👋 اضغط للحصول على رقم الانتظار</div>
       <div class="k-sub">سيتم تحديد غرفة السحب تلقائياً وطباعة تذكرتك</div>
       <button class="big-btn" id="kbtn">${IC.drop}<b>احصل على رقم</b><small>Take a number</small></button>
-      <button class="prio-btn" id="kprio">${IC.heart.replace('<svg', '<svg width="30" height="30"')}<div>تذكرة أولوية<br><span>كبار السن • الحوامل • ذوو الإعاقة</span></div></button>
     </div>
     <div class="k-foot"><div class="pill">${IC.users.replace('<svg', '<svg width="24" height="24"')} في الانتظار الآن <b id="kw">0</b></div><div class="pill">الغرف العاملة <div class="room-dots" id="kr"></div></div></div>
     <div class="t-ov" id="tov"></div>
@@ -848,7 +847,6 @@ function viewKiosk() {
     const b = $('#kbtn'); b.disabled = !open.length;
     b.querySelector('b').textContent = open.length ? 'احصل على رقم' : 'الخدمة متوقفة';
     b.querySelector('small').textContent = open.length ? 'Take a number' : 'لا توجد غرف متاحة حالياً';
-    $('#kprio').style.display = s.settings.priorityEnabled && open.length ? '' : 'none';
   };
   draw(Sync.state); subscribe(draw);
   every(1000, () => { const n = new Date(); $('#kt').textContent = fT.format(n); $('#kd').textContent = fG.format(n) + ' • ' + fH.format(n); });
@@ -860,7 +858,6 @@ function viewKiosk() {
     setTimeout(() => (busy = false), 1500);
   };
   $('#kbtn').onclick = () => take(false);
-  $('#kprio').onclick = () => take(true);
   let hideT;
   function showTicket(res) {
     const s = Sync.state, t = res.ticket, d = new Date(t.createdAt);
@@ -989,9 +986,9 @@ function viewRoom(room) {
     return;
   }
   if (Sync.secure) {
-    let k = null; try { k = localStorage.getItem('bq_room_key'); } catch (e) {}
-    if (!k) return keypadGate(s0, 'رمز أجهزة الغرف', 'أدخل رمز الغرف مرة وحدة على هذا الجهاز (تجده في لوحة الإدارة)', async (v) => {
-      const j = await serverAuth({ roomKey: v }); if (j.room) { try { localStorage.setItem('bq_room_key', v); } catch (e) {} return true; } return false;
+    let k = null; try { k = localStorage.getItem('bq_room_key_' + room); } catch (e) {}
+    if (!k) return keypadGate(s0, 'رمز غرفة السحب ' + room, 'أدخل رمز هذه الغرفة مرة وحدة على هذا الجهاز', async (v) => {
+      const j = await serverAuth({ roomKey: v, room }); if (j.room) { try { localStorage.setItem('bq_room_key_' + room, v); } catch (e) {} return true; } return false;
     });
   }
   document.title = 'غرفة ' + room + ' — سحب الدم';
@@ -1106,10 +1103,9 @@ function viewAdmin() {
     <div class="f"><label>رقم البداية للتذاكر</label><input id="s_startNumber" type="number" min="1" value="${S.startNumber}"></div>
     <div class="f"><label>متوسط مدة السحب (دقيقة) — لحساب الانتظار المتوقع</label><input id="s_avgServiceMin" type="number" min="1" max="60" value="${S.avgServiceMin}"></div>
     <div class="f"><label>الرقم السري للإدارة${Sync.secure ? ' (اتركه فاضي إذا ما تبي تغيّره)' : ''}</label><input id="s_pin" type="password" inputmode="numeric" value="${esc(S.pin || '')}"></div>
-    ${Sync.secure ? `<div class="f"><label>رمز أجهزة الغرف (اتركه فاضي إذا ما تبي تغيّره)</label><input id="s_roomKey" type="password" inputmode="numeric" placeholder="••••"></div>` : ''}
+
     <div class="f full"><label>شريط الإرشادات في شاشة النداء</label><textarea id="s_ticker">${esc(S.ticker)}</textarea></div>
     <div class="f full" style="gap:12px">
-      <label class="switch"><input type="checkbox" id="s_priorityEnabled" ${S.priorityEnabled ? 'checked' : ''}><i></i>تفعيل تذاكر الأولوية (P)</label>
       <label class="switch"><input type="checkbox" id="s_allowSteal" ${S.allowSteal ? 'checked' : ''}><i></i>الغرفة الشاغرة تسحب أقدم مريض من الغرف الأخرى إذا فرغت قائمتها</label>
       <label class="switch"><input type="checkbox" id="s_voice" ${S.voice ? 'checked' : ''}><i></i>النداء الصوتي بالعربي في شاشة النداء</label>
       <label class="switch"><input type="checkbox" id="s_autoPrint" ${S.autoPrint ? 'checked' : ''}><i></i>طباعة التذكرة تلقائياً</label>
@@ -1119,7 +1115,7 @@ function viewAdmin() {
     const g = (k) => $('#s_' + k);
     const ns = { hospital: g('hospital').value.trim(), dept: g('dept').value.trim(), roomCount: +g('roomCount').value, startNumber: +g('startNumber').value || 1,
       avgServiceMin: +g('avgServiceMin').value || 4, pin: P(g('pin').value) || (Sync.secure ? '' : '1234'), roomKey: g('roomKey') ? P(g('roomKey').value) : undefined, ticker: g('ticker').value.trim(),
-      priorityEnabled: g('priorityEnabled').checked, allowSteal: g('allowSteal').checked, voice: g('voice').checked, autoPrint: g('autoPrint').checked, autoReset: g('autoReset').checked };
+      allowSteal: g('allowSteal').checked, voice: g('voice').checked, autoPrint: g('autoPrint').checked, autoReset: g('autoReset').checked };
     const r = await Sync.dispatch({ type: 'settings', settings: ns, pin: pin() });
     if (r.error) return toast(r.error, true);
     if (ns.pin) SS.set('bq_pin', P(ns.pin)); toast('تم حفظ الإعدادات ✓'); drawLinks(Sync.state);
@@ -1165,7 +1161,7 @@ function viewAdmin() {
     $('#rtog').querySelectorAll('.rt').forEach((b) => (b.onclick = () => { const r = +b.dataset.r; setRooms((i, o) => (i === r ? !o : o)); }));
     const st = QCore.stats(s);
     $('#akp').innerHTML = [['التذاكر الصادرة', st.issued, '#0f766e'], ['تمت خدمتهم', st.done, '#047857'], ['في الانتظار', st.waiting, '#b45309'], ['لم يحضر', st.noshow, '#be123c'],
-      ['قيد الخدمة', st.serving, '#0369a1'], ['تذاكر أولوية', st.priority, '#be123c'], ['متوسط الانتظار (د)', fmtMin(st.avgWait), '#0f766e'], ['متوسط السحب (د)', fmtMin(st.avgService), '#0f766e']]
+      ['قيد الخدمة', st.serving, '#0369a1'], ['متوسط الانتظار (د)', fmtMin(st.avgWait), '#0f766e'], ['متوسط السحب (د)', fmtMin(st.avgService), '#0f766e']]
       .map(([l, v, c]) => `<div class="kpi"><b style="color:${c}">${v}</b><span>${l}</span></div>`).join('');
     const hours = []; for (let x = 6; x <= 22; x++) hours.push(x);
     const mx = Math.max(1, ...hours.map((x) => st.hourly[x] || 0));
