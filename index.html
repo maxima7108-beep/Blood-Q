@@ -306,6 +306,9 @@ input,textarea,select{font-family:inherit}
 .keypad button{font-family:var(--num);font-size:26px;font-weight:700;padding:16px 0;border-radius:16px;background:#eef6f5;color:var(--lt-ink);transition:.12s}
 .keypad button:active{transform:scale(.94);background:#ccfbf1}
 .keypad button.ok{background:#0f766e;color:#fff}
+#tgcard .adm-grid>div{min-width:0}
+#tgcard .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#tgcard .f input{width:100%;min-width:0}
 .note{font-size:13.5px;color:var(--lt-muted);line-height:1.8}
 @media (max-width:900px){.room-grid{grid-template-columns:1fr}.span7,.span5,.span6{grid-column:span 12}.form{grid-template-columns:1fr}.akpis{grid-template-columns:repeat(2,1fr)}}
 
@@ -561,7 +564,7 @@ input,textarea,select{font-family:inherit}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1103,6 +1106,7 @@ function viewAdmin() {
     <div class="card span5"><div class="h2">🔗 روابط الأجهزة</div><div class="links" id="links"></div>
       <p class="note" style="margin-top:12px" id="modeNote"></p>
       <div class="h2" style="margin-top:22px;color:#be123c">منطقة الخطر</div><p class="note">تصفير الأرقام يحذف طابور اليوم ويبدأ الترقيم من جديد (يحدث تلقائياً كل يوم جديد).</p><button class="btn d" id="reset" style="margin-top:10px">تصفير طابور اليوم</button></div>
+    ${Sync.secure ? `<div class="card span12" id="tgcard"><div class="h2"><span>🔔 تنبيهات المسؤولين (تيليجرام)</span><span id="tglvl"></span></div><div id="tgbody" class="note">جاري التحميل…</div></div>` : ''}
   </div></div>${cornerHTML()}</div>`;
 
   const S = s0.settings;
@@ -1160,6 +1164,67 @@ function viewAdmin() {
       : '⚠️ تعمل الآن في <b>وضع جهاز واحد</b>: التزامن فقط بين النوافذ على نفس الجهاز والمتصفح (مثلاً: شاشة لمس + تلفاز موصول بنفس الكمبيوتر). لتشغيل عدة أجهزة على الشبكة شغّل ملف <b>Start_Server.bat</b> وافتح العنوان الذي يظهر.';
   }
   drawLinks(s0);
+  if (Sync.secure) initTg();
+  function initTg() {
+    const call = async (path, body) => {
+      const r = await fetch('api/tg/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pin: pin() }, body || {})) });
+      const j = await r.json().catch(() => ({ error: 'تعذر الاتصال' }));
+      if (j.error) toast(j.error, true);
+      return j;
+    };
+    const lvlBadge = (l) => l === 2 ? '<span class="badge" style="font-size:14px">🔴 حرج</span>' : l === 1 ? '<span class="badge mv" style="font-size:14px">🟠 مرتفع</span>' : '<span class="badge" style="background:#dcfce7;color:#166534;font-size:14px">🟢 طبيعي</span>';
+    let showToken = false;
+    const render = (j) => {
+      if (!j || j.error) return;
+      const body = $('#tgbody'); if (!body) return;
+      const S = Sync.state.settings, e = j.eval || {};
+      $('#tglvl').innerHTML = lvlBadge(e.level || 0);
+      if (!j.connected || showToken) {
+        body.innerHTML = `<div class="banner" style="background:#f0fdfa;border-color:#99f6e4;color:#0b2c35;display:block;font-weight:500;line-height:2">
+          <b>ربط البوت (مرة وحدة):</b><br>1) افتح تيليجرام وابحث عن <b>@BotFather</b> واضغط Start.<br>2) أرسل <code dir="ltr">/newbot</code> واختر اسم مثل «تنبيهات سحب الدم» واسم مستخدم ينتهي بـ bot.<br>3) بيعطيك <b>رمز البوت (Token)</b> — انسخه والصقه هنا. لا ترسله لأي أحد.</div>
+          <div class="row"><input id="tgtoken" type="password" placeholder="الصق رمز البوت هنا" style="flex:1;min-width:260px;border:1.5px solid #dbe7e9;border-radius:12px;padding:11px 13px;font-size:15px;direction:ltr"><button class="btn p" id="tgsave">ربط البوت</button>${j.connected ? '<button class="btn" id="tgcancel">إلغاء</button>' : ''}</div>`;
+        $('#tgsave').onclick = async () => { const v = $('#tgtoken').value.trim(); if (!v) return; const r = await call('config', { token: v }); if (r.ok) { showToken = false; toast('تم ربط البوت @' + r.bot + ' ✓'); render(r); } };
+        if ($('#tgcancel')) $('#tgcancel').onclick = () => { showToken = false; render(j); };
+        return;
+      }
+      const rec = j.recipients.map((r) => `<div class="qi"><div><b style="font-size:17px;font-family:inherit">${esc(r.name)}</b>${r.tg ? `<span class="badge rm">${esc(r.tg)}</span>` : ''}</div><button class="btn d" data-rm="${r.chatId}" style="padding:7px 12px">حذف</button></div>`).join('') || '<div class="note">لا يوجد مستلمون بعد — أنشئ رابط دعوة لكل مسؤول.</div>';
+      const inv = j.invites.map((v) => `<div class="qi" style="flex-wrap:wrap;gap:8px"><div><b style="font-size:15px;font-family:inherit">${esc(v.name)}</b> <span class="note">بانتظار التسجيل</span></div><div class="row"><code dir="ltr" style="font-size:12px">${esc(v.link)}</code><button class="btn" data-cp="${esc(v.link)}" style="padding:6px 12px">نسخ</button><button class="btn" data-cancel="${esc(v.name)}" style="padding:6px 12px">إلغاء</button></div></div>`).join('');
+      body.innerHTML = `<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+          <div class="kpi"><b>${e.n || 0}</b><span>في الصالة</span></div><div class="kpi"><b>${e.rooms || 0}</b><span>غرف عاملة</span></div>
+          <div class="kpi"><b>${e.eta >= 999 ? '—' : Math.round(e.eta || 0)}</b><span>الانتظار المتوقع (د)</span></div><div class="kpi"><b>${(e.avg || 0).toFixed(1)}</b><span>متوسط السحب (د)</span></div></div>
+        <div class="adm-grid" style="gap:18px">
+          <div class="span6"><div class="h2" style="font-size:16px">المستلمون (${j.recipients.length})</div><div class="qlist">${rec}</div>
+            ${inv ? `<div class="h2" style="font-size:15px;margin-top:14px">دعوات معلّقة</div><div class="qlist">${inv}</div>` : ''}
+            <div class="row" style="margin-top:12px"><input id="tgname" placeholder="اسم المسؤول (مثال: رئيس قسم المختبر)" style="flex:1;min-width:200px;border:1.5px solid #dbe7e9;border-radius:12px;padding:10px 12px;font-size:15px"><button class="btn p" id="tginv">إنشاء رابط دعوة</button></div>
+            <p class="note" style="margin-top:8px">أرسل رابط الدعوة للمسؤول بشكل خاص. الرابط صالح 72 ساعة ولشخص واحد فقط. بعد ما يضغطه ويضغط <b>Start</b> يتسجّل تلقائياً.</p></div>
+          <div class="span6"><div class="h2" style="font-size:16px">قواعد التنبيه</div>
+            <div class="form" style="grid-template-columns:1fr 1fr">
+              <div class="f full"><label class="switch"><input type="checkbox" id="a_en" ${S.alertEnabled !== false ? 'checked' : ''}><i></i>تفعيل التنبيهات التلقائية</label></div>
+              <div class="f"><label>🟠 تنبيه عند انتظار متوقع (دقيقة)</label><input id="a_warn" type="number" min="5" value="${S.alertWarn || 30}"></div>
+              <div class="f"><label>🔴 حرج عند انتظار متوقع (دقيقة)</label><input id="a_crit" type="number" min="10" value="${S.alertCrit || 60}"></div>
+              <div class="f"><label>تحديث كل (دقيقة) — مرتفع</label><input id="a_ev" type="number" min="5" value="${S.alertEvery || 15}"></div>
+              <div class="f"><label>تحديث كل (دقيقة) — حرج</label><input id="a_evc" type="number" min="5" value="${S.alertEveryCrit || 10}"></div>
+            </div>
+            <div class="row" style="margin-top:12px"><button class="btn p" id="a_save">حفظ القواعد</button><button class="btn" id="tgtest">🧪 رسالة تجريبية</button><button class="btn" id="tgstat">📊 إرسال الحالة الآن</button></div>
+            <p class="note" style="margin-top:10px">الانتظار المتوقع = عدد المنتظرين ÷ الغرف العاملة × متوسط مدة السحب اليوم. البوت: <b dir="ltr">@${esc(j.bot)}</b> — <a href="#" id="tgchange" style="color:#0f766e">تغيير البوت</a></p></div>
+        </div>`;
+      body.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => { if (!confirm('حذف هذا المستلم من التنبيهات؟')) return; render(await call('remove', { chatId: b.dataset.rm })); }));
+      body.querySelectorAll('[data-cancel]').forEach((b) => (b.onclick = async () => render(await call('cancel', { name: b.dataset.cancel }))));
+      body.querySelectorAll('[data-cp]').forEach((b) => (b.onclick = () => { try { navigator.clipboard.writeText(b.dataset.cp); toast('تم نسخ الرابط'); } catch (e) {} }));
+      $('#tginv').onclick = async () => { const n = $('#tgname').value.trim(); if (!n) return toast('اكتب اسم المسؤول', true); const r = await call('invite', { name: n }); if (r.ok) { render(r); try { navigator.clipboard.writeText(r.link); toast('تم إنشاء الرابط ونسخه ✓'); } catch (e) { toast('تم إنشاء الرابط ✓'); } } };
+      $('#tgtest').onclick = async () => { const r = await call('test'); if (r.ok) toast('تم الإرسال إلى ' + r.sent + ' مستلم'); };
+      $('#tgstat').onclick = async () => { const r = await call('status'); if (r.ok) toast('تم الإرسال إلى ' + r.sent + ' مستلم'); };
+      $('#tgchange').onclick = (ev) => { ev.preventDefault(); showToken = true; render(j); };
+      $('#a_save').onclick = async () => {
+        const ns = { alertEnabled: $('#a_en').checked, alertWarn: +$('#a_warn').value || 30, alertCrit: +$('#a_crit').value || 60, alertEvery: +$('#a_ev').value || 15, alertEveryCrit: +$('#a_evc').value || 10 };
+        if (ns.alertCrit <= ns.alertWarn) return toast('حد «حرج» لازم يكون أكبر من حد «تنبيه»', true);
+        const r = await Sync.dispatch({ type: 'settings', settings: ns, pin: pin() }); if (!r.error) { toast('تم حفظ قواعد التنبيه ✓'); render(await call('info')); } else toast(r.error, true);
+      };
+    };
+    call('info').then(render);
+    const t = setInterval(async () => { if (document.activeElement && /INPUT/.test(document.activeElement.tagName)) return; render(await call('info')); }, 30000);
+    cleanup.push(() => clearInterval(t));
+  }
   const draw = (s) => {
     $('#ab').innerHTML = brandHTML(s, ' • لوحة الإدارة • الإصدار ' + APP_VERSION);
     $('#aconn').innerHTML = connBadge();
