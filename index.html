@@ -182,6 +182,7 @@ input,textarea,select{font-family:inherit}
 .rc.hot{background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c);animation:hot 1.1s ease-in-out 6}
 @keyframes hot{50%{box-shadow:0 0 0 .5vh var(--c),0 0 6vh var(--c);transform:scale(1.015)}}
 .d-stats{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:1.6vw}
+.dsp.nostats{grid-template-rows:auto 1fr auto}
 .st{display:flex;align-items:center;gap:1.6vh;padding:1.5vh 2vh}
 .st .si{width:6vh;height:6vh;border-radius:1.8vh;display:grid;place-items:center;flex:none}
 .st .si svg{width:3vh;height:3vh}
@@ -192,6 +193,8 @@ input,textarea,select{font-family:inherit}
 .ticker{position:relative;height:5.2vh;overflow:hidden;border-radius:1.6vh;background:linear-gradient(90deg,rgba(20,184,166,.22),rgba(251,113,133,.15));border:1px solid rgba(255,255,255,.1)}
 .ticker .tt{position:absolute;left:0;top:50%;white-space:nowrap;font-size:2.5vh;transform:translate(-100%,-50%);animation:tick 40s linear infinite}
 @keyframes tick{from{transform:translate(-100%,-50%)}to{transform:translate(100vw,-50%)}}
+.ticker .tt{display:flex;align-items:center}
+.tk-sep{display:inline-block;width:1.1vh;height:1.1vh;border-radius:50%;background:#fb7185;margin:0 7vh;flex:none;box-shadow:0 0 1.5vh rgba(251,113,133,.6)}
 .ticker .tag{position:absolute;right:0;top:0;bottom:0;z-index:2;background:#fb7185;display:flex;align-items:center;padding:0 2vh;font-size:2.2vh}
 .call-ov{--c:#0f766e;position:fixed;inset:0;z-index:80;font-family:'MBA','Tajawal',sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4vh;background:radial-gradient(circle at 50% 45%,var(--c) 0%,color-mix(in srgb,var(--c) 55%,#041f2b) 45%,#041f2b 85%),#041f2b;opacity:0;pointer-events:none;transition:opacity .45s;color:#fff}
 .call-ov.on{opacity:1}
@@ -662,7 +665,7 @@ input,textarea,select{font-family:inherit}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -692,6 +695,8 @@ const fT = mkFmt('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
 const fTs = mkFmt('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const mins = (ms) => Math.max(0, Math.round(ms / 60000));
 const fmtMin = (m) => Math.round(m);
+/* خيارات العرض للمراجعين (من الإدارة). الافتراضي: مخفي، ما عدا «تمت خدمتهم اليوم» */
+const SHOW = (s, k) => { const v = s.settings[k]; return k === 'dspDone' ? v !== false : v === true; };
 let toastT;
 function toast(msg, err) {
   const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : '');
@@ -987,7 +992,7 @@ function viewKiosk() {
       <div class="k-sub">سيتم تحديد غرفة السحب تلقائياً وطباعة تذكرتك</div>
       <button class="big-btn" id="kbtn">${IC.drop}<b>احصل على رقم</b><small>Take a number</small></button>
     </div>
-    <div class="k-foot"><div class="pill">${IC.users.replace('<svg', '<svg width="24" height="24"')} في الانتظار الآن <b id="kw">0</b></div><div class="pill">الغرف العاملة <div class="room-dots" id="kr"></div></div></div>
+    <div class="k-foot" id="kfoot"><div class="pill" id="kpw">${IC.users.replace('<svg', '<svg width="24" height="24"')} في الانتظار الآن <b id="kw">0</b></div><div class="pill" id="kpr">الغرف العاملة <div class="room-dots" id="kr"></div></div></div>
     <div class="t-ov" id="tov"></div>
     ${cornerHTML()}
   </div>`;
@@ -998,6 +1003,8 @@ function viewKiosk() {
     $('#kw').textContent = QCore.allWaiting(s).length;
     let dots = ''; for (let i = 1; i <= s.settings.roomCount; i++) dots += `<i class="${open.includes(i) ? 'on' : ''}">${i}</i>`;
     $('#kr').innerHTML = dots;
+    const sw = SHOW(s, 'kioskWaiting'), sr = SHOW(s, 'kioskRooms');
+    $('#kpw').style.display = sw ? '' : 'none'; $('#kpr').style.display = sr ? '' : 'none'; $('#kfoot').style.visibility = sw || sr ? '' : 'hidden';
     const b = $('#kbtn'); b.disabled = !open.length;
     b.querySelector('b').textContent = open.length ? 'احصل على رقم' : 'الخدمة متوقفة';
     b.querySelector('small').textContent = open.length ? 'Take a number' : 'لا توجد غرف متاحة حالياً';
@@ -1023,7 +1030,7 @@ function viewKiosk() {
       <div class="lbl">${t.priority ? 'رقم الأولوية' : 'رقم التذكرة'}</div>
       <div class="tnum">${esc(t.label)}</div>
       <div class="troom" style="${t.priority ? '' : 'background:' + roomColor(t.room)}">توجّه إلى غرفة السحب <span class="num">${t.room}</span></div>
-      <div class="tgrid"><div>أمامك<b>${res.ahead}</b></div><div>الانتظار المتوقع<b>${res.eta} د</b></div></div>
+      ${SHOW(s, 'ticketEta') ? `<div class="tgrid"><div>أمامك<b>${res.ahead}</b></div><div>الانتظار المتوقع<b>${res.eta} د</b></div></div>` : ''}
       <div class="tdate">${fG.format(d)} • ${fH.format(d)}<br>وقت الطباعة: <span class="num">${fTs.format(d)}</span></div>
     </div></div>
     <div class="t-msg">✓ تمت طباعة تذكرتك<small>تابع شاشة النداء — قد تُنادى من غرفة أخرى إذا أصبحت شاغرة قبل غرفتك</small></div>`;
@@ -1039,7 +1046,7 @@ function printTicket(s, res) {
   $('#print-area').innerHTML = `<div class="p-h">${esc(s.settings.hospital)}</div><div class="p-d">${esc(s.settings.dept)}</div>
     <div class="p-l">${t.priority ? 'رقم الأولوية' : 'رقم التذكرة'}</div><div class="p-n">${esc(t.label)}</div>
     <div class="p-r">غرفة السحب ${t.room}</div>
-    <div class="p-g">أمامك: ${res.ahead} &nbsp;|&nbsp; الانتظار المتوقع: حوالي ${res.eta} دقيقة<br>التاريخ: ${fGs.format(d)} م — ${fH.format(d)}<br>وقت الطباعة: ${fTs.format(d)}</div>
+    <div class="p-g">${SHOW(s, 'ticketEta') ? `أمامك: ${res.ahead} &nbsp;|&nbsp; الانتظار المتوقع: حوالي ${res.eta} دقيقة<br>` : ''}التاريخ: ${fGs.format(d)} م — ${fH.format(d)}<br>وقت الطباعة: ${fTs.format(d)}</div>
     <div class="p-f">يرجى الاحتفاظ بالتذكرة ومتابعة شاشة النداء<br>نتمنى لكم دوام الصحة والعافية</div>`;
   setTimeout(() => { try { window.print(); } catch (e) {} }, 150);
 }
@@ -1060,11 +1067,11 @@ function viewDisplay() {
       </div>
       <div class="rooms" id="rooms"></div>
     </div>
-    <div class="d-stats">
-      <div class="panel st main"><div class="si" style="background:rgba(251,191,36,.18);color:#fbbf24">${IC.users}</div><div><b id="sw">0</b><span>المنتظرون في الصالة</span></div></div>
-      <div class="panel st"><div class="si" style="background:rgba(94,234,212,.15);color:#5eead4">${IC.check}</div><div><b id="sd">0</b><span>تمت خدمتهم اليوم</span></div></div>
-      <div class="panel st"><div class="si" style="background:rgba(96,165,250,.15);color:#93c5fd">${IC.clock}</div><div><b id="sa">0</b><span>متوسط الانتظار (دقيقة)</span></div></div>
-      <div class="panel st"><div class="si" style="background:rgba(251,113,133,.15);color:#fb7185">${IC.door}</div><div><b id="so">0</b><span>الغرف العاملة</span></div></div>
+    <div class="d-stats" id="dstats">
+      <div class="panel st main" id="stw"><div class="si" style="background:rgba(251,191,36,.18);color:#fbbf24">${IC.users}</div><div><b id="sw">0</b><span>المنتظرون في الصالة</span></div></div>
+      <div class="panel st" id="std"><div class="si" style="background:rgba(94,234,212,.15);color:#5eead4">${IC.check}</div><div><b id="sd">0</b><span>تمت خدمتهم اليوم</span></div></div>
+      <div class="panel st" id="sta"><div class="si" style="background:rgba(96,165,250,.15);color:#93c5fd">${IC.clock}</div><div><b id="sa">0</b><span>متوسط الانتظار (دقيقة)</span></div></div>
+      <div class="panel st" id="sto"><div class="si" style="background:rgba(251,113,133,.15);color:#fb7185">${IC.door}</div><div><b id="so">0</b><span>الغرف العاملة</span></div></div>
     </div>
     <div class="ticker"><div class="tag">إرشادات</div><div class="tt" id="tt"></div></div>
     <div class="call-ov" id="cov"></div>
@@ -1101,9 +1108,14 @@ function viewDisplay() {
     const st = QCore.stats(s);
     $('#sw').textContent = st.waiting; $('#sd').textContent = st.done; $('#sa').textContent = fmtMin(st.avgWait);
     $('#so').textContent = QCore.openRooms(s, true).length + ' من ' + s.settings.roomCount;
+    { const vis = [['stw', 'dspWaiting', '1.3fr'], ['std', 'dspDone', '1fr'], ['sta', 'dspAvg', '1fr'], ['sto', 'dspRooms', '1fr']].filter(([id, k]) => { const on = SHOW(s, k); $('#' + id).style.display = on ? '' : 'none'; return on; });
+      const ds = $('#dstats'); ds.style.display = vis.length ? '' : 'none'; ds.style.gridTemplateColumns = vis.length >= 4 ? vis.map((v) => v[2]).join(' ') : `repeat(${vis.length}, minmax(0, 30vw))`; ds.style.justifyContent = 'center';
+      $('.dsp').classList.toggle('nostats', !vis.length); }
     if (s.lastCall && !$('#hnum').dataset.seq) setHero(s.lastCall, false);
     $('#hist').innerHTML = (s.history || []).filter((h) => !h.recall).slice(1, 5).map((h) => `<div class="hchip" style="--c:${roomColor(h.room)}"><b style="${h.priority ? 'color:#fda4af' : ''}">${esc(h.label)}</b><span>غرفة ${h.room}</span></div>`).join('') || '<span style="color:#7d9ea6;font-size:1.9vh">لا توجد نداءات سابقة بعد</span>';
-    if (tickerText !== s.settings.ticker) { tickerText = s.settings.ticker; const tt = $('#tt'); tt.textContent = tickerText; tt.style.animationDuration = Math.max(25, tickerText.length * 0.28) + 's'; }
+    if (tickerText !== s.settings.ticker) { tickerText = s.settings.ticker; const tt = $('#tt'); const parts = String(tickerText || '').split(/[.•\n]+/).map((x) => x.trim()).filter(Boolean);
+      tt.innerHTML = parts.map((x) => `<span class="tk-i">${esc(x)}</span>`).join('<i class="tk-sep"></i>');
+      tt.style.animationDuration = Math.max(25, tickerText.length * 0.28 + parts.length * 3) + 's'; }
     if (s.seq > lastSeq && s.lastCall) { queue.push({ ...s.lastCall }); lastSeq = s.seq; play(); }
     else if (s.seq < lastSeq) lastSeq = s.seq;
   }
@@ -1306,18 +1318,31 @@ function viewAdmin() {
     <div class="f"><label>متوسط مدة السحب (دقيقة) — لحساب الانتظار المتوقع</label><input id="s_avgServiceMin" type="number" min="1" max="60" value="${S.avgServiceMin}"></div>
     <div class="f"><label>الرقم السري للإدارة${Sync.secure ? ' (اتركه فاضي إذا ما تبي تغيّره)' : ''}</label><input id="s_pin" type="password" inputmode="numeric" value="${esc(S.pin || '')}"></div>
 
-    <div class="f full"><label>شريط الإرشادات في شاشة النداء</label><textarea id="s_ticker">${esc(S.ticker)}</textarea></div>
+    <div class="f full"><label>شريط الإرشادات في شاشة النداء <small style="font-weight:400;color:#5b7b83">— افصل بين كل إرشاد والثاني بنقطة (.)</small></label><textarea id="s_ticker">${esc(S.ticker)}</textarea></div>
     <div class="f full" style="gap:12px">
       <label class="switch"><input type="checkbox" id="s_allowSteal" ${S.allowSteal ? 'checked' : ''}><i></i>الغرفة الشاغرة تسحب أقدم مريض من الغرف الأخرى إذا فرغت قائمتها</label>
       <label class="switch"><input type="checkbox" id="s_voice" ${S.voice ? 'checked' : ''}><i></i>النداء الصوتي بالعربي في شاشة النداء</label>
       <label class="switch"><input type="checkbox" id="s_autoPrint" ${S.autoPrint ? 'checked' : ''}><i></i>طباعة التذكرة تلقائياً</label>
       <label class="switch"><input type="checkbox" id="s_autoReset" ${S.autoReset ? 'checked' : ''}><i></i>تصفير الأرقام تلقائياً مع بداية كل يوم</label>
+    </div>
+    <div class="f full" style="gap:12px;border-top:1px dashed #dbe7e9;padding-top:16px">
+      <label style="font-weight:800">👁️ ما يظهر للمراجعين</label>
+      <div class="note" style="margin-top:-4px">شاشة النداء:</div>
+      <label class="switch"><input type="checkbox" id="s_dspWaiting" ${SHOW({ settings: S }, 'dspWaiting') ? 'checked' : ''}><i></i>عدد المنتظرين في الصالة</label>
+      <label class="switch"><input type="checkbox" id="s_dspDone" ${SHOW({ settings: S }, 'dspDone') ? 'checked' : ''}><i></i>تمت خدمتهم اليوم</label>
+      <label class="switch"><input type="checkbox" id="s_dspAvg" ${SHOW({ settings: S }, 'dspAvg') ? 'checked' : ''}><i></i>متوسط الانتظار</label>
+      <label class="switch"><input type="checkbox" id="s_dspRooms" ${SHOW({ settings: S }, 'dspRooms') ? 'checked' : ''}><i></i>عدد الغرف العاملة</label>
+      <div class="note">شاشة التذاكر والتذكرة المطبوعة:</div>
+      <label class="switch"><input type="checkbox" id="s_ticketEta" ${SHOW({ settings: S }, 'ticketEta') ? 'checked' : ''}><i></i>«أمامك» و«الانتظار المتوقع» على التذكرة</label>
+      <label class="switch"><input type="checkbox" id="s_kioskWaiting" ${SHOW({ settings: S }, 'kioskWaiting') ? 'checked' : ''}><i></i>عدد المنتظرين أسفل شاشة التذاكر</label>
+      <label class="switch"><input type="checkbox" id="s_kioskRooms" ${SHOW({ settings: S }, 'kioskRooms') ? 'checked' : ''}><i></i>الغرف العاملة أسفل شاشة التذاكر</label>
     </div>`;
   $('#save').onclick = async () => {
     const g = (k) => $('#s_' + k);
     const ns = { hospital: g('hospital').value.trim(), dept: g('dept').value.trim(), roomCount: +g('roomCount').value, startNumber: +g('startNumber').value || 1,
       avgServiceMin: +g('avgServiceMin').value || 4, pin: P(g('pin').value) || (Sync.secure ? '' : '1234'), roomKey: g('roomKey') ? P(g('roomKey').value) : undefined, ticker: g('ticker').value.trim(),
-      allowSteal: g('allowSteal').checked, voice: g('voice').checked, autoPrint: g('autoPrint').checked, autoReset: g('autoReset').checked };
+      allowSteal: g('allowSteal').checked, voice: g('voice').checked, autoPrint: g('autoPrint').checked, autoReset: g('autoReset').checked,
+      dspWaiting: g('dspWaiting').checked, dspDone: g('dspDone').checked, dspAvg: g('dspAvg').checked, dspRooms: g('dspRooms').checked, ticketEta: g('ticketEta').checked, kioskWaiting: g('kioskWaiting').checked, kioskRooms: g('kioskRooms').checked };
     const r = await Sync.dispatch({ type: 'settings', settings: ns, pin: pin() });
     if (r.error) return toast(r.error, true);
     if (ns.pin) SS.set('bq_pin', P(ns.pin)); toast('تم حفظ الإعدادات ✓'); drawLinks(Sync.state);
