@@ -140,19 +140,20 @@ input,textarea,select{font-family:inherit}
 .panel{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);border-radius:3vh}
 .hero{--c:#14b8a6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 2vw;gap:2.2vh;position:relative;overflow:hidden}
 .hero .cap{font-size:2.8vh;color:#5eead4}
-.ringbox{position:relative;flex:none;width:31vh;height:31vh;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06) 0%,rgba(255,255,255,.02) 62%,transparent 63%)}
+.ringbox{position:relative;flex:none;width:min(31vh,22vw);height:min(31vh,22vw);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06) 0%,rgba(255,255,255,.02) 62%,transparent 63%)}
 .ringbox::before{content:"";position:absolute;inset:0;border-radius:50%;border:.8vh solid var(--c);box-shadow:0 0 4vh color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 4vh color-mix(in srgb,var(--c) 25%,transparent);animation:breathe 3.2s ease-in-out infinite}
 .ringbox::after{content:"";position:absolute;inset:-2.2vh;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 35%,transparent)}
 .ringbox i{position:absolute;inset:2.4vh;border-radius:50%;border:1px dashed rgba(255,255,255,.14)}
 @keyframes breathe{50%{box-shadow:0 0 7vh color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 5vh color-mix(in srgb,var(--c) 35%,transparent)}}
-.hero-num{position:relative;z-index:1;font-family:'RUB','MBA',sans-serif;font-size:11.5vh;line-height:1;text-shadow:0 0 5vh rgba(94,234,212,.35)}
+.hero-num{position:relative;z-index:1;font-family:'RUB','MBA',sans-serif;font-size:min(11.5vh,8vw);line-height:1;text-shadow:0 0 5vh rgba(94,234,212,.35)}
 .hero-num.pr{color:#fecdd3}
-.hero-room{display:flex;align-items:center;gap:1.6vh;background:#fff;color:#0b2c35;padding:1.2vh 1.2vh 1.2vh 2.6vh;border-radius:2.4vh;font-size:4.2vh;box-shadow:0 1.5vh 4vh rgba(0,0,0,.35)}
-.hero-room b{font-size:6vh;line-height:1;background:var(--c);color:#fff;border-radius:1.8vh;padding:.6vh 2.4vh;min-width:8vh;text-align:center}
+.hero-room{display:flex;align-items:center;gap:1.6vh;background:#fff;color:#0b2c35;padding:1.2vh 1.2vh 1.2vh 2.6vh;border-radius:2.4vh;font-size:min(3.9vh,2.2vw);white-space:nowrap;max-width:100%;flex:none;box-shadow:0 1.5vh 4vh rgba(0,0,0,.35)}
+.hero-room>span{display:flex;flex-direction:column;line-height:1.15;text-align:right}.hero-room>span small{font-size:.62em;color:#5b7b83}
+.hero-room b{font-size:min(6vh,3.6vw);line-height:1;background:var(--c);color:#fff;border-radius:1.8vh;padding:.6vh 2.4vh;min-width:8vh;text-align:center}
 .hero-room.idle{background:rgba(255,255,255,.08);color:#8fb7c0;box-shadow:none;padding:1.4vh 2.6vh;font-size:3.4vh}
 .hero.flash{animation:flash 1.2s ease 2}
 @keyframes flash{30%{box-shadow:0 0 0 .6vh var(--c),0 0 12vh var(--c)}}
-.hist{width:100%;display:flex;flex-direction:column;align-items:center;gap:.9vh;margin-top:.4vh}
+.hist{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:.9vh;margin-top:.4vh}
 .hist h5{font-size:1.9vh;color:#8fb7c0;font-weight:400}
 .hist-row{display:flex;gap:.8vw;flex-wrap:wrap;justify-content:center}
 .hchip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-right:.6vh solid var(--c);border-radius:1.2vh;padding:.7vh 1.3vh;font-size:2vh;display:flex;gap:.8vh;align-items:baseline}
@@ -161,12 +162,12 @@ input,textarea,select{font-family:inherit}
 .rooms{display:grid;gap:1.6vh;min-height:0}
 .rc{--c:#14b8a6;position:relative;display:flex;flex-direction:column;padding:1.8vh 2vh 1.5vh;overflow:hidden;border-top:.7vh solid var(--c);transition:opacity .4s,filter .4s}
 .rc-top{display:flex;justify-content:space-between;align-items:center}
-.rc-name{font-size:2.6vh;display:flex;align-items:center;gap:1vh}
+.rc-name{white-space:nowrap;font-size:min(2.6vh,1.5vw);display:flex;align-items:center;gap:1vh}
 .rc-name .no{width:4.8vh;height:4.8vh;border-radius:1.4vh;background:var(--c);color:#fff;display:grid;place-items:center;font-family:'RUB','MBA',sans-serif;font-size:3vh}
-.rc-st{font-size:1.8vh;padding:.5vh 1.3vh;border-radius:99px;background:rgba(255,255,255,.08);color:#d5f5f0;display:flex;gap:.7vh;align-items:center}
+.rc-st{white-space:nowrap;flex:none;font-size:1.8vh;padding:.5vh 1.3vh;border-radius:99px;background:rgba(255,255,255,.08);color:#d5f5f0;display:flex;gap:.7vh;align-items:center}
 .rc-st i{width:1vh;height:1vh;border-radius:50%;background:var(--c);animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.25}}
-.rc-num{flex:1;display:grid;place-items:center;font-family:'RUB','MBA',sans-serif;font-size:9.5vh;line-height:1;min-height:0}
+.rc-num{flex:1;display:grid;place-items:center;font-family:'RUB','MBA',sans-serif;font-size:min(9.5vh,5.6vw);line-height:1;min-height:0}
 .rc-num.pr{color:#fda4af}
 .rc-num.empty{font-size:2.8vh;color:#7d9ea6;font-family:'MBA','Tajawal',sans-serif}
 .rc-bot{display:flex;justify-content:space-between;align-items:center;gap:1vh;border-top:1px solid rgba(255,255,255,.08);padding-top:1.1vh;min-height:4.2vh}
@@ -337,6 +338,92 @@ input,textarea,select{font-family:inherit}
   #print-area .p-g{font-size:10.5pt;font-weight:700;line-height:1.7}
   #print-area .p-f{font-size:9.5pt;font-weight:700;border-top:1.5px dashed #000;margin-top:2.5mm;padding-top:2mm;line-height:1.6}
 }
+
+
+/* ضبط شاشة النداء للشاشات الضيقة (آيباد) */
+.rc-name{font-size:min(2.6vh,1.35vw)}
+.rc-name .no{width:min(4.8vh,2.7vw);height:min(4.8vh,2.7vw);font-size:min(3vh,1.7vw)}
+.rc-st{font-size:min(1.8vh,.95vw);padding:.5vh .9vh}
+.rc-top{gap:.6vw;min-width:0}
+.rc-up{font-size:min(1.8vh,1vw)}.rc-up b{font-size:min(2.2vh,1.25vw)}
+.rc-w{white-space:nowrap;font-size:min(1.9vh,1.05vw)}
+.ringbox{width:min(28vh,20vw);height:min(28vh,20vw)}
+.hero{gap:1.8vh;padding:2.4vh 1.4vw}
+.hist-row{max-height:5.4vh;overflow:hidden}
+.hchip{font-size:min(2vh,1.1vw)}.hchip b{font-size:min(2.6vh,1.45vw)}
+.d-brand h1{white-space:nowrap;font-size:min(3.4vh,2.1vw)}
+.snd-warn{top:auto;bottom:11vh;left:2vw}
+/* ===== جهاز غرفة السحب v3.2 ===== */
+.rv-wrap{max-width:1280px;padding:22px 26px}
+.rv-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.rv-main{display:flex;flex-direction:column;gap:16px}
+.rv .now{padding:26px 24px 22px}
+.rv .now .n{font-size:clamp(84px,10vw,136px)}
+.rv-next{display:flex;align-items:center;gap:18px;width:100%;padding:24px 26px;border-radius:24px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;box-shadow:0 16px 34px rgba(15,118,110,.32);text-align:right;transition:.15s}
+.rv-next:active{transform:scale(.985)}
+.rv-next-ic{width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.rv-next-ic svg{width:32px;height:32px}
+.rv-next-t{flex:1;display:flex;flex-direction:column;gap:4px}
+.rv-next-t b{font-family:'MBA','Tajawal',sans-serif;font-weight:400;font-size:clamp(26px,2.6vw,34px)}
+.rv-next-t small{font-size:16px;opacity:.9;font-weight:700}
+.rv-next kbd{font-family:var(--num);font-size:13px;background:rgba(0,0,0,.18);padding:4px 9px;border-radius:8px}
+.rv-next.empty{background:linear-gradient(135deg,#94a3b8,#64748b);box-shadow:none}
+.rv-sec{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rv-sec .act{padding:15px 10px;font-size:17px}
+.rv-sec .act:disabled{opacity:.45;pointer-events:none}
+.rv-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rv-kpis .kpi{background:#fff;border:1px solid #e2ecee}
+.rv-dash{position:sticky;top:16px;display:flex;flex-direction:column;gap:18px;background:linear-gradient(180deg,#0b2c35,#0e3a44);color:#eafffb;border:0;box-shadow:0 18px 40px rgba(11,44,53,.22)}
+.rv-dh{display:flex;align-items:center;justify-content:space-between}
+.rv-dh h3{font-family:'MBA','Tajawal',sans-serif;font-weight:400;font-size:24px}
+.rv-live{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#5eead4;background:rgba(94,234,212,.12);padding:5px 11px;border-radius:99px}
+.rv-live i{width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 0 rgba(45,212,191,.7);animation:livep 1.8s infinite}
+@keyframes livep{70%{box-shadow:0 0 0 8px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+.rv-hall{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:stretch}
+.rv-big{min-width:150px;border-radius:20px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 18px;transition:.3s}
+.rv-big b{font-family:var(--num);font-size:64px;font-weight:800;line-height:1;color:#fbbf24}
+.rv-big span{font-size:14px;color:#fde68a;font-weight:700;margin-top:6px}
+.rv-big.hot{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.45)}
+.rv-big.hot b{color:#fb7185}
+.rv-mini{display:grid;grid-template-rows:repeat(3,1fr);gap:8px}
+.rv-mini div{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 14px}
+.rv-mini b{font-family:var(--num);font-size:24px;font-weight:800}
+.rv-mini span{font-size:13px;color:#9fc3ca;font-weight:700}
+.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.18);filter:brightness(1.3)}}
+.rv-rooms{display:flex;flex-direction:column;gap:7px}
+.rv-rh{white-space:nowrap;display:grid;grid-template-columns:34px 1fr 34px 70px;gap:10px;font-size:12px;color:#7fa6ad;font-weight:700;padding:0 4px}
+.rv-rh span:nth-child(2){text-align:center}
+.rv-r{--c:#14b8a6;display:grid;grid-template-columns:34px 1fr 34px 70px;gap:10px;align-items:center;padding:7px 4px;border-radius:12px;transition:.3s}
+.rv-r.me{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px var(--c)}
+.rv-r.off{opacity:.38}
+.rv-no{width:30px;height:30px;border-radius:9px;background:var(--c);display:grid;place-items:center;font-family:var(--num);font-weight:800;font-size:15px;color:#fff}
+.rv-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rv-bar i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.rv-r b{font-family:var(--num);font-size:18px;text-align:center}
+.rv-r em{font-style:normal;font-size:13px;color:#b9d6dc;font-weight:700;text-align:left;font-family:var(--num);white-space:nowrap}
+.rv-pull{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:18px;background:#fff;color:#0b2c35;text-align:right;transition:.15s}
+.rv-pull svg{width:26px;height:26px;color:#0f766e;flex:none;transform:scaleX(-1)}
+.rv-pull span{display:flex;flex-direction:column;gap:2px}
+.rv-pull b{font-size:18px;font-weight:800}
+.rv-pull small{font-size:13px;color:#5b7b83;font-weight:700}
+.rv-pull:disabled{opacity:.5;pointer-events:none}
+.rv-pull:active{transform:scale(.98)}
+.rv-modal{position:fixed;inset:0;z-index:80;background:rgba(6,25,31,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.rv-modal.on{display:flex;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.rv-sheet{background:#fff;border-radius:26px;width:min(620px,100%);max-height:80vh;display:flex;flex-direction:column;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.rv-sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rv-sh h3{font-family:'MBA','Tajawal',sans-serif;font-weight:400;font-size:24px}
+.rv-plist{display:flex;flex-direction:column;gap:9px;overflow:auto;margin-top:12px}
+.rv-pi{--c:#14b8a6;display:grid;grid-template-columns:90px 1fr auto auto;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:#f6fafa;border-right:6px solid var(--c);text-align:right;transition:.15s}
+.rv-pi:hover{background:#ecfdf5}
+.rv-pi b{font-family:var(--num);font-size:26px}
+.rv-from{font-weight:800;font-size:15px}
+.rv-w{font-size:13px;color:#5b7b83}
+.rv-pi em{font-style:normal;font-size:12px;color:#b45309;font-weight:800;background:#fef3c7;padding:2px 8px;border-radius:8px;margin-inline-start:8px}
+.rv-pi i{font-style:normal;font-weight:800;color:#0f766e;background:#ccfbf1;padding:7px 12px;border-radius:10px;grid-row:1;grid-column:4}
+@media (max-width:900px){.rv-grid{grid-template-columns:1fr}.rv-dash{position:static}}
 </style>
 </head>
 <body>
@@ -575,7 +662,7 @@ input,textarea,select{font-family:inherit}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1023,7 +1110,7 @@ function viewDisplay() {
   function setHero(c, flash) {
     const n = $('#hnum'); n.textContent = c.label; n.dataset.seq = c.seq; n.className = 'hero-num' + (c.priority ? ' pr' : '');
     const h = $('#hero'); h.style.setProperty('--c', roomColor(c.room));
-    const r = $('#hroom'); r.className = 'hero-room'; r.innerHTML = `<span>تفضّل إلى غرفة السحب</span><b>${c.room}</b>`;
+    const r = $('#hroom'); r.className = 'hero-room'; r.innerHTML = `<span><small>تفضّل إلى</small>غرفة السحب</span><b>${c.room}</b>`;
     if (flash) { h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); }
   }
   async function play() {
@@ -1063,20 +1150,30 @@ function viewRoom(room) {
     });
   }
   document.title = 'غرفة ' + room + ' — سحب الدم';
-  $('#app').innerHTML = `<div class="lt"><div class="bar"><div id="rb"></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء (الرقم ورقم الغرفة) على جهاز الغرفة"><input type="checkbox" id="rvoice"><i></i>🔊 صوت النداء هنا (إذا ما فيه شاشة نداء)</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label><button class="btn" onclick="location.hash='room'">تغيير الغرفة</button></div></div>
-    <div class="wrap"><div id="rban"></div><div class="room-grid">
-      <div><div class="card now" id="rnow"></div>
-        <div class="actions">
-          <button class="act primary" id="bnext">${IC.next} نداء المريض التالي <kbd>Enter</kbd></button>
-          <button class="act" id="brecall">${IC.bell} إعادة النداء <kbd>R</kbd></button>
-          <button class="act warn" id="bno">${IC.x} لم يحضر <kbd>N</kbd></button>
-          <button class="act ok" id="bdone" style="grid-column:1/-1">${IC.check} تم السحب — إنهاء بدون نداء التالي</button>
-        </div></div>
-      <div style="display:flex;flex-direction:column;gap:22px">
-        <div class="card"><div class="h2"><span>صالة الانتظار</span><span class="num" id="rqn" style="color:#b45309"></span></div><p class="note" style="margin:-6px 0 10px">اضغط «نداء» على أي رقم لاستدعائه لغرفتك — يختفي فوراً من بقية الغرف.</p><div class="qlist" id="rq"></div></div>
-        <div class="card"><div class="h2">الغرف الآن</div><div class="rnow" id="rall"></div></div>
-        <div class="card"><div class="h2">إحصائية الغرفة اليوم</div><div class="kpis" id="rk"></div></div>
-      </div></div></div>${cornerHTML()}</div>`;
+  $('#app').innerHTML = `<div class="lt rv"><div class="bar"><div id="rb"></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء على جهاز الغرفة إذا ما فيه شاشة نداء"><input type="checkbox" id="rvoice"><i></i>🔊 الصوت هنا</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label><button class="btn" onclick="location.hash='room'">تغيير الغرفة</button></div></div>
+    <div class="wrap rv-wrap"><div id="rban"></div><div class="rv-grid">
+      <section class="rv-main">
+        <div class="card now" id="rnow"></div>
+        <button class="rv-next" id="bnext"><span class="rv-next-ic">${IC.next}</span><span class="rv-next-t"><b>نداء الرقم التالي</b><small id="rnexthint">—</small></span><kbd>Enter</kbd></button>
+        <div class="rv-sec">
+          <button class="act" id="brecall">${IC.bell} إعادة النداء</button>
+          <button class="act warn" id="bno">${IC.x} لم يحضر</button>
+          <button class="act ok" id="bdone">${IC.check} تم السحب</button>
+        </div>
+        <div class="rv-kpis" id="rk"></div>
+      </section>
+      <aside class="card rv-dash">
+        <div class="rv-dh"><span class="rv-live"><i></i>مباشر</span><h3>صالة الانتظار</h3></div>
+        <div class="rv-hall">
+          <div class="rv-big"><b id="rqn" class="num">0</b><span>منتظر في الصالة</span></div>
+          <div class="rv-mini"><div><b id="rmine" class="num">0</b><span>لغرفتي</span></div><div><b id="reta" class="num">0</b><span>انتظار متوقع (د)</span></div><div><b id="rlong" class="num">0</b><span>أطول انتظار (د)</span></div></div>
+        </div>
+        <div class="rv-rooms" id="rall"></div>
+        <button class="rv-pull" id="bpull">${IC.arrow}<span><b>سحب رقم من الصالة</b><small id="rpullhint">—</small></span></button>
+      </aside>
+    </div></div>
+    <div class="rv-modal" id="rpm"><div class="rv-sheet"><div class="rv-sh"><h3>سحب رقم إلى غرفة ${room}</h3><button class="btn" id="rpx">إغلاق</button></div><p class="note">اختر الرقم — يُنقل لغرفتك ويُنادى عليه مباشرة، ويختفي من الغرفة الأخرى.</p><div class="rv-plist" id="rpl"></div></div></div>
+    ${cornerHTML()}</div>`;
   const act = async (type, extra) => {
     if ((type === 'next' || type === 'recall' || type === 'callId') && roomVoiceOn()) Snd.unlock();
     const r = await Sync.dispatch({ type, room, ...extra });
@@ -1086,7 +1183,7 @@ function viewRoom(room) {
       const t = res.ticket; Snd.announce({ num: t.num, priority: t.priority, room, recall: type === 'recall' }, true);
     }
     if (type === 'next') res.empty ? toast('لا يوجد مرضى في الانتظار حالياً') : toast('تم نداء ' + res.ticket.label + (res.ticket.movedFrom ? ' (محوّل من غرفة ' + res.ticket.movedFrom + ')' : ''));
-    if (type === 'callId' && res.ticket) toast('تم نداء ' + res.ticket.label + ' إلى غرفتك');
+    if (type === 'callId' && res.ticket) toast('تم نداء ' + res.ticket.label + ' إلى غرفتك' + (res.ticket.movedFrom ? ' (مسحوب من غرفة ' + res.ticket.movedFrom + ')' : ''));
     if (type === 'recall') toast('تمت إعادة النداء 🔔');
     if (type === 'noshow' && res.ticket) toast('تم تسجيل ' + res.ticket.label + ' كغائب');
     if (type === 'done' && res.ticket) toast('تم إنهاء ' + res.ticket.label);
@@ -1113,29 +1210,62 @@ function viewRoom(room) {
     if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); act('next'); }
     else if (e.key === 'r' || e.key === 'R' || e.key === 'ق') act('recall');
     else if (e.key === 'n' || e.key === 'N' || e.key === 'ى') act('noshow');
+    else if (e.key === 'Escape') closePull();
   };
   document.addEventListener('keydown', key); cleanup.push(() => document.removeEventListener('keydown', key));
+  /* عدّاد متحرك للأرقام */
+  const tween = (el, v) => {
+    if (!el) return; const from = +el.dataset.v || 0; if (from === v && el.dataset.v != null) return;
+    el.dataset.v = v; if (el.dataset.v0 == null) { el.dataset.v0 = 1; el.textContent = v; return; }
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    const t0 = performance.now(), d = 450;
+    const step = (t) => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(from + (v - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const others = (s) => QCore.allWaiting(s).filter((t) => t.room !== room);
+  const openPull = () => { drawPull(Sync.state); $('#rpm').classList.add('on'); };
+  const closePull = () => $('#rpm').classList.remove('on');
+  $('#bpull').onclick = openPull; $('#rpx').onclick = closePull; $('#rpm').onclick = (e) => { if (e.target.id === 'rpm') closePull(); };
+  function drawPull(s) {
+    const list = others(s).sort((a, b) => a.createdAt - b.createdAt);
+    $('#rpl').innerHTML = list.length ? list.map((t, i) => `<button class="rv-pi" data-id="${t.id}" style="--c:${roomColor(t.room)}"><b class="num">${esc(t.label)}</b><span class="rv-from">من غرفة ${t.room}${i === 0 ? '<em>الأقدم</em>' : ''}</span><span class="rv-w">${mins(Date.now() - t.createdAt)} د انتظار</span><i>سحب ←</i></button>`).join('')
+      : '<div class="note" style="text-align:center;padding:30px">ما فيه أرقام منتظرة في الغرف الأخرى 👌</div>';
+    $('#rpl').querySelectorAll('.rv-pi').forEach((b) => (b.onclick = async () => { closePull(); await act('callId', { id: b.dataset.id }); }));
+  }
   const draw = (s) => {
     $('#rb').innerHTML = brandHTML(s, ` • <b style="color:#0f766e">غرفة السحب ${room}</b> • v${APP_VERSION}`);
     $('#rconn').innerHTML = connBadge();
     const open = QCore.isOpen(s, room);
-    $('#rban').innerHTML = !open ? `<div class="banner">⚠️ هذه الغرفة مغلقة اليوم في الإعدادات — لن تُوزَّع عليها تذاكر جديدة، لكن يمكنك النداء من الانتظار العام.</div>` : s.paused[room] ? `<div class="banner">⏸ الغرفة في وضع الاستراحة — التذاكر الجديدة تُوزّع على الغرف الأخرى.</div>` : '';
+    $('#rban').innerHTML = !open ? `<div class="banner">⚠️ هذه الغرفة مغلقة اليوم في الإعدادات — لن تُوزَّع عليها تذاكر جديدة، لكن يمكنك السحب من الصالة.</div>` : s.paused[room] ? `<div class="banner">⏸ الغرفة في وضع الاستراحة — التذاكر الجديدة تُوزّع على الغرف الأخرى.</div>` : '';
     $('#rpause').checked = !!s.paused[room];
     const cur = QCore.byId(s, s.current[room]); const nowEl = $('#rnow');
     nowEl.className = 'card now' + (cur && cur.priority ? ' pr' : '');
-    nowEl.innerHTML = cur ? `<div class="cap">${cur.priority ? 'مريض أولوية — يُخدم الآن' : 'المريض الحالي'}</div><div class="n">${esc(cur.label)}</div>
-      <div class="meta"><span>انتظر <b class="num">${mins(cur.calledAt - cur.createdAt)}</b> دقيقة</span><span>منذ النداء <b class="num" data-since="${cur.calledAt}">0:00</b></span>${cur.movedFrom ? `<span>محوّل من غرفة ${cur.movedFrom}</span>` : ''}${cur.recalls ? `<span>أعيد النداء ${cur.recalls}×</span>` : ''}</div>`
-      : `<div class="none">لا يوجد مريض حالياً<br><small style="opacity:.8">اضغط «نداء المريض التالي»</small></div>`;
-    const all = QCore.allWaiting(s);
-    $('#rqn').textContent = 'المتبقي ' + all.length;
-    $('#rq').innerHTML = all.length ? all.map((t, i) => `<div class="qi ${t.priority ? 'pr' : ''} ${t.room === room ? 'mine' : ''}"><div><b>${esc(t.label)}</b>${t.priority ? '<span class="badge">أولوية</span>' : ''}<span class="badge rm">${t.room === room ? 'غرفتي' : 'غرفة ' + t.room}</span></div><div class="row" style="gap:12px"><span>${mins(Date.now() - t.createdAt)} د</span><button class="callbtn" data-id="${t.id}">نداء</button></div></div>`).join('')
-      : `<div class="note" style="text-align:center;padding:20px">لا يوجد منتظرون في الصالة</div>`;
-    $('#rq').querySelectorAll('.callbtn').forEach((b) => (b.onclick = () => act('callId', { id: b.dataset.id })));
-    let ra = ''; for (let i = 1; i <= s.settings.roomCount; i++) { if (!QCore.isOpen(s, i)) continue; const c = QCore.byId(s, s.current[i]); ra += `<div class="rn1 ${i === room ? 'me' : ''}"><span>غرفة ${i}</span><b class="num">${c ? esc(c.label) : '—'}</b><em>${s.paused[i] ? 'استراحة' : c ? 'تخدم' : 'جاهزة'}</em></div>`; }
-    $('#rall').innerHTML = ra || '<div class="note">لا توجد غرف مفتوحة</div>';
-    const st = QCore.stats(s).perRoom[room] || { done: 0, avgService: 0 };
+    nowEl.innerHTML = cur ? `<div class="cap">المريض الحالي في غرفتك</div><div class="n">${esc(cur.label)}</div>
+      <div class="meta"><span>انتظر <b class="num">${mins(cur.calledAt - cur.createdAt)}</b> د</span><span>منذ النداء <b class="num" data-since="${cur.calledAt}">0:00</b></span>${cur.movedFrom ? `<span>مسحوب من غرفة ${cur.movedFrom}</span>` : ''}${cur.recalls ? `<span>أعيد النداء ${cur.recalls}×</span>` : ''}</div>`
+      : `<div class="none">لا يوجد مريض حالياً<br><small style="opacity:.8">اضغط «نداء الرقم التالي»</small></div>`;
+    ['brecall', 'bno', 'bdone'].forEach((id) => ($('#' + id).disabled = !cur));
+    const all = QCore.allWaiting(s), mine = QCore.waitingFor(s, room), oth = others(s);
+    const nxt = mine[0] || (s.settings.allowSteal ? all[0] : null);
+    $('#rnexthint').textContent = nxt ? 'التالي: ' + nxt.label + (nxt.room !== room ? ' (من غرفة ' + nxt.room + ')' : '') : 'لا يوجد منتظرون';
+    $('#bnext').classList.toggle('empty', !nxt);
+    const st = QCore.stats(s); const rooms = Math.max(1, QCore.openRooms(s, true).length);
+    const avgSvc = (st.perRoom[room] && st.perRoom[room].avgService) || st.avgService || s.settings.avgServiceMin || 4;
+    const longest = all.length ? Math.max(...all.map((t) => mins(Date.now() - t.createdAt))) : 0;
+    tween($('#rqn'), all.length); tween($('#rmine'), mine.length);
+    tween($('#reta'), Math.round(Math.ceil(all.length / rooms) * (st.avgService > 0.5 ? st.avgService : (s.settings.avgServiceMin || 4)))); tween($('#rlong'), longest);
+    $('.rv-big').classList.toggle('hot', all.length >= rooms * 5);
+    let ra = '', mx = 1; for (let i = 1; i <= s.settings.roomCount; i++) mx = Math.max(mx, QCore.waitingFor(s, i).length);
+    for (let i = 1; i <= s.settings.roomCount; i++) {
+      const op = QCore.isOpen(s, i), c = QCore.byId(s, s.current[i]), q = QCore.waitingFor(s, i).length;
+      ra += `<div class="rv-r ${i === room ? 'me' : ''} ${op ? '' : 'off'}" style="--c:${roomColor(i)}"><span class="rv-no">${i}</span><div class="rv-bar"><i style="width:${op ? Math.max(4, (q / mx) * 100) : 0}%"></i></div><b class="num">${op ? q : '—'}</b><em>${!op ? 'مغلقة' : s.paused[i] ? 'استراحة' : c ? esc(c.label) : 'جاهزة'}</em></div>`;
+    }
+    $('#rall').innerHTML = '<div class="rv-rh"><span>الغرفة</span><span>المنتظرون</span><span>يخدم الآن</span></div>' + ra;
+    $('#bpull').disabled = !oth.length;
+    $('#rpullhint').textContent = oth.length ? oth.length + ' رقم في الغرف الأخرى — اختر واحد' : 'لا توجد أرقام في الغرف الأخرى';
+    if ($('#rpm').classList.contains('on')) drawPull(s);
+    const pr = st.perRoom[room] || { done: 0, avgService: 0 };
     const ns = s.tickets.filter((t) => t.room === room && t.status === 'noshow').length;
-    $('#rk').innerHTML = `<div class="kpi"><b>${st.done}</b><span>تم سحبهم</span></div><div class="kpi"><b>${fmtMin(st.avgService)}</b><span>متوسط الخدمة (د)</span></div><div class="kpi"><b style="color:#be123c">${ns}</b><span>لم يحضر</span></div>`;
+    $('#rk').innerHTML = `<div class="kpi"><b>${pr.done}</b><span>تم سحبهم اليوم</span></div><div class="kpi"><b>${fmtMin(pr.avgService)}</b><span>متوسط الخدمة (د)</span></div><div class="kpi"><b style="color:#be123c">${ns}</b><span>لم يحضر</span></div>`;
   };
   draw(Sync.state); subscribe(draw);
   every(1000, () => { const e = document.querySelector('[data-since]'); if (e) { const sec = Math.max(0, Math.floor((Date.now() - +e.dataset.since) / 1000)); e.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); } });
