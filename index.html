@@ -2,7 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سحب الدم" id="apptitle">
+<meta name="theme-color" content="#04161d">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/maxima7108-beep/Blood-Q/main/icon-180.png">
 <title>نظام تنظيم الدور — سحب الدم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
@@ -197,6 +203,11 @@ input,textarea,select{font-family:inherit}
 .start-ov{position:fixed;inset:0;z-index:90;font-family:'MBA','Tajawal',sans-serif;background:rgba(3,24,33,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3vh;text-align:center;color:#fff}
 .start-ov button{font-family:inherit;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;font-size:3.2vh;padding:2.4vh 6vh;border-radius:2.4vh;box-shadow:0 2vh 5vh rgba(20,184,166,.4)}
 .start-ov p{color:#8fb7c0;font-size:2.2vh;max-width:70vw;line-height:1.8}
+.start-ov .ios-tip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:2vh;padding:1.6vh 3vh;color:#cfe6ea}
+.start-ov .ios-tip b{color:#fff}
+.snd-warn{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:95;display:none;align-items:center;gap:1vh;background:#b91c1c;color:#fff;font-family:'Tajawal',sans-serif;font-weight:800;font-size:2.6vh;padding:1.4vh 3.4vh;border-radius:99px;box-shadow:0 1.5vh 4vh rgba(0,0,0,.45);animation:sndp 1.4s ease-in-out infinite}
+@keyframes sndp{50%{opacity:.75}}
+.dsp{height:100dvh;padding-top:max(2.2vh,env(safe-area-inset-top));padding-bottom:max(1.6vh,env(safe-area-inset-bottom))}
 
 /* ===== غرفة السحب ===== */
 .lt{min-height:100vh;background:var(--lt-bg);color:var(--lt-ink)}
@@ -564,7 +575,7 @@ input,textarea,select{font-family:inherit}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '2.9';
+const APP_VERSION = '3.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -605,9 +616,22 @@ function brandHTML(s, extra) {
 function cornerHTML() {
   return `<div class="corner"><button title="الرئيسية" onclick="location.hash=''">⌂</button><button title="ملء الشاشة" onclick="toggleFS()">⛶</button><span style="align-self:center;font-size:12px;font-family:var(--num)">v${APP_VERSION}</span></div>`;
 }
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = (() => { try { return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } })();
 function toggleFS() {
-  try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
+  if (IS_STANDALONE) return;
+  const d = document, el = d.documentElement;
+  try {
+    if (!(d.fullscreenElement || d.webkitFullscreenElement)) { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } }
+    else { const x = d.exitFullscreen || d.webkitExitFullscreen; if (x) x.call(d); }
+  } catch (e) {}
 }
+/* منع إطفاء الشاشة (Wake Lock) */
+const Wake = {
+  lock: null,
+  async on() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !this.lock) { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); } } catch (e) {} }
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Wake.want) Wake.on(); Snd.wake(); } });
 
 const SS = { m: {},
   get(k) { try { const v = sessionStorage.getItem(k); return v != null ? v : (this.m[k] || null); } catch (e) { return this.m[k] || null; } },
@@ -697,9 +721,39 @@ function connBadge() {
 /* ========== الصوت ========== */
 const Snd = {
   ctx: null,
+  keep: null, armed: false,
+  /* يُستدعى من ضغطة المستخدم: يفتح الصوت على آيباد/آيفون ويتجاوز زر الصامت */
   unlock() {
-    try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch (e) {}
-    Voice.load(this.ctx);
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!this.ctx || this.ctx.state === 'closed') this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state !== 'running') { const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+      const b = this.ctx.createBuffer(1, 1, 22050), src = this.ctx.createBufferSource(); src.buffer = b; src.connect(this.ctx.destination); src.start(0);
+    } catch (e) {}
+    if (IS_IOS) {
+      try {
+        if (!this.keep) { const a = document.createElement('audio'); a.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAKQAACRQAGRkfHyUlJSsrMDAwNjY8PDxCQkdHTU1NU1NZWVleXmRkZGpqcHBwdXV7e4GBgYeHjIyMkpKYmJienqOjqampr6+1tbW6usDAwMbGzMzM0dHX193d3ePj6Ojo7u709PT6+v//AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQD3gAAAAAAAAkUmvMa3gAAAAAAAAAAAAAAAAD/8yDEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixCcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDETwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMSdAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU='; a.loop = true; a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', ''); a.preload = 'auto'; this.keep = a; }
+        const p = this.keep.play(); if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
+    this.armed = true; Voice.load(this.ctx); this.badge();
+  },
+  /* محاولة استئناف الصوت بدون ضغطة (بعد قفل الشاشة أو مكالمة) */
+  wake() {
+    if (!this.armed) return;
+    try { if (this.keep && this.keep.paused) { const p = this.keep.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+    try { if (this.ctx && this.ctx.state !== 'running') { const r = this.ctx.resume(); if (r && r.then) r.then(() => this.badge(), () => this.badge()); } } catch (e) {}
+    setTimeout(() => this.badge(), 400);
+  },
+  ok() { return !!(this.ctx && this.ctx.state === 'running'); },
+  badge() {
+    const b = document.getElementById('sndwarn'); if (!b) return;
+    b.style.display = this.armed && !this.ok() ? 'flex' : 'none';
+  },
+  async ensure() {
+    if (!this.ctx) return false;
+    if (this.ctx.state !== 'running') { this.wake(); await Promise.race([this.ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 700))]); }
+    this.badge(); return this.ok();
   },
   chime() {
     return new Promise((res) => {
@@ -718,7 +772,8 @@ const Snd = {
     });
   },
   async announce(c, voiceOn) {
-    this.unlock();
+    if (!this.ctx) this.unlock();
+    await this.ensure();
     await this.chime();
     if (!voiceOn) return;
     try { await Voice.load(this.ctx); } catch (e) {}
@@ -779,6 +834,7 @@ function route() {
   if (Sync.state && Sync.state.transport === 'ws' && Sync.role !== (location.hash.indexOf('display') > -1 ? 'display' : 'client')) Sync.reconnect();
   const h = location.hash.replace(/^#/, '');
   const [name, arg] = h.split('=');
+  try { $('#apptitle').setAttribute('content', name === 'display' ? 'شاشة النداء' : name === 'kiosk' ? 'التذاكر' : name === 'room' ? (arg ? 'غرفة ' + arg : 'غرف السحب') : name === 'admin' ? 'إدارة الدور' : 'سحب الدم'); } catch (e) {}
   if (name === 'kiosk') return viewKiosk();
   if (name === 'display') return viewDisplay();
   if (name === 'room') return viewRoom(parseInt(arg, 10));
@@ -927,12 +983,15 @@ function viewDisplay() {
     <div class="call-ov" id="cov"></div>
     <div class="start-ov" id="sov"><div class="dlogo" style="width:11vh;height:11vh;border-radius:3vh;background:linear-gradient(135deg,#fb7185,#e11d48);display:grid;place-items:center">${IC.drop}</div>
       <h2 style="font-size:5vh;font-weight:400">شاشة النداء</h2><button id="sbtn">▶ تشغيل الشاشة مع الصوت</button>
-      <p>المتصفح يتطلب ضغطة واحدة لتفعيل الصوت. سيتم تشغيل وضع ملء الشاشة تلقائياً.</p></div>
+      <p>${IS_STANDALONE ? 'اضغط مرة وحدة لتفعيل الصوت.' : 'المتصفح يتطلب ضغطة واحدة لتفعيل الصوت. سيتم تشغيل وضع ملء الشاشة تلقائياً.'}</p>
+      ${IS_IOS && !IS_STANDALONE ? '<p class="ios-tip">📱 على الآيباد: لإخفاء شريط العنوان نهائياً اضغط زر المشاركة <b>⬆️</b> ثم <b>«إضافة إلى الشاشة الرئيسية»</b>، وافتح الشاشة من الأيقونة الجديدة.</p>' : ''}</div>
+    <div class="snd-warn" id="sndwarn">🔇 الصوت متوقف — المس الشاشة لتفعيله</div>
     ${cornerHTML()}
   </div>`;
   let lastSeq = s0.seq, builtCount = 0, tickerText = null;
   const queue = []; let playing = false;
-  $('#sbtn').onclick = () => { Snd.unlock(); $('#sov').remove(); toggleFS(); Snd.chime(); };
+  $('#sbtn').onclick = () => { Snd.unlock(); $('#sov').remove(); toggleFS(); Wake.want = true; Wake.on(); Snd.chime(); };
+  cleanup.push(() => { Wake.want = false; try { Wake.lock && Wake.lock.release(); } catch (e) {} });
   function buildRooms(n) {
     const g = $('#rooms'); const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4;
     g.style.gridTemplateColumns = `repeat(${cols},1fr)`; g.style.gridTemplateRows = `repeat(${Math.ceil(n / cols)},1fr)`;
@@ -1252,6 +1311,8 @@ function viewAdmin() {
 /* ========== تشغيل ========== */
 (async function () {
   await Sync.init();
+  ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { if (Snd.armed && !Snd.ok()) Snd.unlock(); }, { passive: true, capture: true }));
+  setInterval(() => { if (Snd.armed) Snd.wake(); }, 15000);
   window.addEventListener('hashchange', route);
   route();
 })();
