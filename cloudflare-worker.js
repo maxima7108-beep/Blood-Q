@@ -294,7 +294,7 @@ export class Queue {
       if (!a || typeof a.type !== 'string') return J({ error: 'طلب غير صالح' }, 400);
       if (ROOM_ACTIONS[a.type] && !validRoom(s, a.room, a.key)) return J({ error: 'رمز الغرفة غير صحيح', auth: 'room', state: pub(s) }, 401);
       if (ADMIN_ACTIONS[a.type] && Q.normPin(a.pin) !== Q.normPin(s.settings.pin)) return J({ error: 'الرقم السري غير صحيح', auth: 'admin', state: pub(s) }, 401);
-      if (a.type === 'issue') { const now = Date.now(); if (now - this.lastIssue < 700) return J({ error: 'لحظة من فضلك… حاول مرة ثانية', state: pub(s) }, 429); this.lastIssue = now; }
+      if (a.type === 'issue') { const now = Date.now(); if (now - this.lastIssue < 250) return J({ error: 'لحظة من فضلك… حاول مرة ثانية', state: pub(s) }, 429); this.lastIssue = now; }
       if (a.type === 'settings' && a.settings) {
         const ns = a.settings;
         if (!ns.pin) delete ns.pin; else ns.pin = Q.normPin(ns.pin);
