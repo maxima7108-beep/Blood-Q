@@ -356,6 +356,26 @@ input,textarea,select{font-family:inherit}
 .hchip{font-size:min(2vh,1.1vw)}.hchip b{font-size:min(2.6vh,1.45vw)}
 .d-brand h1{white-space:nowrap;font-size:min(3.4vh,2.1vw)}
 .snd-warn{top:auto;bottom:11vh;left:2vw}
+
+/* حلقة متوهجة متحركة حول الرقم الحالي */
+.ringbox s{position:absolute;border-radius:50%;pointer-events:none}
+.rg-spin{inset:-1.4vh;background:conic-gradient(from 0deg,transparent 0 50%,color-mix(in srgb,var(--c) 40%,transparent) 66%,var(--c) 84%,#fff 88%,transparent 90%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.1vh),#000 calc(100% - 1vh));mask:radial-gradient(farthest-side,transparent calc(100% - 1.1vh),#000 calc(100% - 1vh));animation:rgspin 2.8s linear infinite;filter:drop-shadow(0 0 1.6vh var(--c))}
+.rg-rip{inset:0;border:.5vh solid var(--c);opacity:0;animation:rgrip 2.8s ease-out infinite}
+.rg-rip.r2{animation-delay:1.4s}
+@keyframes rgspin{to{transform:rotate(360deg)}}
+@keyframes rgrip{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.28);opacity:0}}
+.ringbox::after{display:none}
+.hero.flash .rg-spin{animation-duration:1s}
+/* تكبير جهة الرقم الحالي إذا البيانات السفلية مخفية */
+.dsp.fewstats .d-main{grid-template-columns:40% 1fr}
+.dsp.fewstats .ringbox{width:min(32vh,26vw);height:min(32vh,26vw)}
+.dsp.fewstats .hero-num{font-size:min(13vh,9.5vw)}
+.dsp.nostats .ringbox{width:min(38vh,27vw);height:min(38vh,27vw)}
+.dsp.nostats .hero-num{font-size:min(15vh,10vw)}
+.dsp.fewstats .hero-room{font-size:min(4.4vh,2.5vw)}
+.dsp.fewstats .hero-room b{font-size:min(6.6vh,4vw)}
+.dsp.fewstats .hero .cap{font-size:3.2vh}
+.dsp.fewstats .hero{gap:3.2vh}
 /* ===== جهاز غرفة السحب v3.2 ===== */
 .rv-wrap{max-width:1280px;padding:22px 26px}
 .rv-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -665,7 +685,7 @@ input,textarea,select{font-family:inherit}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.3';
+const APP_VERSION = '3.4';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1061,7 +1081,7 @@ function viewDisplay() {
     <div class="d-main">
       <div class="panel hero" id="hero">
         <div class="cap">يُخدم الآن</div>
-        <div class="ringbox"><i></i><div class="hero-num" id="hnum">—</div></div>
+        <div class="ringbox"><s class="rg-spin"></s><s class="rg-rip"></s><s class="rg-rip r2"></s><i></i><div class="hero-num" id="hnum">—</div></div>
         <div class="hero-room idle" id="hroom">بانتظار النداء</div>
         <div class="hist"><h5>آخر النداءات</h5><div class="hist-row" id="hist"></div></div>
       </div>
@@ -1102,7 +1122,7 @@ function viewDisplay() {
       const n = el.querySelector('.rc-num');
       if (cur) { n.textContent = cur.label; n.className = 'rc-num' + (cur.priority ? ' pr' : ''); }
       else { n.textContent = open ? (paused ? 'استراحة قصيرة' : 'بانتظار النداء') : 'غير متاحة اليوم'; n.className = 'rc-num empty'; }
-      el.querySelector('.rc-up').innerHTML = open && q.length ? 'التالي ' + q.slice(0, 2).map((t) => `<b class="${t.priority ? 'pr' : ''}">${esc(t.label)}</b>`).join('') : '';
+      el.querySelector('.rc-up').innerHTML = open && q.length ? 'التالي ' + q.slice(0, 1).map((t) => `<b class="${t.priority ? 'pr' : ''}">${esc(t.label)}</b>`).join('') : '';
       el.querySelector('.rc-w').innerHTML = open ? `المتبقي <b>${q.length}</b>` : '';
     }
     const st = QCore.stats(s);
@@ -1110,7 +1130,7 @@ function viewDisplay() {
     $('#so').textContent = QCore.openRooms(s, true).length + ' من ' + s.settings.roomCount;
     { const vis = [['stw', 'dspWaiting', '1.3fr'], ['std', 'dspDone', '1fr'], ['sta', 'dspAvg', '1fr'], ['sto', 'dspRooms', '1fr']].filter(([id, k]) => { const on = SHOW(s, k); $('#' + id).style.display = on ? '' : 'none'; return on; });
       const ds = $('#dstats'); ds.style.display = vis.length ? '' : 'none'; ds.style.gridTemplateColumns = vis.length >= 4 ? vis.map((v) => v[2]).join(' ') : `repeat(${vis.length}, minmax(0, 30vw))`; ds.style.justifyContent = 'center';
-      $('.dsp').classList.toggle('nostats', !vis.length); }
+      $('.dsp').classList.toggle('nostats', !vis.length); $('.dsp').classList.toggle('fewstats', vis.length <= 1); }
     if (s.lastCall && !$('#hnum').dataset.seq) setHero(s.lastCall, false);
     $('#hist').innerHTML = (s.history || []).filter((h) => !h.recall).slice(1, 5).map((h) => `<div class="hchip" style="--c:${roomColor(h.room)}"><b style="${h.priority ? 'color:#fda4af' : ''}">${esc(h.label)}</b><span>غرفة ${h.room}</span></div>`).join('') || '<span style="color:#7d9ea6;font-size:1.9vh">لا توجد نداءات سابقة بعد</span>';
     if (tickerText !== s.settings.ticker) { tickerText = s.settings.ticker; const tt = $('#tt'); const parts = String(tickerText || '').split(/[.•\n]+/).map((x) => x.trim()).filter(Boolean);
