@@ -7,8 +7,8 @@
   var MAX_ROOMS = 12;
 
   function dayKey(t) {
-    var d = new Date(t || Date.now());
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var d = new Date((t || Date.now()) + 108e5);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
   }
   function pad(n) { return String(n).padStart(3, '0'); }
   function normPin(v) {
@@ -265,13 +265,30 @@ export class Queue {
     return this.state;
   }
   async save() { await this.ctx.storage.put('state', this.state); }
+  // تصفير تلقائي مع بداية اليوم بتوقيت السعودية + تحديث كل الشاشات
+  async ensureDay() {
+    const out = Q.reduce(this.state, { type: 'noop' });
+    if (out.state.day !== this.state.day) { this.state = out.state; await this.save(); this.broadcast(); }
+  }
+  async scheduleMidnight() {
+    const off = 108e5, now = Date.now();
+    const next = (Math.floor((now + off) / 864e5) + 1) * 864e5 - off + 5000;
+    const cur = await this.ctx.storage.getAlarm();
+    if (!cur || cur > next || cur < now) await this.ctx.storage.setAlarm(next);
+  }
+  async alarm() {
+    await this.load(); await this.ensureDay();
+    this.alarmSet = false; await this.scheduleMidnight(); this.alarmSet = true;
+  }
   broadcast() {
     const msg = JSON.stringify(pub(this.state));
     for (const ws of this.ctx.getWebSockets()) { try { ws.send(msg); } catch (e) {} }
   }
   async fetch(req) {
     const url = new URL(req.url); const p = url.pathname;
-    const s = await this.load();
+    await this.load(); await this.ensureDay();
+    if (!this.alarmSet) { this.alarmSet = true; await this.scheduleMidnight(); }
+    const s = this.state;
     if (p === '/api/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
       const pair = new WebSocketPair();
