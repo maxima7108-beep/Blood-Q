@@ -378,6 +378,31 @@ input,textarea,select{font-family:inherit}
 .dsp.fewstats .hero .cap{font-size:3.2vh}
 .dsp.fewstats .hero{gap:3.2vh}
 /* ===== جهاز غرفة السحب v3.2 ===== */
+/* عدّاد المنتظرين لغرفة السحب */
+.rv-myq{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:16px 20px;border-radius:24px;background:linear-gradient(135deg,#ecfeff,#f0fdfa);border:1.5px solid #99f6e4;box-shadow:0 10px 26px rgba(15,118,110,.10);transition:.35s}
+.rv-myq-n{min-width:132px;height:112px;border-radius:20px;background:linear-gradient(160deg,#14b8a6,#0f766e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(15,118,110,.28);transition:.35s}
+.rv-myq-n b{font-family:var(--num);font-size:58px;font-weight:800;line-height:1}
+.rv-myq-n span{font-size:14px;opacity:.92;margin-top:6px}
+.rv-myq-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.rv-myq-st{display:flex;align-items:center;gap:8px;font-size:15px;color:#0f766e}
+.rv-myq-st i{width:10px;height:10px;border-radius:50%;background:#14b8a6;box-shadow:0 0 0 0 rgba(20,184,166,.6);animation:livep 1.8s infinite;flex:none}
+.rv-myq-list{display:flex;flex-wrap:wrap;gap:8px}
+.rv-myq-list span{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #cdeeea;border-radius:12px;padding:6px 12px}
+.rv-myq-list span b{font-family:var(--num);font-size:20px;color:#0b2c35}
+.rv-myq-list span.first{background:#0b2c35;border-color:#0b2c35}
+.rv-myq-list span.first b{color:#fff}
+.rv-myq-list span.first small{color:#99f6e4;font-family:var(--num);font-size:12px}
+.rv-myq-list span.more{color:#5b7b83;font-family:var(--num);font-weight:800}
+.rv-myq-list em{font-style:normal;color:#5b7b83;font-size:15px}
+.rv-myq.zero .rv-myq-n{background:linear-gradient(160deg,#94a3b8,#64748b);box-shadow:none}
+.rv-myq.hot{background:linear-gradient(135deg,#fff7ed,#fffbeb);border-color:#fdba74}
+.rv-myq.hot .rv-myq-n{background:linear-gradient(160deg,#f59e0b,#ea580c);box-shadow:0 10px 22px rgba(234,88,12,.28)}
+.rv-myq.hot .rv-myq-st{color:#c2410c}.rv-myq.hot .rv-myq-st i{background:#f97316}
+.rv-myq.ps{background:#fefce8;border-color:#fde047}.rv-myq.ps .rv-myq-n{background:linear-gradient(160deg,#eab308,#ca8a04)}
+.rv-myq.ps .rv-myq-st{color:#a16207}.rv-myq.ps .rv-myq-st i{background:#eab308;animation:none}
+.rv-myq.off{background:#f1f5f9;border-color:#cbd5e1}.rv-myq.off .rv-myq-n{background:#94a3b8;box-shadow:none}
+.rv-myq.off .rv-myq-st{color:#475569}.rv-myq.off .rv-myq-st i{background:#94a3b8;animation:none}
+
 .rv-wrap{max-width:1280px;padding:22px 26px}
 .rv-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
 .rv-main{display:flex;flex-direction:column;gap:16px}
@@ -686,7 +711,7 @@ input,textarea,select{font-family:inherit}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.7';
+const APP_VERSION = '3.8';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1154,7 +1179,7 @@ function viewDisplay() {
       if (cur) { n.textContent = cur.label; n.className = 'rc-num' + (cur.priority ? ' pr' : ''); }
       else { n.textContent = open ? (paused ? 'استراحة قصيرة' : 'بانتظار النداء') : 'غير متاحة اليوم'; n.className = 'rc-num empty'; }
       el.querySelector('.rc-up').innerHTML = open && q.length ? 'التالي ' + q.slice(0, 1).map((t) => `<b class="${t.priority ? 'pr' : ''}">${esc(t.label)}</b>`).join('') : '';
-      el.querySelector('.rc-w').innerHTML = open ? `المتبقي <b>${q.length}</b>` : '';
+      el.querySelector('.rc-w').innerHTML = '';
     }
     const st = QCore.stats(s);
     $('#sw').textContent = st.waiting; $('#sd').textContent = st.done; $('#sa').textContent = fmtMin(st.avgWait);
@@ -1216,6 +1241,7 @@ function viewRoom(room) {
   $('#app').innerHTML = `<div class="lt rv"><div class="bar"><div id="rb"></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء على جهاز الغرفة إذا ما فيه شاشة نداء"><input type="checkbox" id="rvoice"><i></i>🔊 الصوت هنا</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label><button class="btn" onclick="location.hash='room'">تغيير الغرفة</button></div></div>
     <div class="wrap rv-wrap"><div id="rban"></div><div class="rv-grid">
       <section class="rv-main">
+        <div class="rv-myq" id="rmyq"><div class="rv-myq-n"><b id="rmyqn" class="num">0</b><span>رقم بانتظار غرفتك</span></div><div class="rv-myq-side"><div class="rv-myq-st" id="rmyqst"></div><div class="rv-myq-list" id="rmyql"></div></div></div>
         <div class="card now" id="rnow"></div>
         <button class="rv-next" id="bnext"><span class="rv-next-ic">${IC.next}</span><span class="rv-next-t"><b>نداء الرقم التالي</b><small id="rnexthint">—</small></span><kbd>Enter</kbd></button>
         <div class="rv-sec">
@@ -1315,6 +1341,12 @@ function viewRoom(room) {
     const avgSvc = (st.perRoom[room] && st.perRoom[room].avgService) || st.avgService || s.settings.avgServiceMin || 4;
     const longest = all.length ? Math.max(...all.map((t) => mins(Date.now() - t.createdAt))) : 0;
     tween($('#rqn'), all.length); tween($('#rmine'), mine.length);
+    { const box = $('#rmyq'), ps = !!s.paused[room];
+      box.className = 'rv-myq' + (!open ? ' off' : ps ? ' ps' : mine.length >= 8 ? ' hot' : mine.length ? '' : ' zero');
+      tween($('#rmyqn'), open ? mine.length : 0);
+      $('#rmyqst').innerHTML = !open ? '<i></i>الغرفة مغلقة — لا تُحجز عليها أرقام حتى يتم تفعيلها' : ps ? '<i></i>استراحة — الأرقام الجديدة تروح للغرف الثانية' : '<i></i>الغرفة مفتوحة وتستقبل أرقام';
+      $('#rmyql').innerHTML = open && mine.length ? mine.slice(0, 6).map((t, i) => `<span class="${i === 0 ? 'first' : ''}"><b class="num">${esc(t.label)}</b>${i === 0 ? `<small>${mins(Date.now() - t.createdAt)} د</small>` : ''}</span>`).join('') + (mine.length > 6 ? `<span class="more">+${mine.length - 6}</span>` : '')
+        : `<em>${open && !ps ? 'ما فيه أحد بالانتظار على غرفتك' : '—'}</em>`; }
     tween($('#reta'), Math.round(Math.ceil(all.length / rooms) * (st.avgService > 0.5 ? st.avgService : (s.settings.avgServiceMin || 4)))); tween($('#rlong'), longest);
     $('.rv-big').classList.toggle('hot', all.length >= rooms * 5);
     let ra = '', mx = 1; for (let i = 1; i <= s.settings.roomCount; i++) mx = Math.max(mx, QCore.waitingFor(s, i).length);
