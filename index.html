@@ -591,6 +591,85 @@ html.mob .rt .tick{top:8px;left:8px;width:20px;height:20px;font-size:12px}
 html.mob .akpis{grid-template-columns:repeat(2,1fr);gap:8px}
 html.mob .akpis .kpi b{font-size:26px}
 html.mob .lt input,html.mob .lt select,html.mob .lt textarea{font-size:16px}
+
+/* ===== غرفة السحب — نسخة الجوال (شاشة كاملة) ===== */
+.rv-mt,.rv-mbar,.rv-dov,.rv-dx{display:none}
+html.mob .rv{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#f3fbfa,#e9f5f3)}
+html.mob .rv .bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+html.mob .rv .bar #rb{display:none}
+html.mob .rv-mt{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+html.mob .rv-mt-no{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;display:grid;place-items:center;font-family:var(--num);font-weight:800;font-size:22px;flex:none;box-shadow:0 6px 14px rgba(15,118,110,.3)}
+html.mob .rv-mt>div{display:flex;flex-direction:column;min-width:0}
+html.mob .rv-mt b{font-size:18px;color:#0b2c35;line-height:1.3}
+html.mob .rv-mt small .conn{font-size:11px;padding:0;background:none;border:0}
+html.mob .rv .bar>.row{width:100%;order:3;gap:6px}
+html.mob .rv .bar>.row #rconn{display:none}
+html.mob .rv .bar .switch{background:#f1f7f6;border-radius:99px;padding:5px 10px 5px 6px;font-size:12.5px}
+html.mob .rv .bar .btn{padding:6px 12px;font-size:12.5px}
+html.mob .rv-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px max(10px,env(safe-area-inset-bottom));max-width:none}
+html.mob .rv-wrap #rban:not(:empty){margin-bottom:8px}
+html.mob .rv-wrap .banner{padding:8px 12px;font-size:12px;border-radius:12px}
+html.mob .rv-grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
+html.mob .rv-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+/* شريط المنتظرين */
+html.mob .rv-myq{grid-template-columns:auto 1fr;gap:10px;padding:8px 10px;border-radius:18px;flex:none}
+html.mob .rv-myq-n{min-width:62px;height:58px;border-radius:14px;flex-direction:column}
+html.mob .rv-myq-n b{font-size:30px}
+html.mob .rv-myq-n span{display:none}
+html.mob .rv-myq-side{gap:6px}
+html.mob .rv-myq-st{font-size:12px;line-height:1.4}
+html.mob .rv-myq-st i{margin-top:3px;width:8px;height:8px}
+html.mob .rv-myq-st::after{content:"";flex:1}
+html.mob .rv-myq-list{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+html.mob .rv-myq-list::-webkit-scrollbar{display:none}
+html.mob .rv-myq-list span{flex:none;padding:3px 9px;border-radius:9px}
+html.mob .rv-myq-list span b{font-size:15px}
+/* المريض الحالي */
+html.mob .rv .now{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;border-radius:24px}
+html.mob .rv .now .cap{font-size:14px}
+html.mob .rv .now .n{font-size:clamp(76px,24vw,124px);line-height:1.05}
+html.mob .rv .now .meta{gap:6px;flex-wrap:wrap;justify-content:center}
+html.mob .rv .now .meta span{font-size:12px;padding:5px 10px}
+html.mob .rv .now .none{font-size:17px}
+/* الأزرار الثانوية */
+html.mob .rv-sec{flex:none;gap:8px}
+html.mob .rv-sec .act{flex-direction:row;gap:6px;padding:0 4px;height:52px;font-size:13.5px;border-radius:16px}
+html.mob .rv-sec .act svg{width:18px;height:18px;flex:none}
+/* زر النداء */
+html.mob .rv-next{position:relative;left:auto;right:auto;bottom:auto;flex:none;width:100%;height:86px;padding:0 14px 0 18px;gap:14px;border-radius:26px;background:linear-gradient(135deg,#2dd4bf 0%,#14b8a6 35%,#0f766e 100%);box-shadow:0 14px 30px rgba(15,118,110,.38),inset 0 1px 0 rgba(255,255,255,.35);overflow:hidden}
+html.mob .rv-next::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+html.mob .rv-next.idle::before{animation:rvshine 2.6s ease-in-out infinite}
+html.mob .rv-next.idle{animation:rvpulse 2.2s ease-in-out infinite}
+@keyframes rvshine{60%,100%{transform:translateX(120%)}}
+@keyframes rvpulse{50%{box-shadow:0 14px 34px rgba(15,118,110,.55),0 0 0 6px rgba(45,212,191,.18),inset 0 1px 0 rgba(255,255,255,.35)}}
+html.mob .rv-next-ic{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.22);order:2}
+html.mob .rv-next-ic svg{width:30px;height:30px}
+html.mob .rv-next-t{order:1;gap:2px}
+html.mob .rv-next-t b{font-size:26px}
+html.mob .rv-next-t small{font-size:13.5px;opacity:.95}
+html.mob .rv-next.empty{background:linear-gradient(135deg,#a3b1c2,#64748b);box-shadow:none;animation:none}
+html.mob .rv-next:active{transform:scale(.97)}
+/* شريط الصالة والسحب */
+html.mob .rv-mbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+html.mob .rv-mbar button{display:flex;align-items:center;justify-content:space-between;gap:6px;height:46px;padding:0 14px;border-radius:15px;background:#0b2c35;color:#eafffb;font-size:13.5px;font-weight:700}
+html.mob .rv-mbar button b{font-family:var(--num);font-size:17px;background:rgba(255,255,255,.12);padding:2px 10px;border-radius:9px;color:#fbbf24}
+html.mob .rv-mbar button:last-child{background:#fff;color:#0b2c35;border:1.5px solid #cfe7e4}
+html.mob .rv-mbar button:last-child b{background:#ccfbf1;color:#0f766e}
+html.mob .rv-mbar button:disabled{opacity:.5}
+html.mob .rv-kpis{display:none}
+html.mob .rv .corner{display:none}
+html.mob .rv-mbar button span{white-space:nowrap}
+/* لوحة الصالة كورقة من الأسفل */
+html.mob .rv-dash{position:fixed!important;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:60;border-radius:26px 26px 0 0;max-height:86dvh;overflow:auto;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;padding:18px 16px max(18px,env(safe-area-inset-bottom))}
+html.mob .rv-dash.mopen{transform:none!important}
+html.mob .rv-dash:not(.mopen){transform:translateY(105%)!important;visibility:hidden}
+html.mob .rv-dash{animation:none!important}
+html.mob .rv-myq{order:1}html.mob .rv .now{order:2}html.mob .rv-sec{order:3}html.mob .rv-next{order:4}html.mob .rv-mbar{order:5}
+html.mob .rv-dx{display:grid;place-items:center;position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:15px}
+html.mob .rv-dov{display:block;position:fixed;inset:0;background:rgba(6,25,31,.5);opacity:0;pointer-events:none;transition:.3s;z-index:55}
+html.mob .rv-dov.on{opacity:1;pointer-events:auto}
+html.mob .rv-dash .rv-dh{padding-left:44px}
+@media (max-height:640px){html.mob .rv .now .n{font-size:68px}html.mob .rv-next{height:72px}html.mob .rv-next-ic{width:48px;height:48px}html.mob .rv-next-t b{font-size:22px}html.mob .rv-sec .act{height:46px}}
 </style>
 </head>
 <body>
@@ -829,7 +908,7 @@ html.mob .lt input,html.mob .lt select,html.mob .lt textarea{font-size:16px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.9.1';
+const APP_VERSION = '3.9.2';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1369,7 +1448,7 @@ function viewRoom(room) {
     });
   }
   document.title = 'غرفة ' + room + ' — سحب الدم';
-  $('#app').innerHTML = `<div class="lt rv"><div class="bar"><div id="rb"></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء على جهاز الغرفة إذا ما فيه شاشة نداء"><input type="checkbox" id="rvoice"><i></i>🔊 الصوت هنا</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label><button class="btn" onclick="location.hash='room'">تغيير الغرفة</button></div></div>
+  $('#app').innerHTML = `<div class="lt rv"><div class="bar"><div id="rb"></div><div class="rv-mt"><span class="rv-mt-no">${room}</span><div><b>غرفة السحب ${room}</b><small id="rmtc"></small></div></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء على جهاز الغرفة إذا ما فيه شاشة نداء"><input type="checkbox" id="rvoice"><i></i>🔊 الصوت هنا</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label><button class="btn" onclick="location.hash='room'">تغيير الغرفة</button></div></div>
     <div class="wrap rv-wrap"><div id="rban"></div><div class="rv-grid">
       <section class="rv-main">
         <div class="rv-myq" id="rmyq"><div class="rv-myq-n"><b id="rmyqn" class="num">0</b><span>رقم بانتظار غرفتك</span></div><div class="rv-myq-side"><div class="rv-myq-st" id="rmyqst"></div><div class="rv-myq-list" id="rmyql"></div></div></div>
@@ -1380,9 +1459,11 @@ function viewRoom(room) {
           <button class="act warn" id="bno">${IC.x} لم يحضر</button>
           <button class="act ok" id="bdone">${IC.check} تم السحب</button>
         </div>
+        <div class="rv-mbar"><button id="bmhall"><span>📊 الصالة</span><b class="num" id="rmhall">0</b></button><button id="bmpull"><span>⇄ سحب رقم</span><b class="num" id="rmpull">0</b></button></div>
         <div class="rv-kpis" id="rk"></div>
       </section>
-      <aside class="card rv-dash">
+      <div class="rv-dov" id="rdov"></div>
+      <aside class="card rv-dash" id="rdash"><button class="rv-dx" id="rdx" aria-label="إغلاق">✕</button>
         <div class="rv-dh"><span class="rv-live"><i></i>مباشر</span><h3>صالة الانتظار</h3></div>
         <div class="rv-hall">
           <div class="rv-big"><b id="rqn" class="num">0</b><span>منتظر في الصالة</span></div>
@@ -1445,7 +1526,10 @@ function viewRoom(room) {
   const others = (s) => QCore.allWaiting(s).filter((t) => t.room !== room);
   const openPull = () => { drawPull(Sync.state); $('#rpm').classList.add('on'); };
   const closePull = () => $('#rpm').classList.remove('on');
-  $('#bpull').onclick = openPull; $('#rpx').onclick = closePull; $('#rpm').onclick = (e) => { if (e.target.id === 'rpm') closePull(); };
+  $('#bpull').onclick = openPull;
+  const dashT = (on) => { $('#rdash').classList.toggle('mopen', on); $('#rdov').classList.toggle('on', on); };
+  $('#bmhall').onclick = () => dashT(true); $('#rdx').onclick = () => dashT(false); $('#rdov').onclick = () => dashT(false);
+  $('#bmpull').onclick = () => { dashT(false); openPull(); }; $('#rpx').onclick = closePull; $('#rpm').onclick = (e) => { if (e.target.id === 'rpm') closePull(); };
   function drawPull(s) {
     const list = others(s).sort((a, b) => a.createdAt - b.createdAt);
     $('#rpl').innerHTML = list.length ? list.map((t, i) => `<button class="rv-pi" data-id="${t.id}" style="--c:${roomColor(t.room)}"><b class="num">${esc(t.label)}</b><span class="rv-from">من غرفة ${t.room}${i === 0 ? '<em>الأقدم</em>' : ''}</span><span class="rv-w">${mins(Date.now() - t.createdAt)} د انتظار</span><i>سحب ←</i></button>`).join('')
@@ -1487,6 +1571,9 @@ function viewRoom(room) {
     }
     $('#rall').innerHTML = '<div class="rv-rh"><span>الغرفة</span><span>المنتظرون</span><span>يخدم الآن</span></div>' + ra;
     $('#bpull').disabled = !oth.length;
+    $('#rmhall').textContent = all.length; $('#rmpull').textContent = oth.length; $('#bmpull').disabled = !oth.length;
+    $('#rmtc').innerHTML = connBadge();
+    $('#bnext').classList.toggle('idle', !cur && !!nxt);
     $('#rpullhint').textContent = oth.length ? oth.length + ' رقم في الغرف الأخرى — اختر واحد' : 'لا توجد أرقام في الغرف الأخرى';
     if ($('#rpm').classList.contains('on')) drawPull(s);
     const pr = st.perRoom[room] || { done: 0, avgService: 0 };
