@@ -650,11 +650,9 @@ html.mob .rv-next-t small{font-size:13.5px;opacity:.95}
 html.mob .rv-next.empty{background:linear-gradient(135deg,#a3b1c2,#64748b);box-shadow:none;animation:none}
 html.mob .rv-next:active{transform:scale(.97)}
 /* شريط الصالة والسحب */
-html.mob .rv-mbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+html.mob .rv-mbar{display:grid;grid-template-columns:1fr;gap:8px;flex:none}
 html.mob .rv-mbar button{display:flex;align-items:center;justify-content:space-between;gap:6px;height:46px;padding:0 14px;border-radius:15px;background:#0b2c35;color:#eafffb;font-size:13.5px;font-weight:700}
 html.mob .rv-mbar button b{font-family:var(--num);font-size:17px;background:rgba(255,255,255,.12);padding:2px 10px;border-radius:9px;color:#fbbf24}
-html.mob .rv-mbar button:last-child{background:#fff;color:#0b2c35;border:1.5px solid #cfe7e4}
-html.mob .rv-mbar button:last-child b{background:#ccfbf1;color:#0f766e}
 html.mob .rv-mbar button:disabled{opacity:.5}
 html.mob .rv-kpis{display:none}
 html.mob .rv .corner{display:none}
@@ -670,6 +668,26 @@ html.mob .rv-dov{display:block;position:fixed;inset:0;background:rgba(6,25,31,.5
 html.mob .rv-dov.on{opacity:1;pointer-events:auto}
 html.mob .rv-dash .rv-dh{padding-left:44px}
 @media (max-height:640px){html.mob .rv .now .n{font-size:68px}html.mob .rv-next{height:72px}html.mob .rv-next-ic{width:48px;height:48px}html.mob .rv-next-t b{font-size:22px}html.mob .rv-sec .act{height:46px}}
+
+.now .none small{opacity:.8}
+.rv-dclose{display:none}
+html.mob .rv .now{flex:none;height:158px;min-height:0;padding:8px 12px;border-radius:20px}
+html.mob .rv .now .cap{font-size:13px}
+html.mob .rv .now .n{font-size:68px;line-height:1.1;margin:0}
+html.mob .rv .now .meta{margin-top:4px}
+html.mob .rv .now.empty{background:#fff7e6;border:1.5px dashed #f0b65a;color:#7a4a07;box-shadow:none}
+html.mob .rv .now.empty::before,html.mob .rv .now.empty::after{display:none}
+html.mob .rv .now .none{font-size:19px;padding:0;opacity:1;line-height:1.8;text-align:center}
+html.mob .rv .now .none small{font-size:15px;opacity:1}
+html.mob .rv-next{flex:1 1 86px;min-height:72px;max-height:150px;height:auto}
+html.mob .rv-dclose{display:block;flex:none;width:100%;height:50px;border-radius:16px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);color:#fff;font-size:17px}
+@media (max-height:640px){html.mob .rv .now{height:138px}html.mob .rv .now .n{font-size:58px}}
+html.mob .rv-wrap{width:100%;box-sizing:border-box}
+html.mob .rv-grid,html.mob .rv-main{width:100%;min-width:0}
+html.mob .rv-dash{top:auto!important;bottom:0!important}
+html.mob .toast{top:max(14px,env(safe-area-inset-top))!important;bottom:auto!important}
+@media (max-width:389px){html.mob .rv .bar>.row{gap:4px}html.mob .rv .bar .switch{font-size:11px;padding:4px 7px 4px 4px;gap:5px}html.mob .rv .bar .switch i{zoom:.8}html.mob .rv .bar .btn{font-size:11px;padding:6px 8px}}
+html.mob .rv-dclose{position:sticky;bottom:0;z-index:3;background:#24505b;box-shadow:0 -10px 18px rgba(11,44,53,.55)}
 </style>
 </head>
 <body>
@@ -908,7 +926,7 @@ html.mob .rv-dash .rv-dh{padding-left:44px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.9.2';
+const APP_VERSION = '3.9.3';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1459,7 +1477,7 @@ function viewRoom(room) {
           <button class="act warn" id="bno">${IC.x} لم يحضر</button>
           <button class="act ok" id="bdone">${IC.check} تم السحب</button>
         </div>
-        <div class="rv-mbar"><button id="bmhall"><span>📊 الصالة</span><b class="num" id="rmhall">0</b></button><button id="bmpull"><span>⇄ سحب رقم</span><b class="num" id="rmpull">0</b></button></div>
+        <div class="rv-mbar"><button id="bmhall"><span>📊 الصالة</span><b class="num" id="rmhall">0</b></button></div>
         <div class="rv-kpis" id="rk"></div>
       </section>
       <div class="rv-dov" id="rdov"></div>
@@ -1471,6 +1489,7 @@ function viewRoom(room) {
         </div>
         <div class="rv-rooms" id="rall"></div>
         <button class="rv-pull" id="bpull">${IC.arrow}<span><b>سحب رقم من الصالة</b><small id="rpullhint">—</small></span></button>
+        <button class="rv-dclose" id="rdclose">✕ إغلاق</button>
       </aside>
     </div></div>
     <div class="rv-modal" id="rpm"><div class="rv-sheet"><div class="rv-sh"><h3>سحب رقم إلى غرفة ${room}</h3><button class="btn" id="rpx">إغلاق</button></div><p class="note">اختر الرقم — يُنقل لغرفتك ويُنادى عليه مباشرة، ويختفي من الغرفة الأخرى.</p><div class="rv-plist" id="rpl"></div></div></div>
@@ -1529,12 +1548,12 @@ function viewRoom(room) {
   $('#bpull').onclick = openPull;
   const dashT = (on) => { $('#rdash').classList.toggle('mopen', on); $('#rdov').classList.toggle('on', on); };
   $('#bmhall').onclick = () => dashT(true); $('#rdx').onclick = () => dashT(false); $('#rdov').onclick = () => dashT(false);
-  $('#bmpull').onclick = () => { dashT(false); openPull(); }; $('#rpx').onclick = closePull; $('#rpm').onclick = (e) => { if (e.target.id === 'rpm') closePull(); };
+  $('#rdclose').onclick = () => dashT(false); $('#rpx').onclick = closePull; $('#rpm').onclick = (e) => { if (e.target.id === 'rpm') closePull(); };
   function drawPull(s) {
     const list = others(s).sort((a, b) => a.createdAt - b.createdAt);
     $('#rpl').innerHTML = list.length ? list.map((t, i) => `<button class="rv-pi" data-id="${t.id}" style="--c:${roomColor(t.room)}"><b class="num">${esc(t.label)}</b><span class="rv-from">من غرفة ${t.room}${i === 0 ? '<em>الأقدم</em>' : ''}</span><span class="rv-w">${mins(Date.now() - t.createdAt)} د انتظار</span><i>سحب ←</i></button>`).join('')
       : '<div class="note" style="text-align:center;padding:30px">ما فيه أرقام منتظرة في الغرف الأخرى 👌</div>';
-    $('#rpl').querySelectorAll('.rv-pi').forEach((b) => (b.onclick = async () => { closePull(); await act('callId', { id: b.dataset.id }); }));
+    $('#rpl').querySelectorAll('.rv-pi').forEach((b) => (b.onclick = async () => { closePull(); dashT(false); await act('callId', { id: b.dataset.id }); }));
   }
   const draw = (s) => {
     $('#rb').innerHTML = brandHTML(s, ` • <b style="color:#0f766e">غرفة السحب ${room}</b> • v${APP_VERSION}`);
@@ -1543,10 +1562,10 @@ function viewRoom(room) {
     $('#rban').innerHTML = !open ? `<div class="banner">⚠️ هذه الغرفة مغلقة اليوم في الإعدادات — لن تُوزَّع عليها تذاكر جديدة، لكن يمكنك السحب من الصالة.</div>` : s.paused[room] ? `<div class="banner">⏸ الغرفة في وضع الاستراحة — التذاكر الجديدة تُوزّع على الغرف الأخرى.</div>` : '';
     $('#rpause').checked = !!s.paused[room];
     const cur = QCore.byId(s, s.current[room]); const nowEl = $('#rnow');
-    nowEl.className = 'card now' + (cur && cur.priority ? ' pr' : '');
+    nowEl.className = 'card now' + (cur && cur.priority ? ' pr' : '') + (cur ? '' : ' empty');
     nowEl.innerHTML = cur ? `<div class="cap">المريض الحالي في غرفتك</div><div class="n">${esc(cur.label)}</div>
       <div class="meta"><span>انتظر <b class="num">${mins(cur.calledAt - cur.createdAt)}</b> د</span><span>منذ النداء <b class="num" data-since="${cur.calledAt}">0:00</b></span>${cur.movedFrom ? `<span>مسحوب من غرفة ${cur.movedFrom}</span>` : ''}${cur.recalls ? `<span>أعيد النداء ${cur.recalls}×</span>` : ''}</div>`
-      : `<div class="none">لا يوجد مريض حالياً<br><small style="opacity:.8">اضغط «نداء الرقم التالي»</small></div>`;
+      : `<div class="none">${VIEW.mob() ? 'لا يوجد مريض بغرفتك حالياً' : 'لا يوجد مريض حالياً'}<br><small>اضغط «نداء الرقم التالي»</small></div>`;
     ['brecall', 'bno', 'bdone'].forEach((id) => ($('#' + id).disabled = !cur));
     const all = QCore.allWaiting(s), mine = QCore.waitingFor(s, room), oth = others(s);
     const nxt = mine[0] || (s.settings.allowSteal ? all[0] : null);
@@ -1571,7 +1590,7 @@ function viewRoom(room) {
     }
     $('#rall').innerHTML = '<div class="rv-rh"><span>الغرفة</span><span>المنتظرون</span><span>يخدم الآن</span></div>' + ra;
     $('#bpull').disabled = !oth.length;
-    $('#rmhall').textContent = all.length; $('#rmpull').textContent = oth.length; $('#bmpull').disabled = !oth.length;
+    $('#rmhall').textContent = all.length;
     $('#rmtc').innerHTML = connBadge();
     $('#bnext').classList.toggle('idle', !cur && !!nxt);
     $('#rpullhint').textContent = oth.length ? oth.length + ' رقم في الغرف الأخرى — اختر واحد' : 'لا توجد أرقام في الغرف الأخرى';
