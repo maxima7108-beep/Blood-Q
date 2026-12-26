@@ -829,7 +829,7 @@ html.mob .lt input,html.mob .lt select,html.mob .lt textarea{font-size:16px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.9';
+const APP_VERSION = '3.9.1';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -968,7 +968,7 @@ const Sync = {
     ws.onopen = () => { this.online = true; this.retry = 0; this.stopPoll(); this.emit(); };
     ws.onclose = () => {
       if (this.ws !== ws) return;
-      this.online = false; this.emit(); this.retry = (this.retry || 0) + 1;
+      if (!this.pollT) { this.online = false; this.emit(); } this.retry = (this.retry || 0) + 1;
       if (this.retry >= 3) this.startPoll();
       setTimeout(() => { if (this.ws === ws) this.connectWS(); }, Math.min(10000, 1000 * this.retry));
     };
@@ -977,7 +977,7 @@ const Sync = {
   reconnect() { const old = this.ws; this.ws = null; try { old && old.close(); } catch (e) {} this.connectWS(); },
   startPoll() {
     if (this.pollT) return;
-    this.pollT = setInterval(async () => { try { const r = await fetch('api/state', { cache: 'no-store' }); if (r.ok) { this.state = await r.json(); this.emit(); } } catch (e) {} }, 2500);
+    this.pollT = setInterval(async () => { try { const r = await fetch('api/state', { cache: 'no-store' }); if (r.ok) { this.state = await r.json(); this.online = true; this.emit(); } else if (!(this.ws && this.ws.readyState === 1)) { this.online = false; this.emit(); } } catch (e) { if (!(this.ws && this.ws.readyState === 1)) { this.online = false; this.emit(); } } }, 2500);
   },
   stopPoll() { clearInterval(this.pollT); this.pollT = null; },
   loadLocal() {
