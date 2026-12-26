@@ -671,6 +671,7 @@ html.mob .rv-dash .rv-dh{padding-left:44px}
 
 .now .none small{opacity:.8}
 .rv-dclose{display:none}
+.rv-foot{display:contents}
 html.mob .rv .now{flex:none;height:158px;min-height:0;padding:8px 12px;border-radius:20px}
 html.mob .rv .now .cap{font-size:13px}
 html.mob .rv .now .n{font-size:68px;line-height:1.1;margin:0}
@@ -687,7 +688,18 @@ html.mob .rv-grid,html.mob .rv-main{width:100%;min-width:0}
 html.mob .rv-dash{top:auto!important;bottom:0!important}
 html.mob .toast{top:max(14px,env(safe-area-inset-top))!important;bottom:auto!important}
 @media (max-width:389px){html.mob .rv .bar>.row{gap:4px}html.mob .rv .bar .switch{font-size:11px;padding:4px 7px 4px 4px;gap:5px}html.mob .rv .bar .switch i{zoom:.8}html.mob .rv .bar .btn{font-size:11px;padding:6px 8px}}
-html.mob .rv-dclose{position:sticky;bottom:0;z-index:3;background:#24505b;box-shadow:0 -10px 18px rgba(11,44,53,.55)}
+html.mob .rv-dash>*{flex-shrink:0}
+html.mob .rv-dash{padding-bottom:0!important;max-height:92dvh;gap:12px}
+html.mob .rv-foot{display:flex;flex-direction:column;gap:10px;position:sticky;bottom:0;z-index:3;margin:auto -16px 0;padding:12px 16px max(16px,env(safe-area-inset-bottom));background:#0d343f;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -10px 18px rgba(11,44,53,.45)}
+html.mob .rv-dash .rv-big b{font-size:44px}
+html.mob .rv-dash .rv-big{padding:6px 14px}
+html.mob .rv-dash .rv-mini div{padding:4px 8px}
+html.mob .rv-dash .rv-no{width:27px;height:27px}
+html.mob .rv-dash .rv-pull{padding-top:10px;padding-bottom:10px;min-height:0}
+html.mob .rv-foot{gap:8px;padding-top:10px}
+html.mob .rv-foot .rv-dclose{height:46px}
+html.mob .rv-dash .rv-rooms{gap:3px}
+html.mob .rv-dash .rv-r{padding:4px}
 </style>
 </head>
 <body>
@@ -926,7 +938,7 @@ html.mob .rv-dclose{position:sticky;bottom:0;z-index:3;background:#24505b;box-sh
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.9.3';
+const APP_VERSION = '3.9.4';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1488,8 +1500,8 @@ function viewRoom(room) {
           <div class="rv-mini"><div><b id="rmine" class="num">0</b><span>لغرفتي</span></div><div><b id="reta" class="num">0</b><span>انتظار متوقع (د)</span></div><div><b id="rlong" class="num">0</b><span>أطول انتظار (د)</span></div></div>
         </div>
         <div class="rv-rooms" id="rall"></div>
-        <button class="rv-pull" id="bpull">${IC.arrow}<span><b>سحب رقم من الصالة</b><small id="rpullhint">—</small></span></button>
-        <button class="rv-dclose" id="rdclose">✕ إغلاق</button>
+        <div class="rv-foot"><button class="rv-pull" id="bpull">${IC.arrow}<span><b>سحب رقم من الصالة</b><small id="rpullhint">—</small></span></button>
+        <button class="rv-dclose" id="rdclose">✕ إغلاق</button></div>
       </aside>
     </div></div>
     <div class="rv-modal" id="rpm"><div class="rv-sheet"><div class="rv-sh"><h3>سحب رقم إلى غرفة ${room}</h3><button class="btn" id="rpx">إغلاق</button></div><p class="note">اختر الرقم — يُنقل لغرفتك ويُنادى عليه مباشرة، ويختفي من الغرفة الأخرى.</p><div class="rv-plist" id="rpl"></div></div></div>
