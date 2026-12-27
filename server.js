@@ -64,13 +64,14 @@ const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/api/presence') {
     if (req.method === 'POST') { lastDisplay = Date.now(); req.resume(); return json(res, 200, { ok: true }); }
-    return json(res, 200, { display: Date.now() - lastDisplay < 12000 });
+    return json(res, 200, { display: Date.now() - lastDisplay < 12000, station: [...clients].filter((c) => c.role === 'station').length });
   }
   if (req.method === 'GET' && url === '/api/state') return json(res, 200, state);
   if (req.method === 'GET' && url === '/api/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write('retry: 2000\n');
     res.write('data: ' + JSON.stringify(state) + '\n\n');
+    res.role = /[?&]role=station\b/.test(req.url) ? 'station' : 'client';
     clients.add(res);
     req.on('close', () => clients.delete(res));
     return;

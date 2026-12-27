@@ -672,6 +672,14 @@ html.mob .rv-dash .rv-dh{padding-left:44px}
 .now .none small{opacity:.8}
 .rv-dclose{display:none}
 .rv-foot{display:contents}
+.k-pm{position:relative;z-index:2;align-self:center;margin:0 auto 10px;padding:7px 16px;border-radius:99px;background:rgba(15,60,70,.08);font-size:14px;font-weight:800;cursor:pointer}
+.k-pm.on{background:#e6e0ff;color:#4c1d95}.k-pm.off{background:#ffe4e6;color:#9f1239}
+.st-main{max-width:640px;margin:0 auto 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.st-dot{width:84px;height:84px;border-radius:50%;background:#d1fae5;display:grid;place-items:center;font-size:38px}.st-dot.off{background:#ffe4e6}
+.st-btns{gap:10px;justify-content:center}
+.st-list{max-width:640px;margin:0 auto}
+.st-r{display:grid;grid-template-columns:64px 1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(15,60,70,.1)}
+.st-r>b{font-size:22px}.st-s{font-size:13px}
 html.mob .rv .now{flex:none;height:158px;min-height:0;padding:8px 12px;border-radius:20px}
 html.mob .rv .now .cap{font-size:13px}
 html.mob .rv .now .n{font-size:68px;line-height:1.1;margin:0}
@@ -850,7 +858,7 @@ html.mob .rv-dash .rv-r{padding:4px}
         var num, label;
         if (pr) { s.pcounter++; num = s.pcounter; label = 'P' + pad(num); }
         else { num = (parseInt(s.settings.startNumber, 10) || 1) + s.counter; s.counter++; label = pad(num); }
-        var t = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), num: num, label: label, priority: pr, room: r, status: 'waiting', createdAt: now };
+        var t = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), num: num, label: label, priority: pr, room: r, status: 'waiting', createdAt: now, remote: !!action.remote };
         s.tickets.push(t);
         var e = eta(s, t);
         res = { ticket: t, ahead: e.ahead, eta: e.eta, day: s.day };
@@ -938,7 +946,7 @@ html.mob .rv-dash .rv-r{padding:4px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.9.4';
+const APP_VERSION = '3.10.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1041,6 +1049,7 @@ const P = (v) => QCore.normPin(v);
 
 /* ========== المزامنة ========== */
 const LS = 'bloodq_state_v1';
+const roleNow = () => { const h = location.hash; return h.indexOf('display') > -1 ? 'display' : h === '#station' ? 'station' : 'client'; };
 const Sync = {
   mode: 'local', state: null, online: true, subs: new Set(), mem: null,
   async init() {
@@ -1063,13 +1072,14 @@ const Sync = {
   },
   connect() {
     if (this.state && this.state.transport === 'ws') return this.connectWS();
-    const es = new EventSource('api/events');
+    this.role = roleNow();
+    const es = this.es = new EventSource('api/events?role=' + this.role);
     es.onmessage = (e) => { this.state = JSON.parse(e.data); this.online = true; this.emit(); };
     es.onerror = () => { this.online = false; this.emit(); };
     es.onopen = () => { this.online = true; };
   },
   connectWS() {
-    const role = location.hash.indexOf('display') > -1 ? 'display' : 'client'; this.role = role;
+    const role = roleNow(); this.role = role;
     const u = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.replace(/[^/]*$/, '') + 'api/ws?role=' + role;
     let ws; try { ws = new WebSocket(u); } catch (e) { return this.startPoll(); }
     this.ws = ws;
@@ -1083,7 +1093,7 @@ const Sync = {
     };
     clearInterval(this.pingT); this.pingT = setInterval(() => { try { if (ws.readyState === 1) ws.send('ping'); } catch (e) {} }, 25000);
   },
-  reconnect() { const old = this.ws; this.ws = null; try { old && old.close(); } catch (e) {} this.connectWS(); },
+  reconnect() { if (this.es) { this.es.close(); return this.connect(); } const old = this.ws; this.ws = null; try { old && old.close(); } catch (e) {} this.connectWS(); },
   startPoll() {
     if (this.pollT) return;
     this.pollT = setInterval(async () => { try { const r = await fetch('api/state', { cache: 'no-store' }); if (r.ok) { this.state = await r.json(); this.online = true; this.emit(); } else if (!(this.ws && this.ws.readyState === 1)) { this.online = false; this.emit(); } } catch (e) { if (!(this.ws && this.ws.readyState === 1)) { this.online = false; this.emit(); } } }, 2500);
@@ -1232,15 +1242,16 @@ let cleanup = [];
 function clearView() { cleanup.forEach((f) => { try { f(); } catch (e) {} }); cleanup = []; document.body.className = ''; }
 function route() {
   clearView();
-  if (Sync.state && Sync.state.transport === 'ws' && Sync.role !== (location.hash.indexOf('display') > -1 ? 'display' : 'client')) Sync.reconnect();
+  if (Sync.mode === 'server' && Sync.role !== roleNow()) Sync.reconnect();
   const h = location.hash.replace(/^#/, '');
   const [name, arg] = h.split('=');
   try { VIEW.apply(); } catch (e) {}
-  try { $('#apptitle').setAttribute('content', name === 'display' ? 'شاشة النداء' : name === 'kiosk' ? 'التذاكر' : name === 'room' ? (arg ? 'غرفة ' + arg : 'غرف السحب') : name === 'admin' ? 'إدارة الدور' : 'سحب الدم'); } catch (e) {}
+  try { $('#apptitle').setAttribute('content', name === 'display' ? 'شاشة النداء' : name === 'kiosk' ? 'التذاكر' : name === 'room' ? (arg ? 'غرفة ' + arg : 'غرف السحب') : name === 'admin' ? 'إدارة الدور' : name === 'station' ? 'محطة الطباعة' : 'سحب الدم'); } catch (e) {}
   if (name === 'kiosk') return viewKiosk();
   if (name === 'display') return viewDisplay();
   if (name === 'room') return viewRoom(parseInt(arg, 10));
   if (name === 'admin') return viewAdmin();
+  if (name === 'station') return viewStation();
   viewHome();
 }
 function every(ms, fn) { fn(); const id = setInterval(fn, ms); cleanup.push(() => clearInterval(id)); }
@@ -1279,6 +1290,7 @@ function viewHome() {
     ['kiosk', 'شاشة التذاكر', 'شاشة لمس للمستفيد: يضغط الزر فيحصل على رقم وغرفة وتُطبع التذكرة.', IC.ticket, '#14b8a6'],
     ['display', 'شاشة النداء', 'تلفاز صالة الانتظار: النداء الحالي، حالة الغرف، المنتظرون، ونداء صوتي.', IC.tv, '#fb7185'],
     ['room', 'غرفة السحب', 'لجهاز الموظف في كل غرفة: نداء التالي، إعادة النداء، لم يحضر.', IC.door, '#60a5fa'],
+    ['station', 'محطة الطباعة', 'لكمبيوتر الشباك: يطبع تلقائياً التذاكر اللي تنطلب من الجوالات.', IC.ticket, '#a78bfa'],
     ['admin', 'الإدارة والإحصائيات', 'تحديد الغرف المتاحة اليوم، الإعدادات، الإحصائيات وتصدير البيانات.', IC.gear, '#fbbf24']
   ];
   $('#app').innerHTML = `<div class="home">
@@ -1308,9 +1320,25 @@ function viewKiosk() {
     </div>
     <div class="k-foot" id="kfoot"><div class="pill" id="kpw">${IC.users.replace('<svg', '<svg width="24" height="24"')} في الانتظار الآن <b id="kw">0</b></div><div class="pill" id="kpr">الغرف العاملة <div class="room-dots" id="kr"></div></div></div>
     <div class="t-ov" id="tov"></div>
+    <div class="k-pm" id="kpm"></div>
     ${cornerHTML('<button class="c2s" title="عرض شاشة النداء على شاشة ثانية / تلفاز (HDMI)" onclick="openSecondScreen()">🖥️</button>')}
   </div>`;
-  let busy = false;
+  let busy = false, stations = null;
+  const atWindow = () => VIEW.mob() || PRINTAT.get() === 'station';
+  const pm = () => {
+    const el = $('#kpm'); if (!el) return;
+    const on = atWindow(), off = on && stations === 0;
+    el.className = 'k-pm' + (off ? ' off' : '') + (on ? ' on' : '');
+    el.innerHTML = off ? '⚠️ محطة الطباعة في الشباك غير متصلة' : on ? '🖨️ التذكرة تُطبع في الشباك' : '🖨️ الطباعة من هذا الجهاز';
+    el.title = VIEW.mob() ? '' : 'اضغط لتغيير مكان الطباعة';
+  };
+  $('#kpm').onclick = () => { if (VIEW.mob()) return; PRINTAT.set(PRINTAT.get() === 'station' ? 'local' : 'station'); pm(); presence(); };
+  const presence = async () => {
+    if (Sync.mode !== 'server' || !atWindow()) { stations = null; return pm(); }
+    try { const j = await (await fetch('api/presence', { cache: 'no-store' })).json(); stations = typeof j.station === 'number' ? j.station : null; } catch (e) { stations = null; }
+    pm();
+  };
+  every(5000, presence);
   const draw = (s) => {
     $('#kb').innerHTML = brandHTML(s);
     const open = QCore.openRooms(s);
@@ -1329,7 +1357,7 @@ function viewKiosk() {
     if (busy) return; busy = true; try { Snd.unlock(); } catch (e) {}
     const ov = $('#tov'); clearTimeout(hideT);
     ov.innerHTML = '<div class="tk-pending"><i></i><b>جاري إصدار التذكرة…</b></div>'; ov.classList.add('on');
-    let r; try { r = await Sync.dispatch({ type: 'issue', priority }); } catch (e) { r = { error: 'تعذر الاتصال، حاول مرة ثانية' }; }
+    let r; try { r = await Sync.dispatch({ type: 'issue', priority, remote: atWindow() }); } catch (e) { r = { error: 'تعذر الاتصال، حاول مرة ثانية' }; }
     busy = false;
     if (r.error) { ov.classList.remove('on'); toast(r.error, true); return; }
     showTicket(r.result);
@@ -1347,9 +1375,9 @@ function viewKiosk() {
       ${SHOW(s, 'ticketEta') ? `<div class="tgrid"><div>أمامك<b>${res.ahead}</b></div><div>الانتظار المتوقع<b>${res.eta} د</b></div></div>` : ''}
       <div class="tdate">${fG.format(d)} • ${fH.format(d)}<br>وقت الطباعة: <span class="num">${fTs.format(d)}</span></div>
     </div></div>
-    <div class="t-msg">✓ ${VIEW.mob() ? 'تم إصدار التذكرة' : 'تمت طباعة تذكرتك'}<small>تابع شاشة النداء — قد تُنادى من غرفة أخرى إذا أصبحت شاغرة قبل غرفتك</small></div>`;
+    <div class="t-msg">✓ ${t.remote ? (stations === 0 ? 'صدر الرقم، وسيُطبع عند تشغيل محطة الشباك' : 'أُرسلت التذكرة لطابعة الشباك') : 'تمت طباعة تذكرتك'}<small>تابع شاشة النداء — قد تُنادى من غرفة أخرى إذا أصبحت شاغرة قبل غرفتك</small></div>`;
     ov.classList.add('on');
-    if (s.settings.autoPrint && !VIEW.mob()) requestAnimationFrame(() => printTicket(s, res));
+    if (s.settings.autoPrint && !t.remote) requestAnimationFrame(() => printTicket(s, res));
     clearTimeout(hideT); hideT = setTimeout(() => ov.classList.remove('on'), 4500);
     ov.onclick = () => { clearTimeout(hideT); ov.classList.remove('on'); };
   }
@@ -1363,6 +1391,55 @@ function printTicket(s, res) {
     <div class="p-g">${SHOW(s, 'ticketEta') ? `أمامك: ${res.ahead} &nbsp;|&nbsp; الانتظار المتوقع: حوالي ${res.eta} دقيقة<br>` : ''}التاريخ: ${fGs.format(d)} م — ${fH.format(d)}<br>وقت الطباعة: ${fTs.format(d)}</div>
     <div class="p-f">يرجى الاحتفاظ بالتذكرة ومتابعة شاشة النداء<br>نتمنى لكم دوام الصحة والعافية</div>`;
   setTimeout(() => { try { window.print(); } catch (e) {} }, 150);
+}
+
+const PRINTAT = {
+  get() { try { return localStorage.getItem('bq_print') || 'local'; } catch (e) { return 'local'; } },
+  set(v) { try { localStorage.setItem('bq_print', v); } catch (e) {} }
+};
+
+/* ========== محطة الطباعة (كمبيوتر الشباك) ========== */
+function viewStation() {
+  const KEY = 'bq_printed';
+  let done = null; try { done = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done].slice(-1500))); } catch (e) {} };
+  const mine = (s) => s.tickets.filter((t) => t.remote);
+  /* أول تشغيل: لا نطبع التذاكر القديمة */
+  done = new Set(Array.isArray(done) ? done : mine(Sync.state).map((t) => t.id)); save();
+  const queue = []; let printing = false, timer = null, alive = true;
+  $('#app').innerHTML = `<div class="lt"><div class="bar">${brandHTML(Sync.state)}<div class="row"><span id="stconn"></span><button class="btn" onclick="location.hash=''">الرئيسية</button></div></div>
+    <div class="card st-main"><div class="st-dot" id="stdot">🖨️</div><h2>محطة الطباعة</h2><p class="note" id="stmsg"></p>
+    <div class="row st-btns"><button class="btn" id="stpause"></button><button class="btn" id="sttest">طباعة تجربة</button></div>
+    <p class="note">اترك هذه النافذة مفتوحة (تقدر تصغّرها) وشغّلها على جهاز واحد فقط.</p></div>
+    <div class="card st-list"><h3>آخر تذاكر الجوالات</h3><div id="stl"></div></div></div>`;
+  let paused = false;
+  const data = (s, t) => { const e = QCore.eta(s, t); return { ticket: t, ahead: e.ahead, eta: e.eta }; };
+  const pump = () => {
+    if (printing || paused || !alive) return;
+    const id = queue.shift(); if (!id) return draw(Sync.state);
+    const t = Sync.state.tickets.find((x) => x.id === id);
+    if (!t) return pump();
+    printing = true; done.add(id); save(); printTicket(Sync.state, data(Sync.state, t)); draw(Sync.state);
+    timer = setTimeout(() => { printing = false; pump(); }, 1500);
+  };
+  const draw = (s) => {
+    const el = $('#stl'); if (!el) return;
+    $('#stconn').innerHTML = connBadge();
+    $('#stmsg').textContent = paused ? 'الطباعة موقوفة مؤقتاً' : !Sync.online && Sync.mode === 'server' ? 'انقطع الاتصال… ستُطبع التذاكر عند رجوعه' : queue.length || printing ? 'جاري الطباعة…' : 'جاهزة — بانتظار التذاكر';
+    $('#stdot').classList.toggle('off', paused || (!Sync.online && Sync.mode === 'server'));
+    $('#stpause').textContent = paused ? '▶ استئناف' : '⏸ إيقاف مؤقت';
+    const last = mine(s).slice(-8).reverse();
+    el.innerHTML = last.length ? last.map((t) => `<div class="st-r"><b class="num">${esc(t.label)}</b><span>غرفة ${t.room}</span><span class="st-s">${done.has(t.id) ? '✓ أُرسلت للطابعة' : 'بالانتظار'}</span><button class="btn" data-id="${t.id}">إعادة طباعة</button></div>`).join('') : '<p class="note">ما فيه تذاكر من الجوالات اليوم</p>';
+    el.querySelectorAll('button').forEach((b) => (b.onclick = () => { queue.push(b.dataset.id); pump(); }));
+  };
+  const scan = (s) => {
+    mine(s).forEach((t) => { if (!done.has(t.id) && !queue.includes(t.id) && (t.status === 'waiting' || t.status === 'serving')) queue.push(t.id); });
+    draw(s); pump();
+  };
+  $('#stpause').onclick = () => { paused = !paused; draw(Sync.state); pump(); };
+  $('#sttest').onclick = () => printTicket(Sync.state, { ticket: { label: '000', num: 0, room: 1, priority: false, createdAt: Date.now() }, ahead: 0, eta: 0 });
+  subscribe(scan); scan(Sync.state);
+  cleanup.push(() => { alive = false; clearTimeout(timer); });
 }
 
 /* ========== شاشة النداء ========== */

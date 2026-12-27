@@ -141,7 +141,7 @@
         var num, label;
         if (pr) { s.pcounter++; num = s.pcounter; label = 'P' + pad(num); }
         else { num = (parseInt(s.settings.startNumber, 10) || 1) + s.counter; s.counter++; label = pad(num); }
-        var t = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), num: num, label: label, priority: pr, room: r, status: 'waiting', createdAt: now };
+        var t = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), num: num, label: label, priority: pr, room: r, status: 'waiting', createdAt: now, remote: !!action.remote };
         s.tickets.push(t);
         var e = eta(s, t);
         res = { ticket: t, ahead: e.ahead, eta: e.eta, day: s.day };
