@@ -1440,6 +1440,8 @@ function viewStation() {
   $('#sttest').onclick = () => printTicket(Sync.state, { ticket: { label: '000', num: 0, room: 1, priority: false, createdAt: Date.now() }, ahead: 0, eta: 0 });
   subscribe(scan); scan(Sync.state);
   cleanup.push(() => { alive = false; clearTimeout(timer); });
+  // heartbeat: keeps the station visible to phones even when it falls back to polling (no WebSocket)
+  if (Sync.mode === 'server') { const beat = () => { fetch('api/presence?station=1', { method: 'POST' }).catch(() => {}); }; beat(); every(5000, beat); }
 }
 
 /* ========== شاشة النداء ========== */

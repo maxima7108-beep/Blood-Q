@@ -430,7 +430,7 @@ export class Queue {
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
     if (p === '/api/state') return J(pub(s));
-    if (p === '/api/presence') return J({ display: this.ctx.getWebSockets('display').length > 0, station: this.ctx.getWebSockets('station').length });
+    if (p === '/api/presence') { if (req.method === 'POST' && url.searchParams.has('station')) this.stBeat = Date.now(); return J({ display: this.ctx.getWebSockets('display').length > 0, station: this.ctx.getWebSockets('station').length || (Date.now() - (this.stBeat || 0) < 15000 ? 1 : 0) }); }
     if (p === '/api/tg/hook' && req.method === 'POST') return this.tgHook(req);
     if (p.indexOf('/api/tg/') === 0 && req.method === 'POST') {
       const b = await req.json().catch(function () { return {}; });

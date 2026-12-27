@@ -18,6 +18,7 @@ state = Q.reduce(state, { type: 'noop' }).state;
 
 const clients = new Set();
 let lastDisplay = 0;
+let lastStation = 0;
 function broadcast() {
   const msg = 'data: ' + JSON.stringify(state) + '\n\n';
   for (const c of clients) { try { c.write(msg); } catch (e) {} }
@@ -63,8 +64,8 @@ function json(res, code, obj) {
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/api/presence') {
-    if (req.method === 'POST') { lastDisplay = Date.now(); req.resume(); return json(res, 200, { ok: true }); }
-    return json(res, 200, { display: Date.now() - lastDisplay < 12000, station: [...clients].filter((c) => c.role === 'station').length });
+    if (req.method === 'POST') { if (req.url.indexOf('station=1') > -1) lastStation = Date.now(); else lastDisplay = Date.now(); req.resume(); return json(res, 200, { ok: true }); }
+    return json(res, 200, { display: Date.now() - lastDisplay < 12000, station: [...clients].filter((c) => c.role === 'station').length || (Date.now() - lastStation < 15000 ? 1 : 0) });
   }
   if (req.method === 'GET' && url === '/api/state') return json(res, 200, state);
   if (req.method === 'GET' && url === '/api/events') {
