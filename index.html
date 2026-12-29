@@ -946,7 +946,7 @@ html.mob .rv-dash .rv-r{padding:4px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.10.0';
+const APP_VERSION = '3.10.2';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1601,7 +1601,9 @@ function viewRoom(room) {
   };
   let displayHere = 0;
   try { const bc = new BroadcastChannel('bloodq_display'); bc.onmessage = () => (displayHere = Date.now()); cleanup.push(() => bc.close()); } catch (e) {}
-  const roomVoiceOn = () => { try { return localStorage.getItem('bq_room_voice') !== '0'; } catch (e) { return true; } };
+  // room sound always starts off; staff switch it on for this visit only when needed
+  let voiceOn = false;
+  const roomVoiceOn = () => voiceOn;
   // الصوت يطلع من مكان واحد فقط: إذا كانت شاشة النداء شغّالة (على أي جهاز) يسكت جهاز الغرفة
   const roomVoice = async () => {
     if (!roomVoiceOn()) return false;
@@ -1610,7 +1612,7 @@ function viewRoom(room) {
     return true;
   };
   $('#rvoice').checked = roomVoiceOn();
-  $('#rvoice').onchange = (e) => { try { localStorage.setItem('bq_room_voice', e.target.checked ? '1' : '0'); } catch (x) {} if (e.target.checked) { Snd.unlock(); toast('سيتم تشغيل صوت النداء على هذا الجهاز 🔊'); } };
+  $('#rvoice').onchange = (e) => { voiceOn = e.target.checked; if (e.target.checked) { Snd.unlock(); toast('سيتم تشغيل صوت النداء على هذا الجهاز 🔊'); } };
   $('#bnext').onclick = () => act('next');
   $('#brecall').onclick = () => act('recall');
   $('#bno').onclick = () => act('noshow');
