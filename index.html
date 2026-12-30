@@ -856,6 +856,59 @@ html.mob .mg,.mg.x{height:auto}
 .mg-ev{padding:4px 12px}
 @media (max-width:900px){.mg-board{display:flex}.a-press{height:270px;flex:none}.a-sea{flex:none}.a-gauge,.a-tree,.a-next,.a-cup,.a-flow{flex:none}.mg-tick{position:static;margin:0;flex:none}.mgr .body{grid-template-columns:repeat(3,1fr)}.mgr .cur{grid-column:1/-1}.mg-rooms{grid-auto-rows:150px;flex:none}.mg-kpis{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;flex:none}.mg-kpi span{font-size:11px}.mg-kpi small{display:none}.a-cup{height:150px}}
 @media (prefers-reduced-motion:reduce){.mg *{animation:none!important}}
+/* ===== ثيم الزجاج الزمردي والإطار الذهبي (3.16) ===== */
+.mg{--gold:#e2c27f;--gold2:#c89f55;--base:#0e3a30;--base2:#07201b;display:grid;grid-template-columns:196px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:16px;row-gap:10px;padding:30px 32px;background:#061410}
+.mg[data-lv="1"]{--base:#35391a;--base2:#14180c}.mg[data-lv="2"]{--base:#4a2f14;--base2:#1c1209}.mg[data-lv="3"]{--base:#4a1c28;--base2:#1d0b12}
+.mg>.mg-top,.mg>.mg-stats,.mg>.mg-alerts,.mg>.mg-board{grid-column:2;min-width:0}.mg>.mg-board{min-height:0}
+/* خلفية خارجية مموّهة + نافذة زجاجية */
+.mg-bg{background:repeating-linear-gradient(90deg,#1c4a3e 0 34px,#5a3a22 34px 58px,#203a55 58px 96px,#4b2233 96px 118px,#6b5a2c 118px 150px,#143328 150px 196px)}
+.mg-bg i{display:none}
+.mg-bg::before{display:none}
+.mg-bg::after{inset:0;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);background:#04100dc4}
+.mg::before{content:'';position:fixed;inset:14px;z-index:-1;border-radius:30px;border:1px solid #ffffff1f;background:radial-gradient(60% 55% at 30% 10%,color-mix(in srgb,var(--lv) 24%,transparent),transparent 70%),radial-gradient(50% 50% at 85% 90%,#ffffff0d,transparent 70%),linear-gradient(150deg,var(--base),var(--base2) 75%);box-shadow:0 30px 80px #000a,inset 0 1px 0 #ffffff26;transition:background 1.2s}
+.mg-flash{inset:14px;border-radius:30px}
+.mg[data-lv="2"] .mg-flash{box-shadow:inset 0 0 50px 2px #f9a03a40}
+.mg[data-lv="3"] .mg-flash{background:none;box-shadow:inset 0 0 60px 4px #e8556848}
+/* الإطار: خط ذهبي، زوايا مزخرفة، وضوء بلون الحالة */
+.mg-frame{inset:14px;border-radius:30px;padding:1.5px;filter:none;background:conic-gradient(from var(--ang),#e2c27f30 0 20%,var(--lv) 25%,#fff3d0 26.5%,var(--lv) 28%,#e2c27f30 33% 70%,var(--lv) 75%,#fff3d0 76.5%,var(--lv) 78%,#e2c27f30 83%)}
+.mg-orn{position:fixed;z-index:32;pointer-events:none;width:58px;height:58px;border:2px solid var(--gold);border-bottom:0;border-right:0;border-radius:24px 0 0 0;top:21px;left:21px}
+.mg-orn::after{content:'◆';position:absolute;top:-9px;left:40px;font-size:11px;color:var(--gold)}
+.mg-orn.b{left:auto;right:21px;transform:scaleX(-1)}.mg-orn.c{top:auto;bottom:21px;transform:scaleY(-1)}.mg-orn.d{top:auto;left:auto;right:21px;bottom:21px;transform:scale(-1)}
+.mg-dia{position:fixed;z-index:32;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;color:var(--gold);font-size:13px}
+.mg-dia::before,.mg-dia::after{content:'';width:80px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.mg-dia::after{transform:scaleX(-1)}
+/* القائمة الجانبية */
+.mg-side{grid-column:1;grid-row:1/-1;display:flex;flex-direction:column;gap:14px;min-height:0;border-inline-end:1px solid #ffffff17;padding-inline-end:14px}
+.mg-side .brand{gap:9px}.mg-side .brand h1{font-size:13px;line-height:1.6}.mg-side .brand p{font-size:11px;color:#ffffff80}
+.mg-side nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.mg-side nav a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;color:#ffffffb8;text-decoration:none;font-size:14px;border:1px solid transparent}
+.mg-side nav a:hover{background:#ffffff0d}.mg-side nav a.on{background:#ffffff17;border-color:#ffffff24;color:#fff}
+.mg-card{margin-top:auto;border-radius:18px;border:1px solid #ffffff1f;background:#ffffff0c;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.mg-card small{font-size:12px;color:#ffffffa0}.mg-card p{margin:0;display:flex;align-items:baseline;gap:6px}.mg-card b{font-size:34px;line-height:1.1}.mg-card s{text-decoration:none;color:#ffffff80;direction:ltr}
+.mg-card .seg{display:flex;gap:4px}.mg-card .seg i{flex:1;height:22px;border-radius:6px;background:#ffffff14}.mg-card .seg i.on{background:linear-gradient(160deg,#f3deaa,var(--gold2))}.mg-card .seg i.p{background:#e2c27f4d}
+/* العنوان والأزرار */
+.mg-hello h2{margin:0;font-size:24px;font-weight:400}.mg-hello p{margin:0;font-size:13px;color:#ffffff8c}
+.mg-btn{background:#ffffff0f;border-color:#ffffff22}
+.mg-btn[onclick="toggleFS()"]{background:linear-gradient(160deg,#f3deaa,var(--gold2));color:#22190a;border-color:transparent;font-size:15px}
+/* شريط الإحصائيات */
+.mg-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:20px;border:1px solid #ffffff1f;background:#ffffff0c;box-shadow:inset 0 1px 0 #ffffff1c;padding:7px 0;flex:none}
+.mg-stats .s{padding:0 16px;border-inline-start:1px solid #ffffff17;min-width:0}.mg-stats .s:first-child{border:0}
+.mg-stats small{display:block;font-size:12px;color:#ffffff94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-stats p{margin:0;display:flex;align-items:baseline;gap:7px}.mg-stats b{font-size:clamp(22px,3.9vh,36px);line-height:1.15}.mg-stats em{font-style:normal;font-size:11px;color:#ffffff80;white-space:nowrap}
+.mg-stats .good em{color:#86efac}.mg-stats .bad b,.mg-stats .bad em{color:#ff9aa6}
+/* البطاقات */
+.mg-board{grid-template-rows:minmax(0,1.45fr) minmax(0,1.3fr) minmax(0,.66fr);grid-template-areas:"sea sea sea sea sea sea press press press gauge gauge gauge" "rooms rooms rooms rooms rooms rooms rooms rooms tree tree next next" "cup cup cup flow flow flow flow flow flow flow flow flow"}
+.mg :is(.mg-p,.mg-al){border-radius:20px}
+.mg .mg-p,.mg[data-lv="3"] .mg-p{background:#ffffff0e;border-color:#ffffff1f;box-shadow:inset 0 1px 0 #ffffff1f,0 10px 26px #0004}
+.mg[data-lv="3"] .mg-p{border-color:#e8a0a838}
+.mg h3{color:#fff}
+.mgr{border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,#ffffff0a),#ffffff08 65%);border-color:color-mix(in srgb,var(--c) 42%,transparent)}
+.mg-al.ok{background:#ffffff0a;border-color:#e2c27f40}
+.mg .mg-board{grid-template-rows:minmax(0,1.3fr) minmax(0,1.45fr) minmax(0,.55fr)}.mg .mgr{gap:2px;padding-top:4px}.mg .mgr header{font-size:15px}.mg .mgr header b{font-size:16px}.mg .mgr .cur b{font-size:clamp(22px,min(4.3vh,2.9vw),48px)}.mg .mgr .cur small{line-height:1.3}.mg .mgr .st b{font-size:clamp(16px,2.8vh,28px)}.mg .mgr .bar2{height:3px}
+@media (max-width:900px){.mg .mgr .cur b{font-size:34px}}
+@media (min-width:901px) and (max-width:1400px){.mg #nline,.mg #nline *{white-space:nowrap;font-size:12px}}
+@media (max-width:900px){.mg{padding:12px}.mg .mg-tools{flex-wrap:wrap;justify-content:flex-start;width:100%}.mg .mg-tools>*{white-space:nowrap}.mg .mg-frame,.mg .mg-orn{display:none}.mg::before,.mg .mg-flash{inset:0;border-radius:0}}
+@media (max-width:1400px) and (min-width:901px){.mg{grid-template-columns:168px minmax(0,1fr);column-gap:12px;padding:26px 26px}.mgr .body{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:3px}.mgr{padding:5px 8px 6px}.mg-stats .s{padding:0 9px}.mg-side nav a{font-size:13px;padding:7px 9px}}
+@media (max-width:900px){.mg{display:flex;flex-direction:column;padding:24px 20px}.mg-side{border:0;padding:0;gap:8px;flex:none}.mg-side nav,.mg-card{display:none}.mg-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}.mg-stats .s{padding:0 8px}.mg-stats .s:nth-child(4){border:0}.mg-orn{width:34px;height:34px}.mg-dia{display:none}}
 .tile.mgr-tile{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:24px 28px;background:linear-gradient(100deg,#312e81aa,#0f766e66,#7c2d1266);border-color:#a5b4fc66}
 .tile.mgr-tile .ic{margin:0;flex:none}
 .tile.mgr-tile .st{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
@@ -1100,7 +1153,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.15.0';
+const APP_VERSION = '3.16.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1130,7 +1183,7 @@ const fT = mkFmt('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
 const fTs = mkFmt('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const mins = (ms) => Math.max(0, Math.round(ms / 60000));
 const fmtMin = (m) => Math.round(m);
-/* خيارات العرض للمراجعين (من الإدارة). الافتراضي: مخفي، ما عدا «تمت خدمتهم اليوم» */
+/* خيارات العرض للمستفيدين (من الإدارة). الافتراضي: مخفي، ما عدا «تمت خدمتهم اليوم» */
 const SHOW = (s, k) => { const v = s.settings[k]; return k === 'dspDone' ? v !== false : v === true; };
 let toastT;
 function toast(msg, err) {
@@ -1898,7 +1951,7 @@ function viewAdmin() {
       <label class="switch"><input type="checkbox" id="s_autoReset" ${S.autoReset ? 'checked' : ''}><i></i>تصفير الأرقام تلقائياً مع بداية كل يوم</label>
     </div>
     <div class="f full" style="gap:12px;border-top:1px dashed #dbe7e9;padding-top:16px">
-      <label style="font-weight:800">👁️ ما يظهر للمراجعين</label>
+      <label style="font-weight:800">👁️ ما يظهر للمستفيدين</label>
       <div class="note" style="margin-top:-4px">شاشة النداء:</div>
       <label class="switch"><input type="checkbox" id="s_dspWaiting" ${SHOW({ settings: S }, 'dspWaiting') ? 'checked' : ''}><i></i>عدد المنتظرين في الصالة</label>
       <label class="switch"><input type="checkbox" id="s_dspDone" ${SHOW({ settings: S }, 'dspDone') ? 'checked' : ''}><i></i>تمت خدمتهم اليوم</label>
@@ -2405,14 +2458,17 @@ function viewManager() {
       if (v === P(Sync.state.settings.pin) || (Sync.state.settings.mgrPin && v === P(Sync.state.settings.mgrPin))) { SS.set('bq_mpin', v); return true; } return false;
     });
   }
-  $('#app').innerHTML = `<div class="mg" id="mg"><div class="mg-bg"><i></i><i></i><i></i></div><div class="mg-flash"></div><div class="mg-frame"></div>
-    <header class="mg-top"><div id="mgb"></div>
+  $('#app').innerHTML = `<div class="mg" id="mg"><div class="mg-bg"><i></i><i></i><i></i></div><div class="mg-flash"></div><div class="mg-frame"></div><i class="mg-orn"></i><i class="mg-orn b"></i><i class="mg-orn c"></i><i class="mg-orn d"></i><div class="mg-dia">◆</div>
+    <aside class="mg-side"><div id="mgb"></div>
+      <nav><a class="on">⌂<span>داش بورد الإدارة</span></a><a href="#display">🖥<span>شاشة النداء</span></a><a href="#room=1">🚪<span>غرف السحب</span></a><a href="#station">🖨<span>محطة الطباعة</span></a><a href="#admin">⚙<span>الإدارة</span></a></nav>
+      <div class="mg-card"><small>الغرف الفعّالة الآن</small><p><b id="sa">0</b><s id="sat">/ 6</s></p><div class="seg" id="sseg"></div><small id="slv"></small></div></aside>
+    <header class="mg-top"><div class="mg-hello"><h2 id="hi"></h2><p id="hid"></p></div>
       <div class="mg-tools"><b class="mg-clock" id="mgclk"></b><span id="mgconn"></span>
-      <button class="mg-btn" id="mgsnd"></button><button class="mg-btn" id="mgntf"></button><button class="mg-btn" onclick="toggleFS()" title="ملء الشاشة">⛶</button><button class="mg-btn" onclick="location.hash=''" title="الرئيسية">⌂</button><button class="mg-btn" id="mgout">خروج</button></div></header>
-    <div class="mg-tick"><div class="mg-live"><i></i>مباشر<svg viewBox="0 0 80 30" aria-hidden="true"><path d="M0 15h18l5-9 8 20 8-24 7 18 4-5h30"/></svg></div><div class="mg-scroll" id="mgsc"><div class="mg-track" id="mgev"></div></div></div>
+      <button class="mg-btn" id="mgsnd"></button><button class="mg-btn" id="mgntf"></button><button class="mg-btn" onclick="toggleFS()" title="ملء الشاشة">⛶ ملء الشاشة</button><button class="mg-btn" onclick="location.hash=''" title="الرئيسية">⌂</button><button class="mg-btn" id="mgout">خروج</button></div></header>
+    <div class="mg-stats" id="mgs"></div>
     <div class="mg-alerts" id="mgal" aria-live="assertive"></div>
     <main class="mg-board">
-      <section class="mg-p a-sea"><canvas id="c_gl"></canvas><canvas id="c_sea"></canvas><h3>المنتظرون الآن</h3><div class="mg-big"><b id="wn">0</b><small>مراجع</small></div><div class="mg-note" id="wsub"></div></section>
+      <section class="mg-p a-sea"><canvas id="c_gl"></canvas><canvas id="c_sea"></canvas><h3>المنتظرون الآن</h3><div class="mg-big"><b id="wn">0</b><small>مستفيد</small></div><div class="mg-note" id="wsub"></div></section>
       <section class="mg-p a-press" id="mgpress"><h3>مستوى الضغط</h3><div class="mg-orb"><i></i><i></i><i></i><div class="core"><b id="pw"></b></div></div><div class="steps"><span>هادئ</span><span>متوسط</span><span>مزدحم</span><span>حرج</span></div></section>
       <section class="mg-p a-gauge"><h3>أطول انتظار</h3><canvas id="c_gauge"></canvas><div class="mg-note" id="lsub"></div></section>
       <section class="mg-p a-tree"><h3>شجرة الغرف</h3><canvas id="c_tree"></canvas><div class="mg-note" id="rsub"></div></section>
@@ -2420,8 +2476,7 @@ function viewManager() {
       <section class="mg-p a-cup"><h3>إنتاجية اليوم</h3><canvas id="c_cup"></canvas><div class="mg-big"><b id="dn">0</b><small>تم سحبهم</small></div><div class="mg-note" id="dsub"></div></section>
       <section class="mg-rooms a-rooms" id="mgr"></section>
       <section class="mg-p a-flow"><h3>نبض الوصول حسب الساعة</h3><canvas id="c_flow"></canvas></section>
-      <section class="mg-kpis a-kpis" id="mgk"></section>
-    </main>
+          </main>
     </div>`;
   const set = (id, v) => { const e = $('#' + id); if (e && e.textContent !== String(v)) e.textContent = v; };
   const html = (id, v) => { const e = $('#' + id); if (e && e._h !== v) { e._h = v; e.innerHTML = v; } };
@@ -2436,8 +2491,6 @@ function viewManager() {
   };
   $('#mgout').onclick = () => { SS.del('bq_mpin'); route(); };
   MG.sound = false; MG.seen = null; try { MG.ntf = localStorage.getItem('bq_mntf') !== '0'; } catch (e) { MG.ntf = true; } sndBtn(); ntfBtn();
-  let evs = [];
-  $('#mgev').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { const v = evs[+b.dataset.i]; toast(v.x + ' • ' + fTs.format(new Date(v.at))); } };
   function notify(d) {
     if (!MG.ntf) return;
     /* مفتاح لكل حالة تنبيه، عشان ما يتكرر نفس الإشعار */
@@ -2469,7 +2522,6 @@ function viewManager() {
     MGX.flow($('#c_flow'), { values: view.values, labels: view.labels }, t);
   };
   cleanup.push(() => cancelAnimationFrame(raf));
-  let tickSig = '';
   function draw() {
     const s = Sync.state; if (!s || !$('#mg')) return;
     const d = mgData(s), lv = MG_LV[d.level];
@@ -2489,7 +2541,13 @@ function viewManager() {
     set('dn', d.st.done); html('dsub', `<b>${Math.round(view.cup * 100)}%</b> من <b>${d.st.issued}</b>`);
     const nx = d.waiting.slice().sort((a, b) => a.createdAt - b.createdAt).slice(0, 4);
     html('nline', nx.length ? nx.map((t, i) => `<div class="mg-stop ${mgLv(d.age(t) / d.maxW) === 3 ? 'late crit' : d.age(t) > d.maxW ? 'late' : i === 0 ? 'first' : ''}"><b>${t.label}</b>غرفة ${t.room}<span><b>${Math.floor(d.age(t))}</b> د</span></div>`).join('') : '<div class="mg-empty">✨ لا يوجد منتظرون</div>');
-    html('mgk', [['⏳', 'متوسط الانتظار', Math.round(d.st.avgWait), 'دقيقة', '#38bdf8'], ['💉', 'متوسط مدة السحب', d.st.avgService.toFixed(1), 'دقيقة', '#a78bfa'], ['🎫', 'تذاكر اليوم', d.st.issued, 'تذكرة', '#fbbf24']].map(([ic, l, v, un, c]) => `<div class="mg-kpi" style="--k:${c}"><span><i>${ic}</i>${l}</span><p><b>${v}</b><small>${un}</small></p></div>`).join(''));
+    const tile = (l, v, u, cls) => `<div class="s ${cls || ''}"><small>${l}</small><p><b>${v}</b><em>${u}</em></p></div>`;
+    html('mgs', tile('مستفيدو اليوم', d.st.issued, 'مستفيد') + tile('تم سحبهم', d.st.done, d.st.issued ? Math.round(d.st.done / d.st.issued * 100) + '%' : '', 'good') + tile('متوسط الانتظار', Math.round(d.st.avgWait), 'دقيقة') + tile('متوسط مدة السحب', d.st.avgService.toFixed(1), 'دقيقة') + tile('قيد السحب الآن', d.st.serving, 'مستفيد') + tile('تجاوزوا ' + d.maxW + ' دقيقة', d.late.length, 'بدون نداء', d.late.length ? 'bad' : ''));
+    const hr = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Riyadh' }).format(new Date(d.now));
+    set('hi', hr < 12 ? 'صباح الخير' : 'مساء الخير');
+    set('hid', new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(d.now)) + ' · قسم سحب الدم · ' + d.waiting.length + ' في الانتظار');
+    set('sa', d.active); set('sat', '/ ' + d.rooms.length); set('slv', 'حالة القسم: ' + lv[0]);
+    html('sseg', d.rooms.map((r) => `<i class="${!r.open ? '' : r.p ? 'p' : 'on'}" title="غرفة ${r.n}"></i>`).join(''));
     const share = Math.ceil(d.maxN / Math.max(1, d.active));
     html('mgr', d.rooms.map((r) => {
       const l = mgLv(Math.max(r.w / share, r.longest / d.maxW));
@@ -2503,17 +2561,6 @@ function viewManager() {
     const hrs = Object.keys(d.st.hourly).map(Number), to = Math.max(14, new Date(d.now).getHours(), ...hrs), from = Math.min(7, to - 6, ...hrs);
     view.values = []; view.labels = [];
     for (let x = from; x <= to; x++) { view.values.push(d.st.hourly[x] || 0); view.labels.push(x + ':00'); }
-    evs = mgEvents(s);
-    const sig = evs.map((v) => v.at + v.x).join('|') || 'none';
-    if (sig !== tickSig) {
-      tickSig = sig;
-      const one = evs.length ? evs.slice(0, 16).map((v, i) => `<button class="mg-ev" style="--e:${v.c}" data-i="${i}">${v.x}<s>${fT.format(new Date(v.at))}</s></button>`).join('') : '<span class="mg-ev" style="--e:#38bdf8">بانتظار أول تذكرة اليوم…</span>';
-      const track = $('#mgev'), box = $('#mgsc');
-      track.innerHTML = `<div class="set">${one}</div>`;
-      const setW = track.firstElementChild.offsetWidth || 400, copies = Math.ceil(box.clientWidth / setW) + 1;
-      track.innerHTML = `<div class="set">${one}</div>`.repeat(copies);
-      track.style.setProperty('--shift', setW + 'px'); track.style.setProperty('--dur', Math.max(12, setW / 55) + 's');
-    }
     notify(d);
   }
   every(1000, draw); subscribe(draw);
