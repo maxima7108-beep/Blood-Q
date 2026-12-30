@@ -709,88 +709,78 @@ html.mob .rv-foot .rv-dclose{height:46px}
 html.mob .rv-dash .rv-rooms{gap:3px}
 html.mob .rv-dash .rv-r{padding:4px}
 /* ===== داش بورد مكتب الإدارة ===== */
-.mg{--lv:#22c55e;min-height:100vh;background:radial-gradient(60vw 45vh at 50% -5%,color-mix(in srgb,var(--lv) 20%,transparent),transparent 70%),#07080b;color:#fff;padding:18px 22px 96px;position:relative;overflow:hidden;transition:background .8s;font-family:'MBA','RUB','Tajawal',sans-serif}
-.mg b,.mg .num{font-family:'RUB','MBA',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
-.mg>*{position:relative;z-index:1;max-width:1500px;margin-inline:auto}
-.mg .stars{position:absolute;inset:0;max-width:none;z-index:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff8,transparent),radial-gradient(1px 1px at 120px 90px,#fff6,transparent),radial-gradient(1px 1px at 200px 160px,#fff5,transparent),radial-gradient(1.5px 1.5px at 310px 50px,#fff4,transparent);background-size:340px 220px;animation:mgTw 6s ease-in-out infinite alternate}
-@keyframes mgTw{to{opacity:.35}}
-.mg-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.mg-top .brand h1{font-size:24px;font-weight:400}.mg-top .brand p{color:#9aa4b2}
-.mg-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mg-btn{font-family:inherit;background:#ffffff12;border:1px solid #ffffff22;color:#fff;border-radius:14px;padding:9px 14px;font-size:14px}
+.mg{--lv:#22c55e;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:10px 14px 0;overflow:hidden;color:#fff;background:radial-gradient(70vw 50vh at 50% -10%,color-mix(in srgb,var(--lv) 22%,transparent),transparent 70%),#06080d;font-family:'MBA','RUB','Tajawal',sans-serif}
+.mg b{font-family:'RUB','MBA',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.mg-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex:none}
+.mg-top .brand h1{font-size:19px;font-weight:400}.mg-top .brand p{color:#9aa4b2;font-size:13px}
+.mg-press{display:flex;align-items:center;gap:12px;border:1px solid color-mix(in srgb,var(--lv) 55%,transparent);background:color-mix(in srgb,var(--lv) 14%,transparent);border-radius:99px;padding:5px 18px;font-size:13px;box-shadow:0 0 24px color-mix(in srgb,var(--lv) 30%,transparent)}
+.mg-press>b{font-size:20px;min-width:64px;text-align:center}.mg-press .steps{display:flex;gap:4px}.mg-press .steps i{width:22px;height:8px;border-radius:9px}
+.mg-tools{display:flex;gap:6px;align-items:center}
+.mg-btn{font-family:inherit;background:#ffffff10;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:6px 11px;font-size:13px}
 .mg-btn.on{background:#16a34a40;border-color:#4ade80}
-.mg-clock{font-size:26px;margin-inline-end:6px}
-.mg-alerts{display:grid;gap:8px;margin-bottom:14px}
-.mg-al{display:flex;gap:12px;align-items:center;border-radius:18px;padding:12px 18px;font-size:17px;border:1px solid #fb923c;background:linear-gradient(90deg,#7c2d12c8,#431407a0)}
+.mg-clock{font-size:22px;margin-inline-end:6px}
+.mg-alerts{display:flex;gap:8px;flex:none}
+.mg-al{display:flex;gap:10px;align-items:center;border-radius:14px;padding:6px 14px;font-size:14px;border:1px solid #fb923c;background:linear-gradient(90deg,#7c2d12c8,#431407a0);white-space:nowrap;min-width:0}
+.mg-al.grow{flex:1}.mg-al div{overflow:hidden;text-overflow:ellipsis}.mg-al i{font-style:normal;font-size:17px}
 .mg-al.crit{border-color:#f87171;background:linear-gradient(90deg,#7f1d1dd0,#450a0ab0);animation:mgBlink 1.6s ease-in-out infinite}
-.mg-al.warn{border-color:#fbbf24;background:linear-gradient(90deg,#78350fc0,#451a03a0);animation:none}
-.mg-al.ok{border-color:#4ade8055;background:#052e1680;animation:none;font-size:15px}
-.mg-al i{font-style:normal;font-size:22px}
-@keyframes mgBlink{50%{box-shadow:0 0 34px #ef4444a0}}
-@keyframes mgPulse{50%{box-shadow:0 0 38px var(--a)}}
-.mg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
-.mgt{--a:#2563eb;--b:#0b1f4d;position:relative;height:270px;border-radius:40px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--a) 48%,#0b0d12),var(--b));border:1px solid #ffffff2b;box-shadow:0 0 46px color-mix(in srgb,var(--a) 34%,transparent),inset 0 1px 0 #ffffff26;transition:box-shadow .8s,background .8s}
-.mgt h3{position:absolute;top:18px;right:24px;font-weight:400;font-size:16px;color:color-mix(in srgb,var(--a) 40%,#fff);z-index:2}
-.mgt .tag{position:absolute;top:18px;left:24px;font-size:13px;color:#ffffffb0;z-index:2}
-.mgt svg{position:absolute;inset:0;width:100%;height:100%}
-.mgt .big{position:absolute;bottom:16px;right:24px;z-index:2;font-size:58px;line-height:1;text-shadow:0 2px 14px #0008}
-.mgt .big small{font-size:16px;margin-inline-start:6px;color:#ffffffc0;font-family:'MBA',sans-serif}
-.mgt .sub{position:absolute;bottom:22px;left:24px;z-index:2;font-size:14px;color:#ffffffc8;text-align:left;line-height:1.7}
-.mgt.hot{animation:mgPulse 1.8s ease-in-out infinite}
-.mg-water{opacity:.85;transition:transform 1.4s cubic-bezier(.3,1.2,.4,1)}
-.mg-wave{animation:mgWave 5s linear infinite}.mg-wave.b{animation-duration:8s;opacity:.45}
-@keyframes mgWave{to{transform:translateX(-200px)}}
-.mg-bob{animation:mgBob 3s ease-in-out infinite;transform-origin:150px 0}
-@keyframes mgBob{0%,100%{transform:translateY(-4px) rotate(-6deg)}50%{transform:translateY(5px) rotate(6deg)}}
-.mg-needle{transition:transform 1.2s cubic-bezier(.3,1.4,.5,1);transform-origin:150px 190px}
-.mg-sway{animation:mgSway 1.2s ease-in-out infinite alternate;transform-origin:150px 190px}
-@keyframes mgSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
-.mg-ring{transform-origin:150px 135px;animation:mgBreath var(--sp,5s) ease-in-out infinite;fill:var(--a)}
-@keyframes mgBreath{0%,100%{transform:scale(.82)}50%{transform:scale(1.06)}}
-.mg-orbit{transform-origin:150px 135px;animation:mgSpin var(--sp,5s) linear infinite}
-@keyframes mgSpin{to{transform:rotate(360deg)}}
-.mg-steam{stroke-dasharray:10 12;animation:mgSteam 2s linear infinite}
-@keyframes mgSteam{to{stroke-dashoffset:-44}}
-.mg-coffee{transition:transform 1.4s ease}
-.mg-leaf{transition:fill .8s,opacity .8s}
-.mg-line{position:absolute;inset:52px 22px 14px;display:flex;flex-direction:column;justify-content:space-between}
-.mg-stop{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;font-size:17px;color:#ffffffa0;position:relative;height:44px}
-.mg-stop::before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid currentColor;flex:none}
-.mg-stop:not(:last-child)::after{content:"";position:absolute;right:17px;top:30px;height:28px;width:3px;background:#ffffff26}
-.mg-stop.first{background:#ffffff1c;color:#fff;box-shadow:0 0 22px #2dd4bf50}
-.mg-stop.late{color:#fed7aa;background:#ea580c45}
-.mg-stop.late.crit{color:#fecaca;background:#dc262650}
-.mg-stop span{margin-inline-start:auto;font-size:14px}
-.mg-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
-.mg-kpi{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:20px;padding:12px 16px}
-.mg-kpi b{display:block;font-size:28px}.mg-kpi span{color:#9aa4b2;font-size:13px}
-.mg-h{font-size:19px;font-weight:400;margin:6px 4px 12px}
-.mg-rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:18px}
-.mgr{--c:#22c55e;border-radius:28px;padding:16px 18px;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 30%,#0c0e13),#0c0e13);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--c) 22%,transparent)}
-.mgr header{display:flex;justify-content:space-between;align-items:center;font-size:18px}
-.mgr header em{font-style:normal;font-size:12px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 35%,transparent)}
-.mgr .cur{font-size:44px;line-height:1.25;text-align:center}.mgr .curl{text-align:center;color:#ffffffa0;font-size:12px;margin-bottom:10px}
-.mgr dl{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px}
-.mgr dt{font-size:11px;color:#9aa4b2;order:2}.mgr dd{margin:0;font-size:20px}.mgr dl div{display:flex;flex-direction:column}
-.mgr .mbar{height:8px;border-radius:9px;background:#ffffff1a;margin-top:12px;overflow:hidden}
-.mgr .mbar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width 1s}
-.mgr .pct{font-size:12px;color:#ffffffa8;margin-top:5px}
-.mgr.off{filter:saturate(.3);opacity:.6}
-.mg-card{background:#ffffff0a;border:1px solid #ffffff1a;border-radius:28px;padding:16px 20px}
-.mg-hours{display:flex;gap:6px;align-items:flex-end;height:170px;direction:ltr}
-.mg-hours>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:#9aa4b2}
-.mg-hours i{display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:#38bdf8;transition:height .8s}
-.mg-hours em{font-style:normal;color:#fff;font-size:12px}
-.mg-tick{position:fixed!important;bottom:0;left:0;right:0;max-width:none;z-index:40!important;display:flex;align-items:stretch;background:#0d1017f2;border-top:2px solid var(--lv);height:62px;backdrop-filter:blur(10px)}
-.mg-live{flex:none;display:flex;align-items:center;gap:8px;padding:0 18px;background:color-mix(in srgb,var(--lv) 28%,transparent);font-size:15px}
-.mg-live i{width:10px;height:10px;border-radius:50%;background:var(--lv);box-shadow:0 0 12px var(--lv);animation:mgTw .8s infinite alternate}
-.mg-scroll{flex:1;overflow-x:auto;display:flex;align-items:center;gap:10px;padding:0 12px;scrollbar-width:none}
-.mg-ev{flex:none;font-family:inherit;color:#fff;background:#ffffff10;border:1px solid var(--e);border-radius:99px;padding:7px 14px;font-size:14px;white-space:nowrap}
-.mg-ev s{text-decoration:none;color:#9aa4b2;font-size:12px;margin-inline-start:14px}
+.mg-al.warn{border-color:#fbbf24;background:linear-gradient(90deg,#78350fc0,#451a03a0)}
+.mg-al.ok{border-color:#4ade8055;background:#052e1680}
+@keyframes mgBlink{50%{box-shadow:0 0 30px #ef4444a0}}
+.mg-board{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.5fr) minmax(0,1.05fr) minmax(0,.62fr);grid-template-areas:"sea sea sea sea sea gauge gauge gauge tree tree tree tree" "next next next cup cup rooms rooms rooms rooms rooms rooms rooms" "flow flow flow flow flow flow flow flow kpis kpis kpis kpis"}
+.a-sea{grid-area:sea}.a-gauge{grid-area:gauge}.a-tree{grid-area:tree}.a-next{grid-area:next}.a-cup{grid-area:cup}.a-rooms{grid-area:rooms}.a-flow{grid-area:flow}.a-kpis{grid-area:kpis}
+.mg-p{position:relative;min-width:0;min-height:0;border-radius:24px;overflow:hidden;background:linear-gradient(170deg,#151c2c,#090c14);border:1px solid #ffffff1f;box-shadow:inset 0 1px 0 #ffffff1f,0 10px 30px #0006}
+.mg-p canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mg-p h3{position:absolute;top:9px;right:16px;z-index:2;font-size:14px;font-weight:400;text-shadow:0 1px 6px #000c;margin:0}
+.a-gauge canvas,.a-tree canvas{top:26px;height:calc(100% - 52px)}
+.a-gauge{background:radial-gradient(circle at 50% 40%,#2b2157,#0b0a18 75%)}
+.a-tree{background:linear-gradient(180deg,#0d2a45,#1f5a63 70%,#163a24)}
+.a-cup{background:radial-gradient(circle at 60% 35%,#6b4218,#160d06 75%)}
+.a-cup canvas{right:auto;left:0;width:64%;top:24px;height:calc(100% - 26px)}
+.mg-big{position:absolute;z-index:2;right:16px;bottom:8px;line-height:1;text-shadow:0 2px 14px #000c}
+.a-sea .mg-big b{font-size:clamp(46px,11vh,104px)}.a-sea .mg-big small{font-size:18px;margin-inline-start:8px}
+.a-cup .mg-big{top:38%;bottom:auto;text-align:center}.a-cup .mg-big b{display:block;font-size:clamp(30px,6vh,56px)}.a-cup .mg-big small{font-size:12px}
+.mg-note{position:absolute;z-index:2;left:14px;bottom:8px;font-size:13px;color:#ffffffd8;text-shadow:0 1px 6px #000}
+.a-gauge .mg-note,.a-tree .mg-note{left:0;right:0;text-align:center}
+.a-tree .mg-note{display:flex;gap:14px;justify-content:center}.a-tree u{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}
+.a-cup .mg-note{left:auto;right:16px;bottom:10px}
+.a-flow canvas{top:4px;height:calc(100% - 4px)}
+.mg-line{position:absolute;inset:32px 10px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.mg-stop{flex:1;min-height:0;max-height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:12px;font-size:14px;color:#ffffffb0;background:#ffffff0a}
+.mg-stop::before{content:"";width:9px;height:9px;border-radius:50%;border:3px solid currentColor;flex:none}
+.mg-stop.first{background:#14b8a638;color:#fff}.mg-stop.late{color:#fed7aa;background:#ea580c40}.mg-stop.late.crit{color:#fecaca;background:#dc262650}
+.mg-stop span{margin-inline-start:auto}
+.mg-empty{margin:auto;color:#99f6e4}
+.mg-rooms{min-width:0;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.mgr{--c:#22c55e;display:flex;flex-direction:column;justify-content:space-between;min-height:0;overflow:hidden;border-radius:18px;padding:5px 12px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 28%,#0c0f17),#0a0c12);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.mgr header{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.mgr header em{font-style:normal;font-size:11px;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 35%,transparent)}
+.mgr .body{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mgr .ring{flex:none;width:clamp(34px,6vh,54px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#0b0e15 72%,transparent 74%),conic-gradient(var(--c) calc(var(--p)*1%),#ffffff1c 0);font-size:11px}
+.mgr .cur{text-align:left;line-height:1.05}.mgr .cur b{font-size:clamp(20px,4vh,34px);display:block}.mgr .cur small{font-size:11px;color:#ffffffa0}
+.mgr dl{display:flex;flex-direction:column;margin:0;font-size:11px;line-height:1.25;color:#a8b3c2}.mgr dl b{color:#fff;font-size:13px}
+.mgr.off{filter:saturate(.3);opacity:.55}
+.mg-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0;min-height:0}
+.mg-kpi{display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:18px;background:#ffffff0b;border:1px solid #ffffff1c;text-align:center;overflow:hidden}
+.mg-kpi b{font-size:clamp(22px,4.6vh,40px);line-height:1.2}.mg-kpi span{color:#9aa4b2;font-size:12px}
+.mg-tick{flex:none;display:flex;align-items:stretch;height:52px;margin-inline:-14px;position:relative;background:linear-gradient(90deg,#0b1020,#111a30,#0b1020);box-shadow:0 -8px 24px color-mix(in srgb,var(--lv) 22%,transparent)}
+.mg-tick::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--lv),#22d3ee,var(--lv),transparent);background-size:50% 100%;animation:mgBeam 3s linear infinite}
+@keyframes mgBeam{to{background-position:200% 0}}
+.mg-live{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px 0 34px;background:linear-gradient(100deg,color-mix(in srgb,var(--lv) 55%,#000),color-mix(in srgb,var(--lv) 25%,#000));clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);font-size:15px;z-index:1}
+.mg-live i{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;animation:mgTw .8s infinite alternate}
+@keyframes mgTw{to{opacity:.3}}
+.mg-live svg{width:64px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:60 130;animation:mgEcg 1.8s linear infinite}
+@keyframes mgEcg{from{stroke-dashoffset:190}to{stroke-dashoffset:0}}
+.mg-scroll{flex:1;min-width:0;overflow:hidden;direction:ltr;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.mg-track{display:flex;width:max-content;animation:mgRun var(--dur,30s) linear infinite}
+.mg-track:hover{animation-play-state:paused}
+@keyframes mgRun{from{transform:translateX(calc(-1 * var(--shift,0px)))}to{transform:translateX(0)}}
+.mg-track .set{display:flex;gap:12px;padding-right:12px;direction:rtl;flex:none}
+.mg-ev{flex:none;display:flex;align-items:center;gap:12px;font-family:inherit;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--e) 26%,transparent),#ffffff08);border:0;border-right:4px solid var(--e);border-radius:10px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.mg-ev s{text-decoration:none;color:#b6c0cf;font-size:12px}
 .mg .corner{display:none}
-@media (max-width:1100px){.mg-grid{grid-template-columns:repeat(2,1fr)}.mg-kpis{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:680px){.mg{padding:12px 10px 90px}.mg-grid{grid-template-columns:1fr;gap:14px}.mg-kpis{grid-template-columns:repeat(2,1fr)}.mg-rooms{grid-template-columns:repeat(2,1fr)}.mg-clock{display:none}.mg .mg-top .brand h1{font-size:16px;line-height:1.6;white-space:normal;overflow:visible}.mg-top .brand{min-width:0}.mg-top>div:first-child{max-width:100%}}
-@media (prefers-reduced-motion:reduce){.mg *{animation:none!important;transition:none!important}}
+html.mob .mg,.mg.x{height:auto}
+@media (max-width:900px){.mg{height:auto;min-height:100vh;overflow:visible;padding:10px 10px 0}.mg-top{flex-wrap:wrap}.mg-alerts{flex-direction:column}.mg-al{white-space:normal}.mg-board{display:flex;flex-direction:column}.a-sea{height:250px}.a-gauge,.a-tree{height:290px}.a-next{height:220px}.a-cup{height:200px}.a-flow{height:160px}.mg-rooms{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:118px}.mg-kpis{grid-auto-rows:80px;grid-template-columns:repeat(2,minmax(0,1fr))}.mg-tick{position:sticky;bottom:0;margin-inline:-10px}.mg-top .brand h1{font-size:15px;white-space:normal}.mgr{padding:5px 8px}.mgr .ring{width:32px;font-size:10px}.mgr .cur b{font-size:22px}.mgr dl{font-size:10px;white-space:nowrap}.mgr dl b{font-size:11px}.mg-clock{display:none}}
+@media (prefers-reduced-motion:reduce){.mg *{animation:none!important}}
 .tile.mgr-tile{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:24px 28px;background:linear-gradient(100deg,#312e81aa,#0f766e66,#7c2d1266);border-color:#a5b4fc66}
 .tile.mgr-tile .ic{margin:0;flex:none}
 .tile.mgr-tile .st{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
@@ -1035,7 +1025,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.11.1';
+const APP_VERSION = '3.12.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1971,6 +1961,194 @@ function viewAdmin() {
 }
 
 /* ========== داش بورد مكتب الإدارة ========== */
+/* رسم حي واقعي لمشاهد الداش بورد (Canvas) */
+const MGX = (() => {
+  const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rnd = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const lin = (g, x0, y0, x1, y1, stops) => { const l = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => l.addColorStop(o, c)); return l; };
+  const rad = (g, x, y, r0, r1, stops) => { const l = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => l.addColorStop(o, c)); return l; };
+  const oval = (g, x, y, rx, ry, fill, rot) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
+  const path = (g, d, fill, stroke, lw) => { const p = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(p); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(p); } };
+  function fit(c) {
+    const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+    if (!w || !h) return null;
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  }
+
+  /* ---------- البحر والسفينة: الماء يرتفع مع العدد، والسماء تتغير مع الضغط ---------- */
+  const SKY = [['#0b4f8a', '#4aa3df', '#cdeeff'], ['#1d3f72', '#7d9cc8', '#ffd9a0'], ['#2a1f4e', '#a4527a', '#ff9e4a'], ['#12060c', '#4a1420', '#b83a2a']];
+  function ship(g, k, t) {
+    g.save(); g.scale(k, k);
+    /* الصواري */
+    [[-22, -122], [26, -100]].forEach(([x, top]) => { g.fillStyle = lin(g, x - 2, 0, x + 3, 0, [[0, '#3b2414'], [.5, '#8a5a34'], [1, '#3b2414']]); g.fillRect(x - 2, top, 4.5, -top - 6); });
+    const puff = Math.sin(t * 1.6) * 2.5;
+    const sail = (d, c0, c1) => path(g, d, lin(g, -60, -110, 40, -20, [[0, c0], [1, c1]]), '#8d7f66', .8);
+    sail(`M-24 -116 C ${-58 - puff} -92 ${-66 - puff} -54 -62 -28 C -48 -36 -34 -36 -24 -32 Z`, '#fffdf6', '#d8c9a8');
+    sail(`M-19 -112 C ${12 + puff} -88 ${18 + puff} -58 14 -34 C 2 -40 -10 -40 -19 -36 Z`, '#fffaf0', '#cdbb95');
+    sail(`M29 -94 C ${54 + puff} -74 ${60 + puff} -52 56 -30 C 46 -34 37 -34 29 -30 Z`, '#fdf6e6', '#c3b08a');
+    /* خطوط خياطة الأشرعة */
+    g.strokeStyle = '#8d7f6655'; g.lineWidth = .7;
+    [-92, -74, -56].forEach((y) => { g.beginPath(); g.moveTo(-52, y + 14); g.quadraticCurveTo(-38, y + 8, -24, y + 9); g.moveTo(-19, y + 6); g.quadraticCurveTo(-4, y + 8, 12, y + 14); g.stroke(); });
+    /* حبال وأعلام */
+    g.strokeStyle = '#2b1a0ecc'; g.lineWidth = .8; g.beginPath(); g.moveTo(-86, -30); g.lineTo(-22, -122); g.lineTo(26, -100); g.lineTo(78, -22); g.moveTo(-22, -122); g.lineTo(-48, -10); g.moveTo(26, -100); g.lineTo(56, -10); g.stroke();
+    const f = Math.sin(t * 5) * 3;
+    path(g, `M-22 -124 q 12 ${-3 + f} 26 ${1 + f} q -14 ${2} -26 8 Z`, '#14b8a6');
+    /* البدن الخشبي */
+    const hull = 'M-84 -20 L -60 -14 L 48 -14 L 80 -24 C 74 -2 62 12 46 16 L -48 16 C -66 12 -78 -2 -84 -20 Z';
+    path(g, hull, lin(g, 0, -22, 0, 18, [[0, '#a8682f'], [.45, '#74401c'], [1, '#2c160a']]), '#1f1007', 1.2);
+    g.save(); g.clip(new Path2D(hull));
+    g.strokeStyle = '#2a140866'; g.lineWidth = 1; [-8, -1, 6, 12].forEach((y) => { g.beginPath(); g.moveTo(-90, y - 2); g.quadraticCurveTo(0, y + 4, 90, y - 4); g.stroke(); });
+    g.fillStyle = '#e8c27a'; g.fillRect(-90, -13, 180, 2.6);
+    g.restore();
+    for (let x = -44; x <= 36; x += 16) { oval(g, x, -4, 3.3, 3.3, '#1a0c04'); oval(g, x, -4, 2, 2, '#ffd27a'); }
+    g.restore();
+  }
+  function sea(c, o, t) {
+    const f = fit(c); if (!f) return; const { g, w, h } = f, L = o.level;
+    g.fillStyle = lin(g, 0, 0, 0, h * .75, [[0, SKY[L][0]], [.6, SKY[L][1]], [1, SKY[L][2]]]); g.fillRect(0, 0, w, h);
+    const sx = w * .2, sy = h * (.2 + L * .07);
+    g.fillStyle = rad(g, sx, sy, 2, h * .5, [[0, L === 3 ? '#ffb08a88' : '#fff6d8ee'], [.08, L === 3 ? '#ff8a6055' : '#ffe9a8aa'], [1, '#ffffff00']]); g.fillRect(0, 0, w, h);
+    oval(g, sx, sy, h * .055, h * .055, L === 3 ? '#e8b0a0' : '#fffbe8');
+    const r = rnd(7);
+    for (let i = 0; i < 7; i++) {
+      const cw = 50 + r() * 90, x = ((r() * w + t * (4 + i)) % (w + cw * 2)) - cw, y = h * (.06 + r() * .28);
+      for (let j = 0; j < 6; j++) { const px = x + (j - 2.5) * cw * .2, rr = cw * (.26 + r() * .16); g.fillStyle = rad(g, px, y, 0, rr, [[0, L >= 2 ? 'rgba(60,35,55,.3)' : 'rgba(255,255,255,.34)'], [1, 'rgba(255,255,255,0)']]); g.fillRect(px - rr, y - rr, rr * 2, rr * 2); }
+    }
+    const base = h * (.74 - clamp(o.ratio, 0, 1.4) * .2), amp = 2.5 + L * 2.2;
+    const wy = (x, k, ph) => base + k * h * .055 + Math.sin(x * .016 + t * (1.1 + k * .2) + ph) * amp * (.6 + k * .25) + Math.sin(x * .041 - t * 1.7 + ph * 2) * amp * .35 + Math.sin(x * .009 + t * .6 + k) * amp * .5;
+    const layer = (k, top, bot) => {
+      g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 6; x += 6) g.lineTo(x, wy(x, k, k * 2.1)); g.lineTo(w, h); g.closePath();
+      g.fillStyle = lin(g, 0, base + k * h * .055 - amp, 0, h, [[0, top], [1, bot]]); g.fill();
+      g.beginPath(); for (let x = 0; x <= w + 6; x += 6) g[x ? 'lineTo' : 'moveTo'](x, wy(x, k, k * 2.1)); g.strokeStyle = 'rgba(225,248,255,.45)'; g.lineWidth = 1.2; g.stroke();
+    };
+    const deep = L === 3 ? '#1c0a18' : '#02182e', tint = ['#1b87b8', '#2a7194', '#4a4d7c', '#4a2436'][L];
+    layer(0, mix(tint, SKY[L][2], .35), deep);
+    layer(1, tint, deep);
+    const bx = w * .56 + Math.sin(t * .23) * w * .04, y1 = wy(bx - 40, 2, 4.2), y2 = wy(bx + 40, 2, 4.2), by = (y1 + y2) / 2 - 6, ang = clamp(Math.atan2(y2 - y1, 80), -.16, .16);
+    const k = clamp(Math.min(h / 300, w / 420), .5, 1.5);
+    g.save(); g.globalAlpha = .28; g.translate(bx, by + 24 * k); g.scale(1, -.45); ship(g, k, t); g.restore();
+    g.save(); g.translate(bx, by); g.rotate(ang); ship(g, k, t); g.restore();
+    layer(2, mix(tint, '#052743', .35), deep);
+    /* زبد المقدمة */
+    const rf = rnd(3); for (let i = 0; i < 46; i++) { const d = rf(), x = bx - 90 * k + rf() * 190 * k - ((t * 22 + i * 9) % 40) * d; oval(g, x, wy(x, 2, 4.2) + rf() * 5, 1 + rf() * 2.6, .8 + rf() * 1.4, `rgba(255,255,255,${.25 + rf() * .5})`); }
+    layer(3, mix(tint, '#03182c', .55), deep);
+    /* لمعان الشمس على الماء */
+    const rg = rnd(11); for (let i = 0; i < 90; i++) { const yy = base + rg() * (h - base), spread = 12 + (yy - base) * .7, x = sx + (rg() - .5) * spread * 2 + Math.sin(t * 2 + i) * 5, a = (Math.sin(t * 3 + i * 1.7) + 1) / 2; g.fillStyle = `rgba(255,240,200,${a * .55})`; g.fillRect(x, yy, 4 + rg() * 12, 1.3); }
+    if (L === 3) { g.strokeStyle = 'rgba(200,220,255,.32)'; g.lineWidth = 1; g.beginPath(); const rr = rnd(5); for (let i = 0; i < 120; i++) { const x = (rr() * w * 1.3 - t * 90) % (w * 1.3), y = (rr() * h + t * 520) % h; g.moveTo((x + w * 1.3) % (w * 1.3), y); g.lineTo((x + w * 1.3) % (w * 1.3) - 5, y + 15); } g.stroke(); }
+  }
+
+  /* ---------- عداد معدني: أطول انتظار ---------- */
+  function gauge(c, o, t, st) {
+    const f = fit(c); if (!f) return; const { g, w, h } = f;
+    const R = Math.min(w * .46, h * .47), cx = w / 2, cy = h / 2, max = o.max * 2, A0 = TAU * .375, SW = TAU * .75;
+    const ang = (v) => A0 + clamp(v / max, 0, 1) * SW;
+    st.v += st.s; st.s = st.s * .84 + (o.value - st.v) * .022;
+    g.save(); g.shadowColor = '#000c'; g.shadowBlur = R * .2; g.shadowOffsetY = R * .07; oval(g, cx, cy, R, R, '#222'); g.restore();
+    const chrome = g.createConicGradient ? g.createConicGradient(-1.2, cx, cy) : lin(g, cx - R, cy - R, cx + R, cy + R, []);
+    ['#f8fafc', '#64748b', '#e2e8f0', '#334155', '#cbd5e1', '#475569', '#f1f5f9', '#64748b', '#f8fafc'].forEach((col, i) => chrome.addColorStop(i / 8, col));
+    oval(g, cx, cy, R, R, chrome);
+    oval(g, cx, cy, R * .91, R * .91, lin(g, 0, cy - R, 0, cy + R, [[0, '#0b0f17'], [1, '#64748b']]));
+    oval(g, cx, cy, R * .875, R * .875, rad(g, cx, cy - R * .3, 0, R * 1.2, [[0, '#26344d'], [.6, '#101827'], [1, '#05080f']]));
+    const arc = (a, b, col) => { g.beginPath(); g.arc(cx, cy, R * .79, ang(a), ang(b)); g.strokeStyle = col; g.lineWidth = R * .07; g.stroke(); };
+    arc(0, o.max * .4, '#22c55e'); arc(o.max * .4, o.max * .75, '#eab308'); arc(o.max * .75, o.max * 1.5, '#f97316'); arc(o.max * 1.5, max, '#dc2626');
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i <= 40; i++) {
+      const v = (max / 40) * i, a = ang(v), big = i % 5 === 0, r1 = R * .73, r2 = R * (big ? .63 : .68);
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.strokeStyle = big ? '#f8fafc' : '#94a3b8'; g.lineWidth = big ? Math.max(2, R * .018) : 1; g.stroke();
+      if (i % 10 === 0 || i % 5 === 0 && R > 100) { g.fillStyle = '#e2e8f0'; g.font = `700 ${R * .09}px RUB, sans-serif`; g.fillText(Math.round(v), cx + Math.cos(a) * R * .52, cy + Math.sin(a) * R * .52); }
+    }
+    g.fillStyle = '#94a3b8'; g.font = `${R * .1}px MBA, RUB, sans-serif`; g.fillText('دقيقة', cx, cy - R * .24);
+    /* القراءة الرقمية */
+    const bw = R * .62, bh = R * .3; g.beginPath(); g.roundRect ? g.roundRect(cx - bw / 2, cy + R * .46, bw, bh, bh * .25) : g.rect(cx - bw / 2, cy + R * .46, bw, bh); g.fillStyle = '#020617'; g.fill(); g.strokeStyle = '#475569'; g.lineWidth = 1.2; g.stroke();
+    g.fillStyle = o.value >= o.max * 1.5 ? '#f87171' : o.value >= o.max ? '#fb923c' : '#7dd3fc'; g.font = `700 ${bh * .72}px RUB, sans-serif`; g.fillText(Math.floor(o.value), cx, cy + R * .46 + bh * .55);
+    /* المؤشر */
+    const a = ang(st.v) + Math.sin(t * 9) * .006;
+    g.save(); g.translate(cx, cy); g.shadowColor = '#000a'; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 5; g.rotate(a);
+    path(g, `M${-R * .18} ${-R * .03} L0 ${-R * .045} L${R * .74} 0 L0 ${R * .045} L${-R * .18} ${R * .03} Z`, lin(g, 0, -R * .045, 0, R * .045, [[0, '#ffd08a'], [.5, '#f59e0b'], [1, '#b45309']]));
+    g.restore();
+    oval(g, cx, cy, R * .11, R * .11, rad(g, cx - R * .04, cy - R * .04, 0, R * .13, [[0, '#f8fafc'], [.5, '#94a3b8'], [1, '#1e293b']]));
+    /* انعكاس الزجاج */
+    g.save(); g.beginPath(); g.arc(cx, cy, R * .875, 0, TAU); g.clip(); oval(g, cx - R * .2, cy - R * .62, R * .95, R * .5, lin(g, 0, cy - R, 0, cy - R * .12, [[0, '#ffffff3d'], [1, '#ffffff00']]), -.25); g.restore();
+  }
+
+  /* ---------- شجرة الغرف: كل غصن غرفة (أخضر = تعمل، أصفر = استراحة، يابس = مغلقة) ---------- */
+  let sprites;
+  function leafSprites() {
+    if (sprites) return sprites;
+    const make = (a, b) => { const c = document.createElement('canvas'); c.width = 40; c.height = 24; const g = c.getContext('2d'); path(g, 'M2 12 C 10 0 28 0 38 12 C 28 24 10 24 2 12 Z', lin(g, 0, 0, 0, 24, [[0, a], [1, b]])); g.strokeStyle = '#ffffff45'; g.lineWidth = 1; g.beginPath(); g.moveTo(3, 12); g.lineTo(36, 12); g.stroke(); return c; };
+    return (sprites = { on: [make('#86d957', '#2f7d2a'), make('#5fbf3f', '#1f5c22'), make('#b4e66a', '#4d9632')], pause: [make('#fde36a', '#c58a12'), make('#f6c445', '#a8650d'), make('#ffe99a', '#d0a022')] });
+  }
+  function limb(g, x0, y0, cx, cy, x1, y1, w0, w1) {
+    const N = 14; let px = x0, py = y0;
+    for (let i = 1; i <= N; i++) { const u = i / N, x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1; g.lineCap = 'round'; g.lineWidth = w0 + (w1 - w0) * u; g.strokeStyle = '#4a2f1b'; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); g.lineWidth *= .4; g.strokeStyle = '#7a5232'; g.beginPath(); g.moveTo(px - g.lineWidth * .5, py); g.lineTo(x - g.lineWidth * .5, y); g.stroke(); px = x; py = y; }
+  }
+  const TIP = [[-.36, .56], [.36, .56], [-.29, .33], [.29, .33], [-.12, .17], [.14, .19]];
+  function tree(c, o, t) {
+    const f = fit(c); if (!f) return; const { g, w, h } = f, sp = leafSprites();
+    const W = Math.min(w, h * 1.5), x = w / 2, gy = h * .93, n = o.rooms.length;
+    oval(g, x, gy + h * .03, W * .46, h * .065, rad(g, x, gy, 0, W * .46, [[0, '#4f8f3a'], [1, '#1d3b1c00']]));
+    const rr = rnd(21); g.lineWidth = 1.2;
+    for (let i = 0; i < 90; i++) { const gx = x + (rr() - .5) * W * .8, gh = 4 + rr() * 9, yy = gy + rr() * h * .04; g.strokeStyle = rr() > .5 ? '#6fae45' : '#3f7a2c'; g.beginPath(); g.moveTo(gx, yy); g.quadraticCurveTo(gx + 1, yy - gh * .6, gx + Math.sin(t * 1.5 + i) * 2.5 + 2, yy - gh); g.stroke(); }
+    path(g, `M${x - W * .085} ${gy + 4} C ${x - W * .03} ${gy - h * .08} ${x - W * .035} ${h * .6} ${x - W * .022} ${h * .42} L ${x + W * .022} ${h * .42} C ${x + W * .035} ${h * .6} ${x + W * .03} ${gy - h * .08} ${x + W * .09} ${gy + 4} Q ${x} ${gy - h * .03} ${x - W * .085} ${gy + 4}Z`, lin(g, x - W * .05, 0, x + W * .05, 0, [[0, '#2f1d10'], [.4, '#8a5d38'], [1, '#2a190d']]));
+    g.strokeStyle = '#2a190d99'; g.lineWidth = 1; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(x + i * W * .012, gy - 2); g.bezierCurveTo(x + i * W * .006 + 4, h * .75, x + i * W * .012 - 4, h * .6, x + i * W * .006, h * .44); g.stroke(); }
+    const tips = o.rooms.map((r, i) => { const [dx, yy] = TIP[i % 6]; return { r, x: x + dx * W, y: h * yy + Math.sin(t * 1.1 + i) * 1.5 }; });
+    tips.forEach((p, i) => { const from = h * (.66 - Math.floor(i / 2) * .12); limb(g, x, from, x + (p.x - x) * .25, p.y + h * .06, p.x, p.y, W * .034, W * .007); [-1, 1].forEach((d) => limb(g, x + (p.x - x) * .62, p.y + h * .055, p.x + d * W * .03, p.y + h * .02, p.x + d * W * .09, p.y - h * .05, W * .012, W * .003)); });
+    tips.forEach((p, i) => {
+      const set = !p.r.open ? null : p.r.p ? sp.pause : sp.on, rl = rnd(100 + i), rx = W * .125, ry = h * .125, s = W * .042;
+      if (set) {
+        oval(g, p.x, p.y - ry * .25, rx * 1.15, ry * 1.15, rad(g, p.x, p.y - ry * .25, 0, rx * 1.2, [[0, p.r.p ? '#a16207aa' : '#14532dcc'], [1, '#14532d00']]));
+        for (let k = 0; k < 120; k++) { const a = rl() * TAU, d = Math.sqrt(rl()), lx = p.x + Math.cos(a) * d * rx, ly = p.y - ry * .25 + Math.sin(a) * d * ry, sway = Math.sin(t * 1.8 + k * .7 + i) * .22; const img = set[ly < p.y - ry * .5 ? (k % 2 ? 2 : 0) : ly > p.y ? 1 : k % 2]; g.save(); g.translate(lx + sway * 5, ly); g.rotate(a + sway); g.drawImage(img, -s / 2, -s * .3, s, s * .6); g.restore(); }
+        const fall = (t * .12 + i * .37) % 1; if (i % 2 === 0) { g.save(); g.translate(p.x + Math.sin(fall * 9) * 14, p.y + fall * (gy - p.y)); g.rotate(fall * 9); g.globalAlpha = 1 - fall * .5; g.drawImage(set[0], -s / 2, -s * .3, s * .8, s * .5); g.restore(); }
+      }
+      const tag = Math.max(11, Math.min(17, W * .04));
+      oval(g, p.x, p.y - ry * .2, tag, tag, p.r.open ? '#04130bdd' : '#1f2937dd'); g.lineWidth = 2; g.strokeStyle = !p.r.open ? '#64748b' : p.r.p ? '#fbbf24' : '#86efac'; g.stroke();
+      g.fillStyle = '#fff'; g.font = `700 ${tag}px RUB, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.r.n, p.x, p.y - ry * .2 + 1);
+    });
+  }
+
+  /* ---------- كوب القهوة: يمتلئ مع إنجاز اليوم ---------- */
+  function cup(c, o, t, st) {
+    const f = fit(c); if (!f) return; const { g, w, h } = f, k = Math.min(w / 190, h / 185);
+    st.v += (o.ratio - st.v) * .04;
+    g.save(); g.translate(w / 2 - 6 * k, h - 8 * k); g.scale(k, k);
+    oval(g, 6, 0, 82, 11, '#0007');
+    oval(g, 0, -10, 80, 13, lin(g, -80, 0, 80, 0, [[0, '#b9c2cc'], [.35, '#ffffff'], [1, '#9aa5b1']])); oval(g, 0, -12, 52, 7, '#c9d1da');
+    g.lineCap = 'round'; g.strokeStyle = lin(g, 45, 0, 95, 0, [[0, '#ffffff'], [1, '#aab4c0']]); g.lineWidth = 12; g.beginPath(); g.moveTo(50, -100); g.bezierCurveTo(100, -108, 96, -46, 42, -42); g.stroke();
+    const body = 'M-58 -112 L 58 -112 C 56 -48 36 -14 0 -14 C -36 -14 -56 -48 -58 -112 Z';
+    path(g, body, 'rgba(255,255,255,.1)');
+    g.save(); g.clip(new Path2D(body));
+    const top = -30 - clamp(st.v, 0, 1) * 70;
+    g.beginPath(); g.moveTo(-70, 0); for (let x = -70; x <= 70; x += 5) g.lineTo(x, top + Math.sin(x * .07 + t * 2.4) * 2.2); g.lineTo(70, 0); g.closePath();
+    g.fillStyle = lin(g, 0, top, 0, -14, [[0, '#a85d25'], [.25, '#6d3511'], [1, '#2b1105']]); g.fill();
+    oval(g, 0, top, 58, 8, lin(g, 0, top - 8, 0, top + 8, [[0, '#f0cf9c'], [1, '#b47438']]));
+    const rb = rnd(9); for (let i = 0; i < 26; i++) oval(g, (rb() - .5) * 90, top + (rb() - .5) * 9, 1 + rb() * 2.4, .7 + rb() * 1.4, '#fff1d6aa');
+    g.restore();
+    path(g, body, null, lin(g, -58, 0, 58, 0, [[0, '#ffffffee'], [.5, '#ffffff55'], [1, '#ffffffcc']]), 3.5);
+    oval(g, 0, -112, 58, 9, 'rgba(255,255,255,.08)'); g.strokeStyle = '#ffffffee'; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = '#ffffff80'; g.lineWidth = 7; g.beginPath(); g.moveTo(-44, -98); g.bezierCurveTo(-42, -62, -34, -42, -20, -30); g.stroke();
+    for (let i = 0; i < 12; i++) { const u = (t * .22 + i / 12) % 1, sx = -22 + (i % 3) * 22 + Math.sin(u * 7 + i) * 9, sy = -120 - u * 58, r = 5 + u * 13; oval(g, sx, sy, r, r, rad(g, sx, sy, 0, r, [[0, `rgba(255,255,255,${.3 * Math.sin(u * Math.PI)})`], [1, 'rgba(255,255,255,0)']])); }
+    g.restore();
+  }
+
+  /* ---------- مؤشر الوصول: موجة ضوئية متحركة ---------- */
+  function flow(c, o, t) {
+    const f = fit(c); if (!f) return; const { g, w, h } = f, v = o.values, n = v.length, mx = Math.max(1, ...v);
+    const pl = 22, pr = 22, pt = 38, pb = 16, X = (i) => pl + (i / Math.max(1, n - 1)) * (w - pl - pr), Y = (x) => h - pb - (x / mx) * (h - pt - pb);
+    const P = v.map((x, i) => [X(i), Y(x)]);
+    const curve = () => { g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < n; i++) { const m = (P[i - 1][0] + P[i][0]) / 2; g.bezierCurveTo(m, P[i - 1][1], m, P[i][1], P[i][0], P[i][1]); } };
+    g.strokeStyle = '#ffffff12'; g.lineWidth = 1; for (let i = 0; i < 3; i++) { const y = pt + (i * (h - pt - pb)) / 2; g.beginPath(); g.moveTo(pl, y); g.lineTo(w - pr, y); g.stroke(); }
+    g.beginPath(); curve(); g.lineTo(P[n - 1][0], h - pb); g.lineTo(P[0][0], h - pb); g.closePath(); g.fillStyle = lin(g, 0, pt, 0, h - pb, [[0, '#22d3ee88'], [1, '#6366f100']]); g.fill();
+    g.save(); g.shadowColor = '#22d3ee'; g.shadowBlur = 14; g.beginPath(); curve(); g.strokeStyle = lin(g, pl, 0, w - pr, 0, [[0, '#818cf8'], [.5, '#22d3ee'], [1, '#34d399']]); g.lineWidth = 3; g.stroke();
+    g.setLineDash([2, 110]); g.lineDashOffset = -t * 40; g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#ffffffcc'; g.beginPath(); curve(); g.stroke(); g.restore();
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    P.forEach(([x, y], i) => { g.fillStyle = '#94a3b8'; g.font = '10px RUB, sans-serif'; g.fillText(o.labels[i], x, h - 3); if (v[i]) { oval(g, x, y, 3.5, 3.5, '#fff'); g.fillStyle = '#fff'; g.font = '700 12px RUB, sans-serif'; g.fillText(v[i], x, y - 8); } });
+    const last = P[n - 1], u = (t * .8) % 1; g.beginPath(); g.arc(last[0], last[1], 4 + u * 11, 0, TAU); g.strokeStyle = `rgba(52,211,153,${1 - u})`; g.lineWidth = 2; g.stroke();
+  }
+  return { sea, gauge, tree, cup, flow };
+})();
 const MG_LV = [['هادئ', '#22c55e', '✓'], ['متوسط', '#eab308', '●'], ['مزدحم', '#f97316', '▲'], ['حرج', '#ef4444', '!']];
 /* الأحمر للحرج فقط: مرة ونصف حد التنبيه (60 دقيقة أو 60 منتظر مع الحد 40) */
 const mgLv = (r) => (r >= 1.5 ? 3 : r >= 0.75 ? 2 : r >= 0.4 ? 1 : 0);
@@ -2011,30 +2189,26 @@ function viewManager() {
       if (v === P(Sync.state.settings.pin) || (Sync.state.settings.mgrPin && v === P(Sync.state.settings.mgrPin))) { SS.set('bq_mpin', v); return true; } return false;
     });
   }
-  const tile = (id, title, a, b, body) => `<section class="mgt" id="t_${id}" style="--a:${a};--b:${b}"><h3>${title}</h3>${body}</section>`;
-  const svg = (inner) => `<svg viewBox="0 0 300 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
-  const wave = (y, cls, fill) => `<path class="mg-wave ${cls}" fill="${fill}" d="M0 ${y} q50 -22 100 0 t100 0 t100 0 t100 0 t100 0 V600 H0Z"/>`;
-  const ticks = Array.from({ length: 21 }, (_, i) => `<line x1="150" y1="62" x2="150" y2="${i % 5 ? 72 : 78}" stroke="#fff7" stroke-width="2" transform="rotate(${-70 + i * 7} 150 190)"/>`).join('');
-  const leaves = [[150, 172, -1], [150, 158, 1], [150, 134, -1], [150, 120, 1], [150, 96, -1], [150, 82, 1]].map(([x, y, d], i) => `<path class="mg-leaf" id="leaf${i}" d="M${x} ${y} q${d * 16} -26 ${d * 46} -16 q${-d * 8} 26 ${-d * 46} 16Z"/>`).join('');
-  $('#app').innerHTML = `<div class="mg" id="mg"><div class="stars"></div>
-    <div class="mg-top"><div id="mgb"></div><div class="mg-tools"><b class="mg-clock" id="mgclk"></b><span id="mgconn"></span>
-      <button class="mg-btn" id="mgsnd"></button><button class="mg-btn" id="mgntf">🔔 إشعارات المتصفح</button><button class="mg-btn" onclick="toggleFS()">⛶ ملء الشاشة</button><button class="mg-btn" onclick="location.hash=''">⌂ الرئيسية</button><button class="mg-btn" id="mgout">خروج</button></div></div>
+  $('#app').innerHTML = `<div class="mg" id="mg">
+    <header class="mg-top"><div id="mgb"></div>
+      <div class="mg-press" id="mgpress"><span>مستوى الضغط</span><b id="pw"></b><div class="steps"><i></i><i></i><i></i><i></i></div></div>
+      <div class="mg-tools"><b class="mg-clock" id="mgclk"></b><span id="mgconn"></span>
+      <button class="mg-btn" id="mgsnd"></button><button class="mg-btn" id="mgntf" title="إشعارات المتصفح">🔔</button><button class="mg-btn" onclick="toggleFS()" title="ملء الشاشة">⛶</button><button class="mg-btn" onclick="location.hash=''" title="الرئيسية">⌂</button><button class="mg-btn" id="mgout">خروج</button></div></header>
     <div class="mg-alerts" id="mgal" aria-live="assertive"></div>
-    <div class="mg-grid">
-      ${tile('wait', 'المنتظرون الآن', '#2563eb', '#061a44', svg(`<circle cx="92" cy="100" r="17" fill="#e0f2fe" opacity=".9"/><g class="mg-water" id="water">${wave(0, 'b', '#bae6fd')}<g class="mg-wave" style="animation:none"></g>${wave(10, '', 'var(--a)')}<g class="mg-bob"><path d="M128 2h46l-9 14h-28z" fill="#f59e0b"/><path d="M149 -38V0h-22z" fill="#fff"/><path d="M153 -28V0h18z" fill="#34d399"/></g></g>`) + '<div class="tag" id="wtag"></div><div class="big"><b id="wn">0</b><small>مراجع</small></div><div class="sub" id="wsub"></div>')}
-      ${tile('long', 'أطول انتظار', '#7c3aed', '#1a0f33', svg(`${ticks}<g class="mg-needle" id="needle"><g class="mg-sway"><line x1="150" y1="190" x2="150" y2="82" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="138" y="96" width="24" height="22" rx="7" fill="#fbbf24"/></g></g><circle cx="150" cy="190" r="34" fill="#160b2e" stroke="var(--a)" stroke-width="4"/>`) + '<div class="tag" id="ltag"></div><div class="big"><b id="ln">0</b><small>دقيقة</small></div><div class="sub" id="lsub"></div>')}
-      ${tile('next', 'التالي في الدور', '#0d9488', '#03201d', '<div class="tag" id="ntag"></div><div class="mg-line" id="nline"></div>')}
-      ${tile('press', 'مستوى الضغط', '#22c55e', '#0b0d1d', svg(`<g><circle class="mg-ring" cx="150" cy="135" r="92" opacity=".16"/><circle class="mg-ring" cx="150" cy="135" r="74" opacity=".28" style="animation-delay:.15s"/><circle class="mg-ring" cx="150" cy="135" r="58" opacity=".55" style="animation-delay:.3s"/></g><g class="mg-orbit"><path d="M150 38a97 97 0 0 1 97 97" fill="none" stroke="#fff9" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="150" cy="135" r="44" fill="#fff"/><text id="pw" x="150" y="143" text-anchor="middle" font-size="23" fill="#111827"></text>`) + '<div class="tag" id="ptag"></div>')}
-      ${tile('done', 'إنتاجية اليوم', '#d97706', '#1f1005', `<svg viewBox="0 0 300 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="cup"><path d="M96 92h100v42c0 29-22 48-50 48s-50-19-50-48z"/></clipPath><linearGradient id="brew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4662a"/><stop offset=".25" stop-color="#8a4516"/><stop offset="1" stop-color="#4a2108"/></linearGradient></defs><ellipse cx="146" cy="188" rx="82" ry="9" fill="#fdf0da"/><ellipse cx="146" cy="186" rx="52" ry="4.5" fill="#d9bd93"/><path d="M194 104h8c34 0 30 48-12 48" fill="none" stroke="#fdf0da" stroke-width="11" stroke-linecap="round"/><path d="M96 92h100v42c0 29-22 48-50 48s-50-19-50-48z" fill="#ffffff24"/><g clip-path="url(#cup)"><g class="mg-coffee" id="coffee"><path class="mg-wave" fill="url(#brew)" stroke="#f3c58a" stroke-width="6" d="M0 0q50-12 100 0t100 0 100 0 100 0 100 0V200H0Z"/></g></g><path d="M96 92h100v42c0 29-22 48-50 48s-50-19-50-48z" fill="none" stroke="#fdf0da" stroke-width="6" stroke-linejoin="round"/><path d="M108 102v32c0 14 6 24 15 30" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4.5" stroke-linecap="round"><path class="mg-steam" d="M124 80q-9-9 0-18t0-18"/><path class="mg-steam" d="M146 80q9-9 0-18t0-18"/><path class="mg-steam" d="M168 80q-9-9 0-18t0-18"/></g></svg>` + '<div class="tag" id="dtag"></div><div class="big"><b id="dn">0</b><small>تم سحبهم</small></div><div class="sub" id="dsub"></div>')}
-      ${tile('rooms', 'الغرف الفعّالة', '#16a34a', '#04200f', svg(`<path d="M150 200V70" stroke="#4ade80" stroke-width="6" stroke-linecap="round"/>${leaves}<path d="M112 196h76l-10 52h-56z" fill="#f08a5d"/><rect x="106" y="188" width="88" height="14" rx="5" fill="#f4a078"/>`) + '<div class="tag" id="rtag"></div><div class="big"><b id="rn">0</b><small id="rof"></small></div><div class="sub" id="rsub"></div>')}
-    </div>
-    <div class="mg-kpis" id="mgk"></div>
-    <h2 class="mg-h">إنتاجية الغرف</h2><div class="mg-rooms" id="mgr"></div>
-    <div class="mg-card"><h2 class="mg-h">📈 وصول المراجعين حسب الساعة — اليوم</h2><div class="mg-hours" id="mgh"></div></div>
-    <div class="mg-tick"><div class="mg-live"><i></i>مباشر</div><div class="mg-scroll" id="mgev"></div></div></div>`;
+    <main class="mg-board">
+      <section class="mg-p a-sea"><canvas id="c_sea"></canvas><h3>المنتظرون الآن</h3><div class="mg-big"><b id="wn">0</b><small>مراجع</small></div><div class="mg-note" id="wsub"></div></section>
+      <section class="mg-p a-gauge"><h3>أطول انتظار</h3><canvas id="c_gauge"></canvas><div class="mg-note" id="lsub"></div></section>
+      <section class="mg-p a-tree"><h3>شجرة الغرف</h3><canvas id="c_tree"></canvas><div class="mg-note" id="rsub"></div></section>
+      <section class="mg-p a-next"><h3>التالي في الدور</h3><div class="mg-line" id="nline"></div></section>
+      <section class="mg-p a-cup"><h3>إنتاجية اليوم</h3><canvas id="c_cup"></canvas><div class="mg-big"><b id="dn">0</b><small>تم سحبهم</small></div><div class="mg-note" id="dsub"></div></section>
+      <section class="mg-rooms a-rooms" id="mgr"></section>
+      <section class="mg-p a-flow"><h3>نبض الوصول حسب الساعة</h3><canvas id="c_flow"></canvas></section>
+      <section class="mg-kpis a-kpis" id="mgk"></section>
+    </main>
+    <footer class="mg-tick"><div class="mg-live"><i></i>مباشر<svg viewBox="0 0 80 30" aria-hidden="true"><path d="M0 15h18l5-9 8 20 8-24 7 18 4-5h30"/></svg></div><div class="mg-scroll" id="mgsc"><div class="mg-track" id="mgev"></div></div></footer></div>`;
   const set = (id, v) => { const e = $('#' + id); if (e && e.textContent !== String(v)) e.textContent = v; };
   const html = (id, v) => { const e = $('#' + id); if (e && e._h !== v) { e._h = v; e.innerHTML = v; } };
-  const sndBtn = () => { const b = $('#mgsnd'); b.textContent = MG.sound ? '🔊 صوت التنبيه: يعمل' : '🔇 صوت التنبيه: مغلق'; b.classList.toggle('on', MG.sound); };
+  const sndBtn = () => { const b = $('#mgsnd'); b.textContent = MG.sound ? '🔊 الصوت يعمل' : '🔇 الصوت مغلق'; b.classList.toggle('on', MG.sound); };
   $('#mgsnd').onclick = () => { MG.sound = !MG.sound; if (MG.sound) { Snd.unlock(); setTimeout(() => Snd.chime(), 200); } sndBtn(); };
   $('#mgntf').onclick = async () => {
     if (!('Notification' in window)) return toast('هذا المتصفح لا يدعم الإشعارات', true);
@@ -2056,61 +2230,71 @@ function viewManager() {
     if (MG.sound) Snd.chime();
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification('تنبيه — قسم سحب الدم', { body: (d.crowd ? `عدد المنتظرين ${d.n} (الحد ${d.maxN}). ` : '') + (d.late.length ? `${d.late.length} تجاوزوا ${d.maxW} دقيقة بدون نداء.` : ''), tag: 'bloodq', renotify: true }); } catch (e) {}
   }
+  /* مشاهد الرسم الحي */
+  const view = { level: 0, ratio: 0, longest: 0, maxW: 40, rooms: [], cup: 0, values: [0], labels: [''] };
+  const gst = { v: 0, s: 0 }, cst = { v: 0 };
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let raf, last = 0;
+  const paint = (ms) => {
+    if (!$('#mg')) return;
+    raf = requestAnimationFrame(paint);
+    if (ms - last < (still ? 1000 : 33)) return; last = ms;
+    const t = still ? 0 : ms / 1000;
+    if (still) { gst.v = view.longest; cst.v = view.cup; }
+    MGX.sea($('#c_sea'), { level: view.level, ratio: view.ratio }, t);
+    MGX.gauge($('#c_gauge'), { value: view.longest, max: view.maxW }, t, gst);
+    MGX.tree($('#c_tree'), { rooms: view.rooms }, t);
+    MGX.cup($('#c_cup'), { ratio: view.cup }, t, cst);
+    MGX.flow($('#c_flow'), { values: view.values, labels: view.labels }, t);
+  };
+  cleanup.push(() => cancelAnimationFrame(raf));
+  let tickSig = '';
   function draw() {
     const s = Sync.state; if (!s || !$('#mg')) return;
     const d = mgData(s), lv = MG_LV[d.level];
     $('#mg').style.setProperty('--lv', lv[1]);
     html('mgb', brandHTML(s, ' • مكتب الإدارة')); html('mgconn', connBadge()); set('mgclk', fT.format(new Date(d.now)));
+    set('pw', lv[0]); document.querySelectorAll('#mgpress .steps i').forEach((e, i) => { e.style.background = i <= d.level ? MG_LV[i][1] : '#ffffff1f'; });
     let al = '';
-    if (d.crowd) al += `<div class="mg-al ${mgLv(d.n / d.maxN) === 3 ? 'crit' : ''}"><i>👥</i><div>ازدحام: عدد المنتظرين <b>${d.n}</b> تجاوز الحد <b>${d.maxN}</b> مراجع</div></div>`;
-    if (d.late.length) al += `<div class="mg-al ${mgLv(d.longest / d.maxW) === 3 ? 'crit' : ''}"><i>⏰</i><div><b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة ولم يتم نداؤهم: ${d.late.slice(0, 8).map((t) => `<b>${t.label}</b> (${Math.floor(d.age(t))} د)`).join('، ')}${d.late.length > 8 ? '…' : ''}</div></div>`;
-    if (!al && d.n && !d.active) al = '<div class="mg-al warn"><i>⚠️</i><div>يوجد منتظرون ولا توجد غرفة فعّالة</div></div>';
-    html('mgal', al || `<div class="mg-al ok"><i>✅</i><div>لا توجد تنبيهات — التنبيه عند تجاوز ${d.maxW} دقيقة انتظار أو ${d.maxN} منتظر</div></div>`);
-    /* المنتظرون */
-    const wl = mgLv(d.n / d.maxN), tw = $('#t_wait'); tw.style.setProperty('--a', wl ? MG_LV[wl][1] : '#2563eb'); tw.classList.toggle('hot', d.crowd);
-    $('#water').style.transform = `translateY(${218 - Math.min(1, d.n / d.maxN) * 100}px)`;
-    set('wn', d.n); set('wtag', MG_LV[wl][2] + ' ' + MG_LV[wl][0]); html('wsub', `الحد ${d.maxN}<br>قيد السحب ${d.st.serving}`);
-    /* أطول انتظار */
-    const ll = mgLv(d.longest / d.maxW), tl = $('#t_long'); tl.style.setProperty('--a', ll ? MG_LV[ll][1] : '#7c3aed'); tl.classList.toggle('hot', d.late.length > 0);
-    $('#needle').style.transform = `rotate(${-70 + Math.min(1, d.longest / d.maxW) * 140}deg)`;
-    set('ln', Math.floor(d.longest)); set('ltag', 'الحد ' + d.maxW + ' دقيقة'); html('lsub', `متأخرون<br><b>${d.late.length}</b>`);
-    /* التالي */
+    if (d.crowd) al += `<div class="mg-al ${mgLv(d.n / d.maxN) === 3 ? 'crit' : ''}"><i>👥</i><div>ازدحام: المنتظرون <b>${d.n}</b> تجاوزوا الحد <b>${d.maxN}</b></div></div>`;
+    if (d.late.length) al += `<div class="mg-al grow ${mgLv(d.longest / d.maxW) === 3 ? 'crit' : ''}"><i>⏰</i><div><b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة بدون نداء: ${d.late.slice(0, 8).map((t) => `<b>${t.label}</b> (${Math.floor(d.age(t))} د)`).join('، ')}${d.late.length > 8 ? '…' : ''}</div></div>`;
+    if (!al && d.n && !d.active) al = '<div class="mg-al warn grow"><i>⚠️</i><div>يوجد منتظرون ولا توجد غرفة فعّالة</div></div>';
+    html('mgal', al || `<div class="mg-al ok grow"><i>✅</i><div>لا توجد تنبيهات — التنبيه عند تجاوز ${d.maxW} دقيقة انتظار أو ${d.maxN} منتظر</div></div>`);
+    Object.assign(view, { level: d.level, ratio: d.n / d.maxN, longest: d.longest, maxW: d.maxW, rooms: d.rooms, cup: d.st.issued ? d.st.done / d.st.issued : 0 });
+    set('wn', d.n); html('wsub', `الحد <b>${d.maxN}</b><br>قيد السحب <b>${d.st.serving}</b>`);
+    html('lsub', d.late.length ? `متأخرون: <b>${d.late.length}</b>` : `الحد <b>${d.maxW}</b> دقيقة`);
+    html('rsub', `<span><u style="background:#4ade80"></u>تعمل <b>${d.active}</b></span><span><u style="background:#fbbf24"></u>استراحة <b>${d.paused}</b></span><span><u style="background:#64748b"></u>مغلقة <b>${d.closed}</b></span>`);
+    set('dn', d.st.done); html('dsub', `<b>${Math.round(view.cup * 100)}%</b> من <b>${d.st.issued}</b>`);
     const nx = d.waiting.slice().sort((a, b) => a.createdAt - b.createdAt).slice(0, 4);
-    set('ntag', d.n > 4 ? '+' + (d.n - 4) + ' آخرين' : '');
-    html('nline', nx.length ? nx.map((t, i) => `<div class="mg-stop ${mgLv(d.age(t) / d.maxW) === 3 ? 'late crit' : d.age(t) > d.maxW ? 'late' : i === 0 ? 'first' : ''}"><b>${t.label}</b>غرفة ${t.room}<span>${Math.floor(d.age(t))} د</span></div>`).join('') : '<div style="margin:auto;text-align:center;font-size:20px;color:#99f6e4">✨<br>لا يوجد منتظرون</div>');
-    /* الضغط */
-    const tp = $('#t_press'); tp.style.setProperty('--a', lv[1]); tp.style.setProperty('--sp', [6, 4.5, 3, 1.6][d.level] + 's'); tp.classList.toggle('hot', d.level === 3);
-    set('pw', lv[0]); set('ptag', lv[2] + ' مباشر');
-    /* الإنتاجية */
-    const pc = d.st.issued ? d.st.done / d.st.issued : 0;
-    $('#coffee').style.transform = `translateY(${164 - pc * 62}px)`;
-    set('dn', d.st.done); set('dtag', Math.round(pc * 100) + '% من التذاكر'); html('dsub', `صدرت<br><b>${d.st.issued}</b>`);
-    /* الغرف */
-    set('rn', d.active); set('rof', 'من ' + s.settings.roomCount); set('rtag', d.active ? '● تعمل الآن' : '! لا توجد');
-    html('rsub', `استراحة <b>${d.paused}</b><br>مغلقة <b>${d.closed}</b>`);
-    for (let i = 0; i < 6; i++) { const l = $('#leaf' + i), on = i < Math.round((d.active / s.settings.roomCount) * 6); l.style.fill = on ? '#4ade80' : '#ffffff22'; }
-    html('mgk', [['متوسط الانتظار (دقيقة)', Math.round(d.st.avgWait), '#38bdf8'], ['متوسط مدة السحب (دقيقة)', d.st.avgService.toFixed(1), '#a78bfa'], ['قيد السحب الآن', d.st.serving, '#2dd4bf'], ['لم يحضر', d.st.noshow, '#cbd5e1'], ['إجمالي التذاكر اليوم', d.st.issued, '#fbbf24']].map(([l, v, c]) => `<div class="mg-kpi"><b style="color:${c}">${v}</b><span>${l}</span></div>`).join(''));
+    html('nline', nx.length ? nx.map((t, i) => `<div class="mg-stop ${mgLv(d.age(t) / d.maxW) === 3 ? 'late crit' : d.age(t) > d.maxW ? 'late' : i === 0 ? 'first' : ''}"><b>${t.label}</b>غرفة ${t.room}<span><b>${Math.floor(d.age(t))}</b> د</span></div>`).join('') : '<div class="mg-empty">✨ لا يوجد منتظرون</div>');
+    html('mgk', [['متوسط الانتظار (د)', Math.round(d.st.avgWait), '#38bdf8'], ['متوسط السحب (د)', d.st.avgService.toFixed(1), '#a78bfa'], ['لم يحضر', d.st.noshow, '#cbd5e1'], ['تذاكر اليوم', d.st.issued, '#fbbf24']].map(([l, v, c]) => `<div class="mg-kpi"><b style="color:${c}">${v}</b><span>${l}</span></div>`).join(''));
     const share = Math.ceil(d.maxN / Math.max(1, d.active));
     html('mgr', d.rooms.map((r) => {
       const l = mgLv(Math.max(r.w / share, r.longest / d.maxW));
       const c = !r.open ? '#64748b' : r.p ? '#94a3b8' : MG_LV[l][1];
       const state = !r.open ? 'مغلقة' : r.p ? '⏸ استراحة' : MG_LV[l][2] + ' ' + MG_LV[l][0];
       const part = d.st.done ? Math.round((r.done / d.st.done) * 100) : 0;
-      return `<article class="mgr ${r.open ? '' : 'off'}" style="--c:${c}"><header><span>غرفة ${r.n}</span><em>${state}</em></header>
-        <div class="cur"><b>${r.cur ? r.cur.label : '—'}</b></div><div class="curl">${r.cur ? 'قيد السحب منذ ' + mins(d.now - r.cur.calledAt) + ' د' : r.open && !r.p ? 'شاغرة' : 'غير فعّالة'}</div>
-        <dl><div><dt>تم سحبهم</dt><dd><b>${r.done}</b></dd></div><div><dt>منتظرون</dt><dd><b>${r.w}</b></dd></div><div><dt>متوسط (د)</dt><dd><b>${r.avg ? r.avg.toFixed(1) : '—'}</b></dd></div></dl>
-        <div class="mbar"><i style="width:${part}%"></i></div><div class="pct">حصتها من الإنتاج: ${part}%</div></article>`;
+      return `<article class="mgr ${r.open ? '' : 'off'}" style="--c:${c};--p:${part}"><header><span>غرفة ${r.n}</span><em>${state}</em></header>
+        <div class="body"><div class="ring" title="حصتها من الإنتاج"><b>${part}%</b></div><dl><span>سحب <b>${r.done}</b></span><span>ينتظر <b>${r.w}</b></span><span>متوسط <b>${r.avg ? r.avg.toFixed(1) : '—'}</b></span></dl><div class="cur"><b>${r.cur ? r.cur.label : '—'}</b><small>${r.cur ? 'منذ ' + mins(d.now - r.cur.calledAt) + ' د' : r.open && !r.p ? 'شاغرة' : 'غير فعّالة'}</small></div></div></article>`;
     }).join(''));
-    const hrs = Object.keys(d.st.hourly).map(Number), from = Math.min(7, ...hrs), to = Math.max(15, new Date(d.now).getHours(), ...hrs);
-    const mx = Math.max(1, ...Object.values(d.st.hourly));
-    let h = ''; for (let x = from; x <= to; x++) { const v = d.st.hourly[x] || 0; h += `<div title="الساعة ${x}:00 — ${v} مراجع">${v ? `<em>${v}</em>` : ''}<i style="height:${v ? Math.max(4, (v / mx) * 120) : 2}px;opacity:${v ? 1 : .2}"></i>${x}</div>`; }
-    html('mgh', h);
+    const hrs = Object.keys(d.st.hourly).map(Number), to = Math.max(14, new Date(d.now).getHours(), ...hrs), from = Math.min(7, to - 6, ...hrs);
+    view.values = []; view.labels = [];
+    for (let x = from; x <= to; x++) { view.values.push(d.st.hourly[x] || 0); view.labels.push(x + ':00'); }
     evs = mgEvents(s);
-    const sc = $('#mgev');
-    if (!sc.matches(':hover')) html('mgev', evs.length ? evs.map((v, i) => `<button class="mg-ev" style="--e:${v.c}" data-i="${i}">${v.x}<s>• ${fT.format(new Date(v.at))}</s></button>`).join('') : '<span style="color:#9aa4b2">بانتظار أول تذكرة اليوم…</span>');
+    const sig = evs.map((v) => v.at + v.x).join('|') || 'none';
+    if (sig !== tickSig) {
+      tickSig = sig;
+      const one = evs.length ? evs.slice(0, 16).map((v, i) => `<button class="mg-ev" style="--e:${v.c}" data-i="${i}">${v.x}<s>${fT.format(new Date(v.at))}</s></button>`).join('') : '<span class="mg-ev" style="--e:#38bdf8">بانتظار أول تذكرة اليوم…</span>';
+      const track = $('#mgev'), box = $('#mgsc');
+      track.innerHTML = `<div class="set">${one}</div>`;
+      const setW = track.firstElementChild.offsetWidth || 400, copies = Math.ceil(box.clientWidth / setW) + 1;
+      track.innerHTML = `<div class="set">${one}</div>`.repeat(copies);
+      track.style.setProperty('--shift', setW + 'px'); track.style.setProperty('--dur', Math.max(12, setW / 55) + 's');
+    }
     notify(d);
   }
   every(1000, draw); subscribe(draw);
+  raf = requestAnimationFrame(paint);
 }
 
 /* ========== تشغيل ========== */
