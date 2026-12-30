@@ -1287,7 +1287,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.27.1';
+const APP_VERSION = '3.28.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2755,6 +2755,22 @@ void main(){
     for (let i = 1; i <= N; i++) { const u = i / N, x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1; g.lineCap = 'round'; g.lineWidth = w0 + (w1 - w0) * u; g.strokeStyle = '#4a2f1b'; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); g.lineWidth *= .4; g.strokeStyle = '#7a5232'; g.beginPath(); g.moveTo(px - g.lineWidth * .5, py); g.lineTo(x - g.lineWidth * .5, y); g.stroke(); px = x; py = y; }
   }
   const TIP = [[.27, .50], [.73, .50], [.31, .27], [.70, .27], [.45, .13], [.57, .38]];
+  /* غرفة مطفية: مصباح خامد، حلقة متقطعة، رمز الإيقاف وكلمة «مغلقة» */
+  function offLamp(g, x, y, br, n) {
+    g.save();
+    oval(g, x, y, br * 1.7, br * 1.7, rad(g, x, y, br * .7, br * 1.7, [[0, '#000000a6'], [1, '#00000000']]));
+    oval(g, x, y, br, br, rad(g, x, y - br * .4, 1, br * 1.3, [[0, '#3a434ceb'], [1, '#14181dee']]));
+    g.setLineDash([3, 3]); g.beginPath(); g.arc(x, y, br + 1.5, 0, TAU); g.strokeStyle = '#8b97a6'; g.lineWidth = 1.4; g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#8b97a6'; g.globalAlpha = .6; g.font = `700 ${Math.round(br * 1.05)}px RUB, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x, y + 1); g.globalAlpha = 1;
+    const bx = x + br * .85, by = y - br * .85, k = br * .52;
+    oval(g, bx, by, k, k, '#1f252b'); g.strokeStyle = '#f87171'; g.lineWidth = 1.4; g.lineCap = 'round';
+    g.beginPath(); g.arc(bx, by + k * .06, k * .5, -Math.PI * .32, Math.PI * 1.32); g.stroke(); g.beginPath(); g.moveTo(bx, by - k * .68); g.lineTo(bx, by - k * .02); g.stroke();
+    const fs = Math.max(9, Math.round(br * .75)), ly = y + br + fs * .95;
+    g.font = `700 ${fs}px RUB, sans-serif`; const tw = g.measureText('مغلقة').width + fs, th = fs * 1.45;
+    g.beginPath(); g.moveTo(x - tw / 2 + th / 2, ly - th / 2); g.arcTo(x + tw / 2, ly - th / 2, x + tw / 2, ly + th / 2, th / 2); g.arcTo(x + tw / 2, ly + th / 2, x - tw / 2, ly + th / 2, th / 2); g.arcTo(x - tw / 2, ly + th / 2, x - tw / 2, ly - th / 2, th / 2); g.arcTo(x - tw / 2, ly - th / 2, x + tw / 2, ly - th / 2, th / 2); g.closePath();
+    g.fillStyle = '#0b0f13d9'; g.fill(); g.fillStyle = '#b6c0cc'; g.fillText('مغلقة', x, ly + 1);
+    g.restore();
+  }
   function tree(c, o, t, cg, storm) {
     const G = glInit(cg, FST, ['R', 'T', 'S', 'A']), w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return;
     if (G) {
@@ -2771,7 +2787,8 @@ void main(){
       g.save(); g.translate(x, y); g.rotate(ph * 9 + i); g.globalAlpha = Math.min(1, (1 - ph) * 4, ph * 8); oval(g, 0, 0, 3.4, 1.3, i % 3 ? '#b7c27a' : '#d9b45c'); g.restore(); }
     const br = clamp(Math.min(w, hh * 1.7) * .045, 9, 14);
     o.rooms.forEach((r, i) => {
-      const [x, y] = at(TIP[i % TIP.length]), col = !r.open ? '#94a3b8' : r.p ? '#fbbf24' : '#4ade80', pulse = r.open && !r.p ? 1 + Math.sin(t * 2.4 + i) * .08 : 1;
+      const [x, y] = at(TIP[i % TIP.length]), col = r.p ? '#fbbf24' : '#4ade80', pulse = !r.p ? 1 + Math.sin(t * 2.4 + i) * .08 : 1;
+      if (!r.open) { offLamp(g, x, y, br, r.n); return; }
       oval(g, x, y, br * 2 * pulse, br * 2 * pulse, rad(g, x, y, br * .6, br * 2 * pulse, [[0, col + '88'], [1, col + '00']]));
       oval(g, x, y, br, br, '#07140cd9'); g.beginPath(); g.arc(x, y, br, 0, TAU); g.strokeStyle = col; g.lineWidth = 2; g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${Math.round(br * 1.15)}px RUB, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.n, x, y + 1);
