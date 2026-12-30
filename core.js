@@ -23,7 +23,7 @@
     for (var i = 0; i < MAX_ROOMS; i++) rooms.push({ open: i < 4 });
     return {
       hospital: 'مختبر مستشفى النساء والولادة والأطفال بالمدينة المنورة',
-      dept: 'المختبر — قسم سحب الدم',
+      dept: 'قسم سحب الدم',
       roomCount: 6,
       rooms: rooms,
       startNumber: 1,
