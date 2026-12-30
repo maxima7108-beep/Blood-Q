@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة النداء</title>
+<style>
+__FONT__
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#06212b;color:#fff;font-family:__FAMILY__}
+div{box-sizing:border-box}
+.a{position:absolute;text-align:center;overflow:hidden}
+#head{top:0;left:0;width:100%;height:14%;background:#0a2e3a}
+#hosp{position:absolute;right:2%;top:12%;font-size:4.2vh;text-align:right}
+#dept{position:absolute;right:2%;top:58%;font-size:3vh;color:#9fd8d0;text-align:right}
+#clock{position:absolute;left:2%;top:14%;font-size:7vh;direction:ltr}
+#hero{top:17%;right:1.5%;width:34%;height:74%;background:#0d3844;border:3px solid #14b8a6;border-radius:24px}
+#cap{font-size:6vh;color:#5eead4;margin-top:6%}
+#num{font-size:23vh;line-height:1.2;direction:ltr}
+#room{font-size:4.6vh;white-space:nowrap;margin:0 5%;padding:2vh 0;border-radius:18px;background:#0f4c5c}
+#hist{position:absolute;bottom:3%;left:0;width:100%;font-size:2.4vh;color:#9fc7cf}
+.rc{width:19.6%;height:36%;background:#0d3844;border-radius:20px;border-top:1.2vh solid #14b8a6}
+.rn{font-size:3.4vh;margin-top:6%}
+.rv{font-size:11vh;line-height:1.5;direction:ltr}
+.rv.e{font-size:4vh;line-height:4.1;color:#8fb3bb;direction:rtl}
+.rs{font-size:2.6vh;color:#9fc7cf}
+#foot{left:0;bottom:0;width:100%;height:7%;background:#0a2e3a;font-size:3vh;padding-top:1vh}
+#snd{position:absolute;left:1%;bottom:8%;font-size:2.6vh;background:#b45309;color:#fff;padding:1vh 2vh;border-radius:12px;display:none;z-index:5}
+.hot{background:#14b8a6 !important;color:#06212b}
+#err{position:absolute;left:0;top:14%;width:100%;font-size:2.4vh;background:#7f1d1d;display:none;direction:ltr;text-align:left;z-index:9}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="head" class="a"><div id="hosp"></div><div id="dept"></div><div id="clock"></div></div>
+<div id="hero" class="a"><div id="cap">يُخدم الآن</div><div id="num">—</div><div id="room">بانتظار النداء</div><div id="hist"></div></div>
+<div id="rooms"></div>
+<div id="snd">اضغط OK بالريموت لتفعيل الصوت</div>
+<div id="foot" class="a">يرجى الاحتفاظ بالتذكرة ومتابعة شاشة النداء</div>
+<script>window.onerror=function(m,f,l){var e=document.getElementById('err');e.style.display='block';e.innerHTML+=String(m)+' @'+l+' | '+navigator.userAgent+'<br>';};</script>
+<script>
+__CORE__
+</script>
+<script>
+var CLIPS = __CLIPS__;
+var COLORS = ['#14b8a6','#3b82f6','#8b5cf6','#f97316','#ec4899','#22c55e','#eab308','#06b6d4','#6366f1','#ef4444','#84cc16','#64748b'];
+function $(id){return document.getElementById(id);}
+function text(id,v){var e=$(id);if(e.textContent!==String(v))e.textContent=v;}
+var lastSeq=null, built=0, queue=[], busy=false, fails=0;
+var player=document.createElement('audio');
+
+function numKeys(n){
+  n=parseInt(n,10); if(!(n>=1&&n<=999))return null;
+  var h=Math.floor(n/100), r=n%100, out=[], w, u, T;
+  if(h)out.push('h'+h);
+  if(r){ w=out.length?'w':'';
+    if(r<10)out.push(w+'u'+r); else if(r<20)out.push(w+'t'+r);
+    else{u=r%10;T=Math.floor(r/10); if(u){out.push(w+'u'+u);out.push('wT'+T);}else out.push(w+'T'+T);} }
+  return out;
+}
+function keysFor(c){
+  var n=numKeys(c.num), r=numKeys(c.room); if(!n||!r)return [];
+  return (c.recall?['recall']:[]).concat([c.priority?'pnum':'num'],n,['goto'],r);
+}
+function playList(keys,done){
+  var i=0, timer=null, over=false;
+  function next(){
+    clearTimeout(timer);
+    if(over)return;
+    if(i>=keys.length){over=true;player.onended=player.onerror=null;return done();}
+    var k=keys[i++]; if(!CLIPS[k])return next();
+    player.onended=next; player.onerror=next;
+    player.src='data:audio/mpeg;base64,'+CLIPS[k];
+    timer=setTimeout(next,5000);
+    var p=player.play();
+    if(p&&p.then)p.then(function(){$('snd').style.display='none';},function(){$('snd').style.display='block';clearTimeout(timer);over=true;done();});
+  }
+  next();
+}
+var actx=null;
+function chime(done){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!actx)actx=new AC();
+    if(actx.resume)actx.resume();
+    [[880,0],[659,0.4],[784,0.8]].forEach(function(n){
+      var o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+n[1];
+      o.frequency.value=n[0]; g.gain.setValueAtTime(0.001,t); g.gain.linearRampToValueAtTime(0.35,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+1);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+1.1);
+    });
+  }catch(e){}
+  setTimeout(done,1700);
+}
+function flash(c){
+  var els=[$('room')], rc=$('rc'+c.room); if(rc)els.push(rc);
+  els.forEach(function(e){e.className+=' hot';});
+  setTimeout(function(){els.forEach(function(e){e.className=e.className.replace(/ hot/g,'');});},6000);
+}
+function hero(c){
+  text('num',c.label); text('room','تفضّل إلى غرفة السحب '+c.room);
+  $('hero').style.borderColor=COLORS[(c.room-1)%COLORS.length];
+}
+function pump(){
+  if(busy||!queue.length)return;
+  busy=true; var c=queue.shift(); hero(c); flash(c);
+  chime(function(){playList(keysFor(c),function(){setTimeout(function(){busy=false;pump();},600);});});
+}
+function build(n){
+  var cols=n<=4?2:n<=6?3:4, rows=Math.ceil(n/cols), h='', i, col, row, w=62/cols, ht=74/rows;
+  for(i=1;i<=n;i++){
+    col=(i-1)%cols; row=Math.floor((i-1)/cols);
+    h+='<div class="a rc" id="rc'+i+'" style="right:'+(36.5+col*w)+'%;top:'+(17+row*ht)+'%;width:'+(w-1)+'%;height:'+(ht-2)+'%;border-top-color:'+COLORS[(i-1)%COLORS.length]+'"><div class="rn">غرفة السحب '+i+'</div><div class="rv" id="rv'+i+'"></div><div class="rs" id="rs'+i+'"></div></div>';
+  }
+  $('rooms').innerHTML=h; built=n;
+}
+function draw(s){
+  var i, open, paused, cur, el, list;
+  text('hosp',s.settings.hospital); text('dept',s.settings.dept);
+  if(built!==s.settings.roomCount)build(s.settings.roomCount);
+  for(i=1;i<=s.settings.roomCount;i++){
+    open=QCore.isOpen(s,i); paused=!!s.paused[i]; cur=QCore.byId(s,s.current[i]); el=$('rv'+i);
+    if(cur){el.className='rv';text('rv'+i,cur.label);}
+    else{el.className='rv e';text('rv'+i,!open?'غير متاحة اليوم':paused?'استراحة قصيرة':'بانتظار النداء');}
+    text('rs'+i,!open?'مغلقة':paused?'استراحة':cur?'تخدم الآن':'جاهزة');
+    $('rc'+i).style.opacity=open?'1':'0.5';
+  }
+  list=(s.history||[]).filter(function(h){return !h.recall;}).slice(1,4).map(function(h){return h.label+' ← غرفة '+h.room;});
+  text('hist',list.length?'آخر النداءات: '+list.join('  |  '):'');
+  if(lastSeq===null){ if(s.lastCall)hero(s.lastCall); }
+  else if(s.lastCall&&s.seq>lastSeq){queue.push(s.lastCall);pump();}
+  else if(!s.lastCall){text('num','—');text('room','بانتظار النداء');}
+  lastSeq=s.seq;
+}
+function poll(){
+  var x=new XMLHttpRequest(), ended=false;
+  function end(ok){
+    if(ended)return; ended=true;
+    fails=ok?0:fails+1;
+    if(fails>2)text('foot','انقطع الاتصال… جارٍ إعادة المحاولة'); else text('foot','يرجى الاحتفاظ بالتذكرة ومتابعة شاشة النداء');
+    setTimeout(poll,2000);
+  }
+  x.open('GET','/api/state?t='+Date.now(),true); x.timeout=8000;
+  x.onload=function(){ var s=null; try{if(x.status===200)s=JSON.parse(x.responseText);}catch(e){} if(s){end(true);draw(s);}else end(false); };
+  x.onerror=x.ontimeout=function(){end(false);};
+  x.send();
+}
+function clock(){
+  var d=new Date(Date.now()+108e5), h=d.getUTCHours(), m=d.getUTCMinutes();
+  text('clock',(h%12||12)+':'+(m<10?'0':'')+m);
+}
+function unlock(){
+  $('snd').style.display='none';
+  try{if(actx&&actx.resume)actx.resume();}catch(e){}
+  if(!busy){ player.onended=player.onerror=null; player.src='data:audio/mpeg;base64,'+CLIPS.num; var p=player.play(); if(p&&p.then)p.then(function(){},function(){}); }
+}
+document.addEventListener('keydown',unlock); document.addEventListener('click',unlock);
+clock(); setInterval(clock,5000); poll();
+</script>
+</body>
+</html>
