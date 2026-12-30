@@ -1196,7 +1196,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.22.0';
+const APP_VERSION = '3.23.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2518,7 +2518,6 @@ void main(){
     if (cg.width !== pw || cg.height !== ph) { cg.width = pw; cg.height = ph; }
     gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 3600); gl.uniform1f(u.S, S); gl.uniform1f(u.FL, Math.max(0, FL)); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const f = fit(c2); if (!f) return; const g = f.g;
-    if (S > .68) { g.strokeStyle = `rgba(215,225,255,${(S - .68) * .8})`; g.lineWidth = 1; g.beginPath(); const rr = rnd(5); for (let i = 0; i < 130; i++) { const L = 9 + rr() * 14, x = (rr() * w * 1.4 + w * 1.4 - (t * 190) % (w * 1.4)) % (w * 1.4), y = (rr() * h + t * (420 + rr() * 260)) % (h + 30) - 20; g.moveTo(x, y); g.lineTo(x - L * .34, y + L); } g.stroke(); }
   }
 
   /* ---------- عداد مضيء: أطول انتظار ---------- */
