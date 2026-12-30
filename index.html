@@ -781,6 +781,70 @@ html.mob .rv-dash .rv-r{padding:4px}
 html.mob .mg,.mg.x{height:auto}
 @media (max-width:900px){.mg{height:auto;min-height:100vh;overflow:visible;padding:10px 10px 0}.mg-top{flex-wrap:wrap}.mg-alerts{flex-direction:column}.mg-al{white-space:normal}.mg-board{display:flex;flex-direction:column}.a-sea{height:250px}.a-gauge,.a-tree{height:290px}.a-next{height:220px}.a-cup{height:200px}.a-flow{height:160px}.mg-rooms{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:118px}.mg-kpis{grid-auto-rows:80px;grid-template-columns:repeat(2,minmax(0,1fr))}.mg-tick{position:sticky;bottom:0;margin-inline:-10px}.mg-top .brand h1{font-size:15px;white-space:normal}.mgr{padding:5px 8px}.mgr .ring{width:32px;font-size:10px}.mgr .cur b{font-size:22px}.mgr dl{font-size:10px;white-space:nowrap}.mgr dl b{font-size:11px}.mg-clock{display:none}}
 @media (prefers-reduced-motion:reduce){.mg *{animation:none!important}}
+/* --- الزجاج والتوهج حسب الحالة --- */
+.mg{--g1:#0e7490;--g2:#1d4ed8;--g3:#059669;background:#05070d;gap:8px;isolation:isolate}
+.mg[data-lv="1"]{--g1:#a16207;--g2:#1d4ed8;--g3:#0f766e}
+.mg[data-lv="2"]{--g1:#ea580c;--g2:#9a3412;--g3:#7c2d92}
+.mg[data-lv="3"]{--g1:#dc2626;--g2:#991b1b;--g3:#e11d48}
+.mg-bg{position:fixed;inset:0;z-index:-2;overflow:hidden}
+.mg-bg i{position:absolute;width:62vw;height:62vw;border-radius:50%;opacity:.55;transition:background 1.2s;background:radial-gradient(closest-side,var(--g1),transparent);top:-24vw;right:-14vw;animation:mgFloat 17s ease-in-out infinite alternate}
+.mg-bg i:nth-child(2){background:radial-gradient(closest-side,var(--g2),transparent);top:auto;right:auto;left:-18vw;bottom:-30vw;animation-duration:23s}
+.mg-bg i:nth-child(3){background:radial-gradient(closest-side,var(--g3),transparent);top:18vh;right:30vw;opacity:.35;animation-duration:29s}
+@keyframes mgFloat{to{transform:translate(9vw,7vh) scale(1.18)}}
+.mg-flash{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0}
+.mg[data-lv="3"] .mg-flash{background:radial-gradient(ellipse at center,transparent 45%,#ef444455);box-shadow:inset 0 0 90px 14px #ff1f3daa;animation:mgAlarm 1.1s ease-in-out infinite}
+.mg[data-lv="2"] .mg-flash{box-shadow:inset 0 0 70px 4px #f9731666;animation:mgAlarm 2.4s ease-in-out infinite}
+@keyframes mgAlarm{0%,100%{opacity:.35}50%{opacity:1}}
+.mg-p,.mgr,.mg-kpi{background:linear-gradient(155deg,#ffffff1c,#ffffff08 45%,#ffffff04);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #0006,0 14px 34px #0007}
+.mg[data-lv="3"] :is(.mg-p,.mg-kpi){background:linear-gradient(155deg,#ff5a6c30,#ef444414 45%,#7f1d1d22);border-color:#ff6b7a66;box-shadow:inset 0 1px 0 #ffd0d055,0 0 26px #ef444455,0 14px 34px #0007;transition:background 1s,box-shadow 1s}
+.a-cup{background:radial-gradient(circle at 30% 40%,#8a551f66,#ffffff08 75%)}
+.a-tree{background:linear-gradient(180deg,#38bdf81c,#22c55e1f)}
+.a-gauge{background:radial-gradient(circle at 50% 45%,#6366f133,#ffffff08 75%)}
+/* --- نبض الضغط --- */
+.a-press{--sp:4.2s;--gl:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:30px 10px 10px}
+.mg[data-lv="1"] .a-press{--sp:2.8s;--gl:46px}.mg[data-lv="2"] .a-press{--sp:1.7s;--gl:62px}.mg[data-lv="3"] .a-press{--sp:.75s;--gl:96px}
+.mg-orb{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;container-type:size}
+.mg-orb>*{grid-area:1/1;border-radius:50%}
+.mg-orb i{width:min(92cqw,92cqh);aspect-ratio:1;border:2px solid var(--lv);background:radial-gradient(closest-side,transparent 55%,color-mix(in srgb,var(--lv) 38%,transparent));animation:mgRipple var(--sp) ease-out infinite;animation-duration:calc(var(--sp)*1.6)}
+.mg-orb i:nth-child(2){animation-delay:calc(var(--sp)*.53)}.mg-orb i:nth-child(3){animation-delay:calc(var(--sp)*1.06)}
+@keyframes mgRipple{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.08);opacity:0}}
+.mg-orb .core{width:min(56cqw,56cqh);aspect-ratio:1;display:grid;place-items:center;z-index:1;background:radial-gradient(circle at 35% 28%,#fff 0,color-mix(in srgb,var(--lv) 40%,#fff) 14%,var(--lv) 52%,color-mix(in srgb,var(--lv) 45%,#000) 100%);box-shadow:0 0 var(--gl) var(--lv),0 0 calc(var(--gl)*2) color-mix(in srgb,var(--lv) 60%,transparent),inset 0 -10px 22px #0006;animation:mgBeat var(--sp) ease-in-out infinite}
+.mg-orb .core b{font-family:'MBA','RUB',sans-serif;font-weight:400;font-size:clamp(20px,13cqh,44px);text-shadow:0 2px 10px #000a}
+@keyframes mgBeat{0%,100%{transform:scale(.92)}18%{transform:scale(1.09)}34%{transform:scale(.96)}50%{transform:scale(1.05)}}
+.a-press .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;flex:none}
+.a-press .steps span{text-align:center;font-size:11px;color:#ffffff80;border-top:4px solid color-mix(in srgb,var(--s,#888) 35%,transparent);padding-top:3px}
+.a-press .steps span.on{color:#fff;border-color:var(--s);text-shadow:0 0 8px var(--s)}
+/* --- ترتيب الصفحة --- */
+.mg-board{grid-template-rows:minmax(0,1.45fr) minmax(0,1.3fr) minmax(0,.66fr);grid-template-areas:"sea sea sea sea sea sea press press press gauge gauge gauge" "rooms rooms rooms rooms rooms rooms rooms rooms tree tree next next" "cup cup flow flow flow flow flow kpis kpis kpis kpis kpis"}
+.a-press{grid-area:press}
+.a-sea{border-color:#ffffff38}.a-sea .mg-big{right:auto;left:16px;bottom:8px;direction:rtl}.a-sea .mg-note{left:auto;right:16px;text-align:right}
+.a-sea h3{font-size:16px}
+.a-tree canvas{top:24px;height:calc(100% - 46px)}
+.a-tree .mg-note{gap:8px;font-size:11px}
+.a-cup canvas{top:4px;height:calc(100% - 6px);width:52%}
+.a-cup h3{right:14px;top:6px;font-size:13px}
+.a-cup .mg-big{top:auto;bottom:6px;right:14px}.a-cup .mg-big b{font-size:clamp(26px,4.6vh,44px);display:inline;margin-inline-end:5px}
+.a-cup .mg-note{display:none}
+/* --- الغرف --- */
+.mgr{border-radius:18px;padding:6px 12px 8px;gap:4px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 34%,transparent),#ffffff0a 60%);border:1px solid color-mix(in srgb,var(--c) 70%,transparent)}
+.mgr.crit{animation:mgBlink 1.1s ease-in-out infinite}
+.mgr header{font-size:16px}.mgr header b{font-size:18px}.mgr header em{font-size:12px;padding:1px 10px;background:var(--c);color:#06110a}
+.mgr .body{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:5px;align-items:center}.mgr .body>*{min-width:0}
+.mgr .cur{text-align:center}.mgr .cur b{font-size:clamp(26px,min(5.6vh,3.1vw),54px);line-height:1;text-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}.mgr .cur small{display:block;font-size:11px;color:#e2e8f0}
+.mgr .st{display:block;margin:0;text-align:center;background:#00000047;border-radius:12px;padding:3px 0;border:1px solid #ffffff14}.mgr .st b{display:block;font-size:clamp(17px,3.2vh,28px);line-height:1.15}.mgr .st small{display:block;font-size:11px;color:#cbd5e1;white-space:nowrap}
+.mgr .bar2{height:5px;border-radius:9px;background:#ffffff1f;overflow:hidden;flex:none}.mgr .bar2 i{display:block;height:100%;width:var(--p);background:var(--c);box-shadow:0 0 10px var(--c);transition:width 1s}
+.mgr.off{filter:saturate(.25);opacity:.6}
+/* --- المؤشرات --- */
+.mg-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mg-kpi{border-radius:18px;padding:2px 6px;border-bottom:4px solid var(--k)}
+.mg-kpi span{font-size:14px;color:#fff;display:flex;align-items:center;gap:6px;white-space:nowrap}.mg-kpi span i{font-style:normal}
+.mg-kpi p{margin:0;display:flex;align-items:baseline;gap:6px}.mg-kpi b{font-size:clamp(28px,6vh,52px);color:var(--k);text-shadow:0 0 22px color-mix(in srgb,var(--k) 70%,transparent);line-height:1.15}.mg-kpi small{font-size:12px;color:#cbd5e1}
+/* --- الشريط العلوي --- */
+.mg-tick{height:44px;margin:0;border-radius:14px;overflow:hidden;border:1px solid #ffffff2b;background:#ffffff0c;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 22px color-mix(in srgb,var(--lv) 40%,transparent)}
+.mg-tick::before{top:auto;bottom:0}
+.mg-ev{padding:4px 12px}
+@media (max-width:900px){.mg-board{display:flex}.a-press{height:270px;flex:none}.a-sea{flex:none}.a-gauge,.a-tree,.a-next,.a-cup,.a-flow{flex:none}.mg-tick{position:static;margin:0;flex:none}.mgr .body{grid-template-columns:repeat(3,1fr)}.mgr .cur{grid-column:1/-1}.mg-rooms{grid-auto-rows:150px;flex:none}.mg-kpis{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;flex:none}.mg-kpi span{font-size:11px}.mg-kpi small{display:none}.a-cup{height:150px}}
+@media (prefers-reduced-motion:reduce){.mg *{animation:none!important}}
 .tile.mgr-tile{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:24px 28px;background:linear-gradient(100deg,#312e81aa,#0f766e66,#7c2d1266);border-color:#a5b4fc66}
 .tile.mgr-tile .ic{margin:0;flex:none}
 .tile.mgr-tile .st{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
@@ -1025,7 +1089,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.12.0';
+const APP_VERSION = '3.13.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2015,7 +2079,7 @@ const MGX = (() => {
     const r = rnd(7);
     for (let i = 0; i < 7; i++) {
       const cw = 50 + r() * 90, x = ((r() * w + t * (4 + i)) % (w + cw * 2)) - cw, y = h * (.06 + r() * .28);
-      for (let j = 0; j < 6; j++) { const px = x + (j - 2.5) * cw * .2, rr = cw * (.26 + r() * .16); g.fillStyle = rad(g, px, y, 0, rr, [[0, L >= 2 ? 'rgba(60,35,55,.3)' : 'rgba(255,255,255,.34)'], [1, 'rgba(255,255,255,0)']]); g.fillRect(px - rr, y - rr, rr * 2, rr * 2); }
+      for (let j = 0; j < 6; j++) { const px = x + (j - 2.5) * cw * .2, rr = cw * (.14 + r() * .12); g.fillStyle = rad(g, px, y, 0, rr, [[0, L >= 2 ? 'rgba(60,35,55,.55)' : 'rgba(255,255,255,.62)'], [1, 'rgba(255,255,255,0)']]); g.fillRect(px - rr, y - rr, rr * 2, rr * 2); }
     }
     const base = h * (.74 - clamp(o.ratio, 0, 1.4) * .2), amp = 2.5 + L * 2.2;
     const wy = (x, k, ph) => base + k * h * .055 + Math.sin(x * .016 + t * (1.1 + k * .2) + ph) * amp * (.6 + k * .25) + Math.sin(x * .041 - t * 1.7 + ph * 2) * amp * .35 + Math.sin(x * .009 + t * .6 + k) * amp * .5;
@@ -2040,40 +2104,181 @@ const MGX = (() => {
     if (L === 3) { g.strokeStyle = 'rgba(200,220,255,.32)'; g.lineWidth = 1; g.beginPath(); const rr = rnd(5); for (let i = 0; i < 120; i++) { const x = (rr() * w * 1.3 - t * 90) % (w * 1.3), y = (rr() * h + t * 520) % h; g.moveTo((x + w * 1.3) % (w * 1.3), y); g.lineTo((x + w * 1.3) % (w * 1.3) - 5, y + 15); } g.stroke(); }
   }
 
-  /* ---------- عداد معدني: أطول انتظار ---------- */
-  function gauge(c, o, t, st) {
-    const f = fit(c); if (!f) return; const { g, w, h } = f;
-    const R = Math.min(w * .46, h * .47), cx = w / 2, cy = h / 2, max = o.max * 2, A0 = TAU * .375, SW = TAU * .75;
-    const ang = (v) => A0 + clamp(v / max, 0, 1) * SW;
-    st.v += st.s; st.s = st.s * .84 + (o.value - st.v) * .022;
-    g.save(); g.shadowColor = '#000c'; g.shadowBlur = R * .2; g.shadowOffsetY = R * .07; oval(g, cx, cy, R, R, '#222'); g.restore();
-    const chrome = g.createConicGradient ? g.createConicGradient(-1.2, cx, cy) : lin(g, cx - R, cy - R, cx + R, cy + R, []);
-    ['#f8fafc', '#64748b', '#e2e8f0', '#334155', '#cbd5e1', '#475569', '#f1f5f9', '#64748b', '#f8fafc'].forEach((col, i) => chrome.addColorStop(i / 8, col));
-    oval(g, cx, cy, R, R, chrome);
-    oval(g, cx, cy, R * .91, R * .91, lin(g, 0, cy - R, 0, cy + R, [[0, '#0b0f17'], [1, '#64748b']]));
-    oval(g, cx, cy, R * .875, R * .875, rad(g, cx, cy - R * .3, 0, R * 1.2, [[0, '#26344d'], [.6, '#101827'], [1, '#05080f']]));
-    const arc = (a, b, col) => { g.beginPath(); g.arc(cx, cy, R * .79, ang(a), ang(b)); g.strokeStyle = col; g.lineWidth = R * .07; g.stroke(); };
-    arc(0, o.max * .4, '#22c55e'); arc(o.max * .4, o.max * .75, '#eab308'); arc(o.max * .75, o.max * 1.5, '#f97316'); arc(o.max * 1.5, max, '#dc2626');
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let i = 0; i <= 40; i++) {
-      const v = (max / 40) * i, a = ang(v), big = i % 5 === 0, r1 = R * .73, r2 = R * (big ? .63 : .68);
-      g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.strokeStyle = big ? '#f8fafc' : '#94a3b8'; g.lineWidth = big ? Math.max(2, R * .018) : 1; g.stroke();
-      if (i % 10 === 0 || i % 5 === 0 && R > 100) { g.fillStyle = '#e2e8f0'; g.font = `700 ${R * .09}px RUB, sans-serif`; g.fillText(Math.round(v), cx + Math.cos(a) * R * .52, cy + Math.sin(a) * R * .52); }
+  /* ---------- المحيط: سماء وموج وسحب وعاصفة (WebGL) ---------- */
+  const FS = `precision highp float;
+uniform vec2 R; uniform float T, S, HZ, FL;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return v; }
+vec3 tri(vec3 a, vec3 b, vec3 c){ return S<.5 ? mix(a,b,S*2.) : mix(b,c,S*2.-1.); }
+vec3 sunDir(){ return normalize(vec3(-.55, mix(.34,.07,clamp(S*1.6,0.,1.)), 1.)); }
+vec3 sky(vec3 d){
+  float e = max(d.y, 0.);
+  vec3 top = tri(vec3(.04,.27,.62), vec3(.13,.12,.34), vec3(.025,.012,.022));
+  vec3 hor = tri(vec3(.72,.88,1.), vec3(1.,.55,.26), vec3(.42,.09,.07));
+  vec3 col = mix(hor, top, pow(clamp(e*2.1,0.,1.), .62));
+  float sd = max(dot(d, sunDir()), 0.), clear = 1. - smoothstep(.55,.9,S);
+  col += tri(vec3(1.,.93,.75), vec3(1.,.6,.25), vec3(.8,.2,.1)) * (pow(sd,1400.)*3.5 + pow(sd,40.)*.35 + pow(sd,6.)*.14) * clear;
+  vec2 q = d.xz/(e+.13);
+  float sp = T*(.025 + S*.11);
+  float n = fbm(q*1.15 + vec2(sp, sp*.35));
+  n = fbm(q*1.15 + vec2(sp*1.3, 0.) + n*(.9+S));
+  float cov = mix(.58, .24, S);
+  float c = smoothstep(cov, cov+.34, n) * smoothstep(.0,.1,d.y+.03);
+  float lit = smoothstep(cov+.05, cov+.5, fbm(q*1.15 + vec2(sp*1.3,0.) + vec2(-.12,.1)));
+  vec3 cb = tri(vec3(.66,.74,.86), vec3(.34,.17,.33), vec3(.02,.015,.025));
+  vec3 cl = tri(vec3(1.,1.,1.), vec3(1.,.66,.45), vec3(.27,.12,.13));
+  col = mix(col, mix(cl, cb, lit), c*mix(.92,.97,S));
+  col += FL * vec3(.75,.7,.95) * (.25 + c*.9);
+  return col;
+}
+float wave(vec2 p){
+  float h=0., a=1., f=.75, sum=0.; vec2 d=vec2(.35,1.);
+  p += vec2(noise(p*.32+T*.08), noise(p*.32-T*.07))*1.6;
+  for(int i=0;i<6;i++){
+    float x = dot(normalize(d), p)*f + T*(1.+S*.9)*sqrt(f)*1.5;
+    h += a*exp(sin(x)-1.); sum += a;
+    p -= normalize(d)*a*cos(x)*exp(sin(x)-1.)*.32;
+    d = mat2(.74,-.67,.67,.74)*d; f*=1.55; a*=.66;
+  }
+  return h/sum;
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy/R;
+  vec3 d = normalize(vec3((uv.x-.5)*R.x/R.y, uv.y-HZ, 1.05));
+  vec3 col;
+  if(d.y >= 0.) col = sky(d);
+  else {
+    float dist = 1.25/(-d.y+.0015);
+    vec2 p = d.xz*dist*.9 + vec2(0., T*(.35+S));
+    float amp = mix(.22, .95, S*S), e = .045 + dist*.004, att = 1./(1.+dist*dist*.0035);
+    float h = wave(p);
+    vec3 n = normalize(vec3(-(wave(p+vec2(e,0.))-h)/e*amp*att, 1., -(wave(p+vec2(0.,e))-h)/e*amp*att));
+    vec3 r = reflect(d, n); r.y = abs(r.y);
+    float fr = .04 + .96*pow(1.-max(dot(n,-d),0.), 5.);
+    vec3 deep = tri(vec3(.0,.13,.23), vec3(.055,.06,.16), vec3(.035,.008,.016));
+    vec3 sub = tri(vec3(.0,.42,.45), vec3(.3,.16,.26), vec3(.16,.035,.04));
+    vec3 body = deep + sub*max(h-.3,0.)*1.3;
+    col = mix(body, sky(r), clamp(fr*1.15+.06,0.,1.));
+    float clear = 1. - smoothstep(.6,.95,S);
+    col += tri(vec3(1.,.95,.8), vec3(1.,.62,.28), vec3(.9,.25,.12)) * pow(max(dot(r,sunDir()),0.), 180.) * 3.2 * clear;
+    float foam = smoothstep(mix(.82,.56,S), mix(1.,.82,S), h + (noise(p*5.)-.5)*.22) * smoothstep(.08,.45,S) * att;
+    col = mix(col, tri(vec3(.95,.98,1.), vec3(1.,.83,.75), vec3(.75,.55,.55)), foam*(.55+.45*noise(p*11.)));
+    vec3 hz = sky(normalize(vec3(d.x, .004, d.z)));
+    col = mix(col, hz, 1.-exp(-dist*dist*.0011));
+  }
+  col = pow(col, vec3(.95));
+  col *= 1. - .28*pow(length(uv-.5)*1.25, 2.4);
+  gl_FragColor = vec4(col + (hash(uv*R+T)-.5)/255., 1.);
+}`;
+  function glInit(c) {
+    if (c._gl !== undefined) return c._gl;
+    const gl = c.getContext('webgl', { antialias: false, preserveDrawingBuffer: true });
+    if (!gl) return (c._gl = null);
+    const prog = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, FS]]) {
+      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(sh)); return (c._gl = null); }
+      gl.attachShader(prog, sh);
     }
-    g.fillStyle = '#94a3b8'; g.font = `${R * .1}px MBA, RUB, sans-serif`; g.fillText('دقيقة', cx, cy - R * .24);
-    /* القراءة الرقمية */
-    const bw = R * .62, bh = R * .3; g.beginPath(); g.roundRect ? g.roundRect(cx - bw / 2, cy + R * .46, bw, bh, bh * .25) : g.rect(cx - bw / 2, cy + R * .46, bw, bh); g.fillStyle = '#020617'; g.fill(); g.strokeStyle = '#475569'; g.lineWidth = 1.2; g.stroke();
-    g.fillStyle = o.value >= o.max * 1.5 ? '#f87171' : o.value >= o.max ? '#fb923c' : '#7dd3fc'; g.font = `700 ${bh * .72}px RUB, sans-serif`; g.fillText(Math.floor(o.value), cx, cy + R * .46 + bh * .55);
-    /* المؤشر */
-    const a = ang(st.v) + Math.sin(t * 9) * .006;
-    g.save(); g.translate(cx, cy); g.shadowColor = '#000a'; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 5; g.rotate(a);
-    path(g, `M${-R * .18} ${-R * .03} L0 ${-R * .045} L${R * .74} 0 L0 ${R * .045} L${-R * .18} ${R * .03} Z`, lin(g, 0, -R * .045, 0, R * .045, [[0, '#ffd08a'], [.5, '#f59e0b'], [1, '#b45309']]));
+    gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return (c._gl = null);
+    gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const u = {}; ['R', 'T', 'S', 'HZ', 'FL'].forEach((n) => (u[n] = gl.getUniformLocation(prog, n)));
+    return (c._gl = { gl, u });
+  }
+  /* سفينة شراعية بثلاث صواري */
+  function tallShip(g, t, S) {
+    const mood = (a, b, c) => (S < .5 ? mix(a, b, S * 2) : mix(b, c, S * 2 - 1));
+    const sl = mood('#fffdf4', '#ffd9a8', '#b9a29a'), sd = mood('#b9ad92', '#8a4a3c', '#3b262a'), wind = 1 + S * .9;
+    g.lineCap = 'round';
+    const masts = [[-48, -132], [2, -158], [50, -118]];
+    g.strokeStyle = '#1c0f08'; g.lineWidth = 1; g.beginPath();
+    masts.forEach(([x, y]) => { g.moveTo(x, y); g.lineTo(x - 26, -16); g.moveTo(x, y); g.lineTo(x + 26, -16); g.moveTo(x, y); g.lineTo(x - 17, -16); g.moveTo(x, y); g.lineTo(x + 17, -16); });
+    g.moveTo(132, -44); g.lineTo(50, -118); g.moveTo(112, -37); g.lineTo(2, -112); g.moveTo(-48, -132); g.lineTo(2, -158); g.lineTo(50, -118); g.stroke();
+    g.lineWidth = .5; g.globalAlpha = .7; masts.forEach(([x, y]) => { for (let i = 1; i < 8; i++) { const u = i / 8, yy = -16 + (y + 16) * u * .72, hw = 26 * (1 - u * .72); g.beginPath(); g.moveTo(x - hw, yy); g.lineTo(x - hw * .62, yy); g.moveTo(x + hw * .62, yy); g.lineTo(x + hw, yy); g.stroke(); } }); g.globalAlpha = 1;
+    g.strokeStyle = '#3a2213'; g.lineWidth = 3.4; g.beginPath(); masts.forEach(([x, y]) => { g.moveTo(x, -18); g.lineTo(x, y); }); g.moveTo(74, -24); g.lineTo(136, -45); g.stroke();
+    masts.forEach(([x, top], m) => {
+      const H = -top - 24, rows = [[0, .24, 17], [.27, .33, 25], [.63, .34, 31]];
+      rows.forEach(([o, hh, hw], i) => {
+        const y0 = top + 8 + o * H, y1 = y0 + hh * H, b = (7 + i * 2) * wind + Math.sin(t * (1.4 + S) + m + i) * (1 + S * 2.5);
+        const p = new Path2D(); p.moveTo(x - hw * .86, y0); p.quadraticCurveTo(x + b * .25, y0 + 4, x + hw * .86, y0); p.quadraticCurveTo(x + hw + b * .7, (y0 + y1) / 2, x + hw, y1); p.quadraticCurveTo(x + b * .5, y1 - 9 - b * .25, x - hw, y1); p.quadraticCurveTo(x - hw * .86 + b, (y0 + y1) / 2, x - hw * .86, y0);
+        g.fillStyle = lin(g, x - hw, y0, x + hw, y1, [[0, sd], [.45, sl], [.75, sl], [1, sd]]); g.fill(p);
+        g.save(); g.clip(p); g.strokeStyle = 'rgba(70,45,30,.22)'; g.lineWidth = .7; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * hw * .32, y0); g.quadraticCurveTo(x + k * hw * .32 + b * .7, (y0 + y1) / 2, x + k * hw * .36, y1); g.stroke(); }
+        g.fillStyle = rad(g, x + b * .6, (y0 + y1) / 2, 0, hw * 1.1, [[0, 'rgba(255,255,255,.22)'], [1, 'rgba(40,15,10,.28)']]); g.fillRect(x - hw - 9, y0 - 4, hw * 2 + 30, y1 - y0 + 8); g.restore();
+        g.strokeStyle = '#2b180d'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - hw * .94, y0); g.lineTo(x + hw * .94, y0); g.stroke();
+      });
+      const fl = Math.sin(t * 6 * wind + m) * 3; path(g, `M${x} ${top} q 10 ${-4 + fl} 22 ${fl} l -5 3 l 5 ${3} q -12 ${3 - fl} -22 ${1} Z`, m === 1 ? '#0fb5a0' : '#e2b04a');
+    });
+    [['M52 -110 Q 92 -78 122 -41 Q 92 -44 66 -36 Z'], ['M52 -88 Q 74 -62 98 -33 Q 76 -34 58 -28 Z']].forEach(([d]) => path(g, d, lin(g, 52, -110, 120, -30, [[0, sl], [1, sd]])));
+    const hull = 'M-96 -40 L -70 -38 L -64 -24 L 58 -22 L 74 -32 L 94 -34 C 86 -12 72 8 54 13 L -62 13 C -82 6 -92 -16 -96 -40 Z';
+    path(g, hull, lin(g, 0, -40, 0, 14, [[0, mood('#8a5026', '#6e331c', '#2c1612')], [.5, mood('#532b13', '#3f1b12', '#190c0b')], [1, '#0d0604']]), '#0b0503', 1.2);
+    g.save(); g.clip(new Path2D(hull)); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = .8; for (let y = -34; y < 14; y += 5) { g.beginPath(); g.moveTo(-100, y - 3); g.quadraticCurveTo(0, y + 5, 100, y - 5); g.stroke(); }
+    g.fillStyle = mood('#e2b566', '#d98f43', '#7a4a32'); g.beginPath(); g.moveTo(-100, -21); g.quadraticCurveTo(0, -11, 100, -25); g.lineTo(100, -21.5); g.quadraticCurveTo(0, -7.5, -100, -17.5); g.fill(); g.restore();
+    for (let x = -54; x <= 50; x += 13) { g.fillStyle = '#120804'; g.fillRect(x - 3, -10 + Math.abs(x) * -.01, 6, 5); g.fillStyle = S > .3 ? '#ffcf6b' : '#3d2313'; g.fillRect(x - 2, -9, 4, 3); }
+    [-86, -77].forEach((x) => { g.fillStyle = '#ffd27a'; g.fillRect(x, -32, 5, 6); g.strokeStyle = '#1a0c05'; g.lineWidth = 1; g.strokeRect(x, -32, 5, 6); });
+    oval(g, -97, -46, 3, 4, '#ffe3a0'); oval(g, -97, -46, 13, 13, rad(g, -97, -46, 0, 13, [[0, `rgba(255,190,90,${.25 + S * .5})`], [1, 'rgba(255,190,90,0)']]));
+  }
+  function ocean(cg, c2, o, t, st) {
+    const G = glInit(cg);
+    if (!G) return sea(c2, o, t);
+    if (st.s === null) { st.s = o.storm; st.r = o.ratio; } st.s += (o.storm - st.s) * .035; st.r += (o.ratio - st.r) * .03;
+    const S = clamp(st.s, 0, 1), hz = .4 + clamp(st.r, 0, 1.4) * .13;
+    const phase = t * .55, k = Math.floor(phase), flashOn = S > .72 && Math.abs(Math.sin(k * 91.7)) > .35, FL = flashOn ? Math.exp(-(phase - k) * 9) * (.55 + .45 * Math.sin(t * 55)) : 0;
+    const w = cg.clientWidth, h = cg.clientHeight; if (!w || !h) return;
+    const q = Math.min(1, 620 / w), pw = Math.round(w * q), ph = Math.round(h * q);
+    if (cg.width !== pw || cg.height !== ph) { cg.width = pw; cg.height = ph; }
+    const { gl, u } = G; gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 600); gl.uniform1f(u.S, S); gl.uniform1f(u.HZ, hz); gl.uniform1f(u.FL, Math.max(0, FL)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const f = fit(c2); if (!f) return; const g = f.g;
+    const scale = clamp(Math.min(h / 250, w / 440), .5, 1.6), bx = w * (.6 + Math.sin(t * .11) * .035);
+    const water = h * (1 - hz) + h * hz * .42;
+    const bob = Math.sin(t * (1.2 + S)) * (2 + S * 9) + Math.sin(t * 2.3) * (.8 + S * 3), tilt = Math.sin(t * (1 + S) + 1.3) * (.018 + S * .11) + Math.sin(t * 2.7) * S * .03;
+    if (flashOn && phase - k < .22) {
+      let x = w * (.12 + Math.abs(Math.sin(k * 12.9)) * .76), y = 0; g.save(); g.shadowColor = '#c7b8ff'; g.shadowBlur = 16; g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y);
+      for (let i = 0; i < 9; i++) { x += Math.sin(k * 7 + i * 5.3) * 15; y += h * (1 - hz) / 9; g.lineTo(x, y); } g.stroke(); g.restore();
+    }
+    g.save(); g.translate(bx, water + bob); g.rotate(tilt); g.scale(scale, scale);
+    g.save(); g.globalAlpha = .13; for (let i = 0; i < 10; i++) { g.save(); g.beginPath(); g.rect(-160, 12 + i * 6, 320, 4.4); g.clip(); g.translate(Math.sin(t * 2.4 + i * 1.1) * (2 + i * (.6 + S)), 24); g.scale(1, -.5); tallShip(g, t, S); g.restore(); } g.restore();
+    tallShip(g, t, S);
+    /* الماء يغطي أسفل البدن */
+    const wc = S < .5 ? mix('#0a4a66', '#2b1f45', S * 2) : mix('#2b1f45', '#22090d', S * 2 - 1);
+    g.beginPath(); g.moveTo(-112, 30); for (let x = -112; x <= 112; x += 7) g.lineTo(x, 7 + Math.sin(x * .09 + t * (3 + S * 2)) * (2 + S * 4) + (Math.abs(x) > 80 ? 4 : 0)); g.lineTo(112, 30); g.closePath();
+    g.fillStyle = lin(g, 0, 3, 0, 30, [[0, wc + 'f2'], [1, wc + '00']]); g.fill();
+    const rf = rnd(3); for (let i = 0; i < 90; i++) { const a = rf(), x = 98 - ((rf() * 230 + t * (30 + S * 40)) % 230), y = 8 + Math.sin(x * .09 + t * (3 + S * 2)) * (2 + S * 4) + rf() * 7 * a; oval(g, x, y, 1 + rf() * 3.4, .6 + rf() * 1.5, `rgba(255,255,255,${(.2 + rf() * .6) * (1 - Math.abs(x) / 150)})`); }
+    for (let i = 0; i < 26; i++) { const u1 = (t * (1.1 + S) + i * .137) % 1; oval(g, 86 + u1 * 26 - (i % 5) * 4, 10 - Math.sin(u1 * Math.PI) * (7 + S * 24) * ((i % 3 + 1) / 3), 1.3, 1.3, `rgba(255,255,255,${(1 - u1) * .85})`); }
     g.restore();
-    oval(g, cx, cy, R * .11, R * .11, rad(g, cx - R * .04, cy - R * .04, 0, R * .13, [[0, '#f8fafc'], [.5, '#94a3b8'], [1, '#1e293b']]));
-    /* انعكاس الزجاج */
-    g.save(); g.beginPath(); g.arc(cx, cy, R * .875, 0, TAU); g.clip(); oval(g, cx - R * .2, cy - R * .62, R * .95, R * .5, lin(g, 0, cy - R, 0, cy - R * .12, [[0, '#ffffff3d'], [1, '#ffffff00']]), -.25); g.restore();
+    if (S < .55) { g.strokeStyle = `rgba(20,30,50,${.75 - S})`; g.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const x = ((t * (13 + i * 3) + i * 137) % (w + 60)) - 30, y = h * (.12 + i * .045) + Math.sin(t + i) * 6, fl = Math.sin(t * 7 + i * 2) * 4; g.beginPath(); g.moveTo(x - 7, y - fl); g.quadraticCurveTo(x - 3, y - 2, x, y); g.quadraticCurveTo(x + 3, y - 2, x + 7, y - fl); g.stroke(); } }
+    if (S > .68) { g.strokeStyle = `rgba(215,225,255,${(S - .68) * 1.1})`; g.lineWidth = 1; g.beginPath(); const rr = rnd(5); for (let i = 0; i < 200; i++) { const L = 9 + rr() * 14, x = (rr() * w * 1.4 + w * 1.4 - (t * 190) % (w * 1.4)) % (w * 1.4), y = (rr() * h + t * (560 + rr() * 200)) % h; g.moveTo(x, y); g.lineTo(x - L * .34, y + L); } g.stroke(); }
   }
 
+  /* ---------- عداد مضيء: أطول انتظار ---------- */
+  function gauge(c, o, t, st) {
+    const f = fit(c); if (!f) return; const { g, w, h } = f;
+    const R = Math.min(w * .47, h * .52), cx = w / 2, cy = h / 2 + R * .04, max = o.max * 2, A0 = TAU * .375, SW = TAU * .75;
+    const ang = (v) => A0 + clamp(v / max, 0, 1) * SW;
+    const col = (v) => (v >= o.max * 1.5 ? '#ff3b4e' : v >= o.max ? '#ff8a2a' : v >= o.max * .75 ? '#ffc53d' : v >= o.max * .4 ? '#b7e445' : '#22e39b');
+    st.v += st.s; st.s = st.s * .84 + (o.value - st.v) * .022;
+    const main = col(o.value), ring = (r, lw, style, a0, a1) => { g.beginPath(); g.arc(cx, cy, r, a0 === undefined ? 0 : a0, a1 === undefined ? TAU : a1); g.lineWidth = lw; g.strokeStyle = style; g.stroke(); };
+    oval(g, cx, cy, R * 1.02, R * 1.02, rad(g, cx, cy, R * .5, R * 1.02, [[0, main + '00'], [.85, main + '22'], [1, main + '00']]));
+    oval(g, cx, cy, R * .93, R * .93, rad(g, cx, cy - R * .35, 0, R * 1.35, [[0, '#2a3550'], [.55, '#0d1322'], [1, '#04060c']]));
+    ring(R * .945, R * .028, lin(g, cx - R, cy - R, cx + R, cy + R, [[0, '#f8fafc'], [.3, '#475569'], [.55, '#e2e8f0'], [.75, '#1e293b'], [1, '#cbd5e1']]));
+    const N = 54;
+    for (let i = 0; i < N; i++) {
+      const v = (max * (i + .5)) / N, a0 = A0 + (SW * i) / N + .012, a1 = A0 + (SW * (i + 1)) / N - .012, on = v <= st.v;
+      g.save(); if (on) { g.shadowColor = col(v); g.shadowBlur = R * .09; } ring(R * .79, R * .12, on ? col(v) : col(v) + '2b', a0, a1); g.restore();
+    }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i <= 8; i++) { const v = (max / 8) * i, a = ang(v); g.fillStyle = '#cbd5e1'; g.font = `700 ${R * .085}px RUB, sans-serif`; g.fillText(Math.round(v), cx + Math.cos(a) * R * .59, cy + Math.sin(a) * R * .59); }
+    for (let i = 0; i <= 40; i++) { const a = A0 + (SW * i) / 40; g.beginPath(); g.moveTo(cx + Math.cos(a) * R * .71, cy + Math.sin(a) * R * .71); g.lineTo(cx + Math.cos(a) * R * (i % 5 ? .69 : .665), cy + Math.sin(a) * R * (i % 5 ? .69 : .665)); g.lineWidth = i % 5 ? 1 : 2; g.strokeStyle = '#64748b'; g.stroke(); }
+    const am = ang(o.max); path(g, `M${cx + Math.cos(am) * R * .87} ${cy + Math.sin(am) * R * .87} L${cx + Math.cos(am - .05) * R * .935} ${cy + Math.sin(am - .05) * R * .935} L${cx + Math.cos(am + .05) * R * .935} ${cy + Math.sin(am + .05) * R * .935} Z`, '#fff');
+    const a = ang(st.v) + Math.sin(t * 9) * .004;
+    g.save(); g.translate(cx, cy); g.rotate(a); g.shadowColor = main; g.shadowBlur = R * .12;
+    path(g, `M${R * .24} ${-R * .022} L${R * .7} 0 L${R * .24} ${R * .022} Z`, '#fff'); g.restore();
+    oval(g, cx, cy, R * .36, R * .36, rad(g, cx, cy - R * .14, 0, R * .42, [[0, '#1c2741'], [1, '#05070d']])); ring(R * .36, 2, main + 'aa', 0, TAU);
+    g.save(); g.shadowColor = main; g.shadowBlur = R * .12; g.fillStyle = '#fff'; g.font = `700 ${R * .34}px RUB, sans-serif`; g.fillText(Math.floor(o.value), cx, cy - R * .02); g.restore();
+    g.fillStyle = main; g.font = `${R * .11}px MBA, RUB, sans-serif`; g.fillText('دقيقة', cx, cy + R * .22);
+    g.save(); g.beginPath(); g.arc(cx, cy, R * .93, 0, TAU); g.clip(); oval(g, cx - R * .25, cy - R * .72, R * .9, R * .42, lin(g, 0, cy - R, 0, cy - R * .3, [[0, '#ffffff30'], [1, '#ffffff00']]), -.28); g.restore();
+  }
   /* ---------- شجرة الغرف: كل غصن غرفة (أخضر = تعمل، أصفر = استراحة، يابس = مغلقة) ---------- */
   let sprites;
   function leafSprites() {
@@ -2136,18 +2341,18 @@ const MGX = (() => {
   /* ---------- مؤشر الوصول: موجة ضوئية متحركة ---------- */
   function flow(c, o, t) {
     const f = fit(c); if (!f) return; const { g, w, h } = f, v = o.values, n = v.length, mx = Math.max(1, ...v);
-    const pl = 22, pr = 22, pt = 38, pb = 16, X = (i) => pl + (i / Math.max(1, n - 1)) * (w - pl - pr), Y = (x) => h - pb - (x / mx) * (h - pt - pb);
+    const pl = 26, pr = 26, pt = 44, pb = 16, X = (i) => pl + (i / Math.max(1, n - 1)) * (w - pl - pr), Y = (x) => h - pb - (x / mx) * (h - pt - pb);
     const P = v.map((x, i) => [X(i), Y(x)]);
     const curve = () => { g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < n; i++) { const m = (P[i - 1][0] + P[i][0]) / 2; g.bezierCurveTo(m, P[i - 1][1], m, P[i][1], P[i][0], P[i][1]); } };
     g.strokeStyle = '#ffffff12'; g.lineWidth = 1; for (let i = 0; i < 3; i++) { const y = pt + (i * (h - pt - pb)) / 2; g.beginPath(); g.moveTo(pl, y); g.lineTo(w - pr, y); g.stroke(); }
     g.beginPath(); curve(); g.lineTo(P[n - 1][0], h - pb); g.lineTo(P[0][0], h - pb); g.closePath(); g.fillStyle = lin(g, 0, pt, 0, h - pb, [[0, '#22d3ee88'], [1, '#6366f100']]); g.fill();
     g.save(); g.shadowColor = '#22d3ee'; g.shadowBlur = 14; g.beginPath(); curve(); g.strokeStyle = lin(g, pl, 0, w - pr, 0, [[0, '#818cf8'], [.5, '#22d3ee'], [1, '#34d399']]); g.lineWidth = 3; g.stroke();
-    g.setLineDash([2, 110]); g.lineDashOffset = -t * 40; g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#ffffffcc'; g.beginPath(); curve(); g.stroke(); g.restore();
+    g.setLineDash([2, 26]); g.lineDashOffset = -t * 40; g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#ffffffcc'; g.beginPath(); curve(); g.stroke(); g.restore();
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     P.forEach(([x, y], i) => { g.fillStyle = '#94a3b8'; g.font = '10px RUB, sans-serif'; g.fillText(o.labels[i], x, h - 3); if (v[i]) { oval(g, x, y, 3.5, 3.5, '#fff'); g.fillStyle = '#fff'; g.font = '700 12px RUB, sans-serif'; g.fillText(v[i], x, y - 8); } });
     const last = P[n - 1], u = (t * .8) % 1; g.beginPath(); g.arc(last[0], last[1], 4 + u * 11, 0, TAU); g.strokeStyle = `rgba(52,211,153,${1 - u})`; g.lineWidth = 2; g.stroke();
   }
-  return { sea, gauge, tree, cup, flow };
+  return { ocean, gauge, tree, cup, flow };
 })();
 const MG_LV = [['هادئ', '#22c55e', '✓'], ['متوسط', '#eab308', '●'], ['مزدحم', '#f97316', '▲'], ['حرج', '#ef4444', '!']];
 /* الأحمر للحرج فقط: مرة ونصف حد التنبيه (60 دقيقة أو 60 منتظر مع الحد 40) */
@@ -2175,7 +2380,7 @@ function mgEvents(s) {
   s.tickets.forEach((t) => {
     ev.push({ at: t.createdAt, c: '#38bdf8', x: `🎫 تذكرة ${t.label} صدرت للغرفة ${t.room}` });
     if (t.calledAt) ev.push({ at: t.calledAt, c: '#a78bfa', x: `📣 الغرفة ${t.room} نادت ${t.label} بعد ${mins(t.calledAt - t.createdAt)} د` });
-    if (t.doneAt) ev.push(t.status === 'noshow' ? { at: t.doneAt, c: '#94a3b8', x: `⚠️ ${t.label} لم يحضر — غرفة ${t.room}` } : { at: t.doneAt, c: '#4ade80', x: `✅ اكتمل سحب ${t.label} — غرفة ${t.room}` });
+    if (t.doneAt && t.status !== 'noshow') ev.push({ at: t.doneAt, c: '#4ade80', x: `✅ اكتمل سحب ${t.label} — غرفة ${t.room}` });
   });
   return ev.sort((a, b) => b.at - a.at).slice(0, 30);
 }
@@ -2189,14 +2394,15 @@ function viewManager() {
       if (v === P(Sync.state.settings.pin) || (Sync.state.settings.mgrPin && v === P(Sync.state.settings.mgrPin))) { SS.set('bq_mpin', v); return true; } return false;
     });
   }
-  $('#app').innerHTML = `<div class="mg" id="mg">
+  $('#app').innerHTML = `<div class="mg" id="mg"><div class="mg-bg"><i></i><i></i><i></i></div><div class="mg-flash"></div>
     <header class="mg-top"><div id="mgb"></div>
-      <div class="mg-press" id="mgpress"><span>مستوى الضغط</span><b id="pw"></b><div class="steps"><i></i><i></i><i></i><i></i></div></div>
       <div class="mg-tools"><b class="mg-clock" id="mgclk"></b><span id="mgconn"></span>
       <button class="mg-btn" id="mgsnd"></button><button class="mg-btn" id="mgntf" title="إشعارات المتصفح">🔔</button><button class="mg-btn" onclick="toggleFS()" title="ملء الشاشة">⛶</button><button class="mg-btn" onclick="location.hash=''" title="الرئيسية">⌂</button><button class="mg-btn" id="mgout">خروج</button></div></header>
+    <div class="mg-tick"><div class="mg-live"><i></i>مباشر<svg viewBox="0 0 80 30" aria-hidden="true"><path d="M0 15h18l5-9 8 20 8-24 7 18 4-5h30"/></svg></div><div class="mg-scroll" id="mgsc"><div class="mg-track" id="mgev"></div></div></div>
     <div class="mg-alerts" id="mgal" aria-live="assertive"></div>
     <main class="mg-board">
-      <section class="mg-p a-sea"><canvas id="c_sea"></canvas><h3>المنتظرون الآن</h3><div class="mg-big"><b id="wn">0</b><small>مراجع</small></div><div class="mg-note" id="wsub"></div></section>
+      <section class="mg-p a-sea"><canvas id="c_gl"></canvas><canvas id="c_sea"></canvas><h3>المنتظرون الآن</h3><div class="mg-big"><b id="wn">0</b><small>مراجع</small></div><div class="mg-note" id="wsub"></div></section>
+      <section class="mg-p a-press" id="mgpress"><h3>مستوى الضغط</h3><div class="mg-orb"><i></i><i></i><i></i><div class="core"><b id="pw"></b></div></div><div class="steps"><span>هادئ</span><span>متوسط</span><span>مزدحم</span><span>حرج</span></div></section>
       <section class="mg-p a-gauge"><h3>أطول انتظار</h3><canvas id="c_gauge"></canvas><div class="mg-note" id="lsub"></div></section>
       <section class="mg-p a-tree"><h3>شجرة الغرف</h3><canvas id="c_tree"></canvas><div class="mg-note" id="rsub"></div></section>
       <section class="mg-p a-next"><h3>التالي في الدور</h3><div class="mg-line" id="nline"></div></section>
@@ -2205,7 +2411,7 @@ function viewManager() {
       <section class="mg-p a-flow"><h3>نبض الوصول حسب الساعة</h3><canvas id="c_flow"></canvas></section>
       <section class="mg-kpis a-kpis" id="mgk"></section>
     </main>
-    <footer class="mg-tick"><div class="mg-live"><i></i>مباشر<svg viewBox="0 0 80 30" aria-hidden="true"><path d="M0 15h18l5-9 8 20 8-24 7 18 4-5h30"/></svg></div><div class="mg-scroll" id="mgsc"><div class="mg-track" id="mgev"></div></div></footer></div>`;
+    </div>`;
   const set = (id, v) => { const e = $('#' + id); if (e && e.textContent !== String(v)) e.textContent = v; };
   const html = (id, v) => { const e = $('#' + id); if (e && e._h !== v) { e._h = v; e.innerHTML = v; } };
   const sndBtn = () => { const b = $('#mgsnd'); b.textContent = MG.sound ? '🔊 الصوت يعمل' : '🔇 الصوت مغلق'; b.classList.toggle('on', MG.sound); };
@@ -2231,8 +2437,8 @@ function viewManager() {
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification('تنبيه — قسم سحب الدم', { body: (d.crowd ? `عدد المنتظرين ${d.n} (الحد ${d.maxN}). ` : '') + (d.late.length ? `${d.late.length} تجاوزوا ${d.maxW} دقيقة بدون نداء.` : ''), tag: 'bloodq', renotify: true }); } catch (e) {}
   }
   /* مشاهد الرسم الحي */
-  const view = { level: 0, ratio: 0, longest: 0, maxW: 40, rooms: [], cup: 0, values: [0], labels: [''] };
-  const gst = { v: 0, s: 0 }, cst = { v: 0 };
+  const view = { level: 0, ratio: 0, longest: 0, maxW: 40, rooms: [], storm: 0, cup: 0, values: [0], labels: [''] };
+  const gst = { v: 0, s: 0 }, cst = { v: 0 }, ost = { s: null, r: 0 };
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let raf, last = 0;
   const paint = (ms) => {
@@ -2240,8 +2446,8 @@ function viewManager() {
     raf = requestAnimationFrame(paint);
     if (ms - last < (still ? 1000 : 33)) return; last = ms;
     const t = still ? 0 : ms / 1000;
-    if (still) { gst.v = view.longest; cst.v = view.cup; }
-    MGX.sea($('#c_sea'), { level: view.level, ratio: view.ratio }, t);
+    if (still) { gst.v = view.longest; cst.v = view.cup; ost.s = view.storm; ost.r = view.ratio; }
+    MGX.ocean($('#c_gl'), $('#c_sea'), { level: view.level, ratio: view.ratio, storm: view.storm }, t, ost);
     MGX.gauge($('#c_gauge'), { value: view.longest, max: view.maxW }, t, gst);
     MGX.tree($('#c_tree'), { rooms: view.rooms }, t);
     MGX.cup($('#c_cup'), { ratio: view.cup }, t, cst);
@@ -2252,9 +2458,10 @@ function viewManager() {
   function draw() {
     const s = Sync.state; if (!s || !$('#mg')) return;
     const d = mgData(s), lv = MG_LV[d.level];
-    $('#mg').style.setProperty('--lv', lv[1]);
+    $('#mg').style.setProperty('--lv', lv[1]); $('#mg').dataset.lv = d.level;
+    view.storm = Math.min(1, Math.max(d.n / d.maxN, d.longest / d.maxW) / 1.5);
     html('mgb', brandHTML(s, ' • مكتب الإدارة')); html('mgconn', connBadge()); set('mgclk', fT.format(new Date(d.now)));
-    set('pw', lv[0]); document.querySelectorAll('#mgpress .steps i').forEach((e, i) => { e.style.background = i <= d.level ? MG_LV[i][1] : '#ffffff1f'; });
+    set('pw', lv[0]); document.querySelectorAll('#mgpress .steps span').forEach((e, i) => { e.classList.toggle('on', i === d.level); e.style.setProperty('--s', MG_LV[i][1]); });
     let al = '';
     if (d.crowd) al += `<div class="mg-al ${mgLv(d.n / d.maxN) === 3 ? 'crit' : ''}"><i>👥</i><div>ازدحام: المنتظرون <b>${d.n}</b> تجاوزوا الحد <b>${d.maxN}</b></div></div>`;
     if (d.late.length) al += `<div class="mg-al grow ${mgLv(d.longest / d.maxW) === 3 ? 'crit' : ''}"><i>⏰</i><div><b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة بدون نداء: ${d.late.slice(0, 8).map((t) => `<b>${t.label}</b> (${Math.floor(d.age(t))} د)`).join('، ')}${d.late.length > 8 ? '…' : ''}</div></div>`;
@@ -2267,15 +2474,16 @@ function viewManager() {
     set('dn', d.st.done); html('dsub', `<b>${Math.round(view.cup * 100)}%</b> من <b>${d.st.issued}</b>`);
     const nx = d.waiting.slice().sort((a, b) => a.createdAt - b.createdAt).slice(0, 4);
     html('nline', nx.length ? nx.map((t, i) => `<div class="mg-stop ${mgLv(d.age(t) / d.maxW) === 3 ? 'late crit' : d.age(t) > d.maxW ? 'late' : i === 0 ? 'first' : ''}"><b>${t.label}</b>غرفة ${t.room}<span><b>${Math.floor(d.age(t))}</b> د</span></div>`).join('') : '<div class="mg-empty">✨ لا يوجد منتظرون</div>');
-    html('mgk', [['متوسط الانتظار (د)', Math.round(d.st.avgWait), '#38bdf8'], ['متوسط السحب (د)', d.st.avgService.toFixed(1), '#a78bfa'], ['لم يحضر', d.st.noshow, '#cbd5e1'], ['تذاكر اليوم', d.st.issued, '#fbbf24']].map(([l, v, c]) => `<div class="mg-kpi"><b style="color:${c}">${v}</b><span>${l}</span></div>`).join(''));
+    html('mgk', [['⏳', 'متوسط الانتظار', Math.round(d.st.avgWait), 'دقيقة', '#38bdf8'], ['💉', 'متوسط مدة السحب', d.st.avgService.toFixed(1), 'دقيقة', '#a78bfa'], ['🎫', 'تذاكر اليوم', d.st.issued, 'تذكرة', '#fbbf24']].map(([ic, l, v, un, c]) => `<div class="mg-kpi" style="--k:${c}"><span><i>${ic}</i>${l}</span><p><b>${v}</b><small>${un}</small></p></div>`).join(''));
     const share = Math.ceil(d.maxN / Math.max(1, d.active));
     html('mgr', d.rooms.map((r) => {
       const l = mgLv(Math.max(r.w / share, r.longest / d.maxW));
       const c = !r.open ? '#64748b' : r.p ? '#94a3b8' : MG_LV[l][1];
       const state = !r.open ? 'مغلقة' : r.p ? '⏸ استراحة' : MG_LV[l][2] + ' ' + MG_LV[l][0];
       const part = d.st.done ? Math.round((r.done / d.st.done) * 100) : 0;
-      return `<article class="mgr ${r.open ? '' : 'off'}" style="--c:${c};--p:${part}"><header><span>غرفة ${r.n}</span><em>${state}</em></header>
-        <div class="body"><div class="ring" title="حصتها من الإنتاج"><b>${part}%</b></div><dl><span>سحب <b>${r.done}</b></span><span>ينتظر <b>${r.w}</b></span><span>متوسط <b>${r.avg ? r.avg.toFixed(1) : '—'}</b></span></dl><div class="cur"><b>${r.cur ? r.cur.label : '—'}</b><small>${r.cur ? 'منذ ' + mins(d.now - r.cur.calledAt) + ' د' : r.open && !r.p ? 'شاغرة' : 'غير فعّالة'}</small></div></div></article>`;
+      return `<article class="mgr ${r.open ? '' : 'off'} ${r.open && !r.p && l === 3 ? 'crit' : ''}" style="--c:${c};--p:${part}%"><header><span>غرفة <b>${r.n}</b></span><em>${state}</em></header>
+        <div class="body"><div class="cur"><b>${r.cur ? r.cur.label : '—'}</b><small>${r.cur ? 'قيد السحب ' + mins(d.now - r.cur.calledAt) + ' د' : r.open && !r.p ? 'شاغرة' : 'غير فعّالة'}</small></div>
+        <div class="st"><b>${r.done}</b><small>سُحبوا</small></div><div class="st"><b>${r.w}</b><small>ينتظر</small></div><div class="st"><b>${r.avg ? r.avg.toFixed(1) : '—'}</b><small>المعدل د</small></div></div><div class="bar2" title="حصتها من الإنتاج ${part}%"><i></i></div></article>`;
     }).join(''));
     const hrs = Object.keys(d.st.hourly).map(Number), to = Math.max(14, new Date(d.now).getHours(), ...hrs), from = Math.min(7, to - 6, ...hrs);
     view.values = []; view.labels = [];
