@@ -721,11 +721,13 @@ html.mob .rv-dash .rv-r{padding:4px}
 .mg-btn.on{background:#16a34a40;border-color:#4ade80}
 .mg-clock{font-size:26px;margin-inline-end:6px}
 .mg-alerts{display:grid;gap:8px;margin-bottom:14px}
-.mg-al{display:flex;gap:12px;align-items:center;border-radius:18px;padding:12px 18px;font-size:17px;border:1px solid #f87171;background:linear-gradient(90deg,#7f1d1dd0,#450a0ab0);animation:mgBlink 1.6s ease-in-out infinite}
+.mg-al{display:flex;gap:12px;align-items:center;border-radius:18px;padding:12px 18px;font-size:17px;border:1px solid #fb923c;background:linear-gradient(90deg,#7c2d12c8,#431407a0)}
+.mg-al.crit{border-color:#f87171;background:linear-gradient(90deg,#7f1d1dd0,#450a0ab0);animation:mgBlink 1.6s ease-in-out infinite}
 .mg-al.warn{border-color:#fbbf24;background:linear-gradient(90deg,#78350fc0,#451a03a0);animation:none}
 .mg-al.ok{border-color:#4ade8055;background:#052e1680;animation:none;font-size:15px}
 .mg-al i{font-style:normal;font-size:22px}
 @keyframes mgBlink{50%{box-shadow:0 0 34px #ef4444a0}}
+@keyframes mgPulse{50%{box-shadow:0 0 38px var(--a)}}
 .mg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
 .mgt{--a:#2563eb;--b:#0b1f4d;position:relative;height:270px;border-radius:40px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--a) 48%,#0b0d12),var(--b));border:1px solid #ffffff2b;box-shadow:0 0 46px color-mix(in srgb,var(--a) 34%,transparent),inset 0 1px 0 #ffffff26;transition:box-shadow .8s,background .8s}
 .mgt h3{position:absolute;top:18px;right:24px;font-weight:400;font-size:16px;color:color-mix(in srgb,var(--a) 40%,#fff);z-index:2}
@@ -734,7 +736,7 @@ html.mob .rv-dash .rv-r{padding:4px}
 .mgt .big{position:absolute;bottom:16px;right:24px;z-index:2;font-size:58px;line-height:1;text-shadow:0 2px 14px #0008}
 .mgt .big small{font-size:16px;margin-inline-start:6px;color:#ffffffc0;font-family:'MBA',sans-serif}
 .mgt .sub{position:absolute;bottom:22px;left:24px;z-index:2;font-size:14px;color:#ffffffc8;text-align:left;line-height:1.7}
-.mgt.hot{animation:mgBlink 1.6s ease-in-out infinite}
+.mgt.hot{animation:mgPulse 1.8s ease-in-out infinite}
 .mg-water{opacity:.85;transition:transform 1.4s cubic-bezier(.3,1.2,.4,1)}
 .mg-wave{animation:mgWave 5s linear infinite}.mg-wave.b{animation-duration:8s;opacity:.45}
 @keyframes mgWave{to{transform:translateX(-200px)}}
@@ -756,7 +758,8 @@ html.mob .rv-dash .rv-r{padding:4px}
 .mg-stop::before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid currentColor;flex:none}
 .mg-stop:not(:last-child)::after{content:"";position:absolute;right:17px;top:30px;height:28px;width:3px;background:#ffffff26}
 .mg-stop.first{background:#ffffff1c;color:#fff;box-shadow:0 0 22px #2dd4bf50}
-.mg-stop.late{color:#fecaca;background:#dc262650}
+.mg-stop.late{color:#fed7aa;background:#ea580c45}
+.mg-stop.late.crit{color:#fecaca;background:#dc262650}
 .mg-stop span{margin-inline-start:auto;font-size:14px}
 .mg-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
 .mg-kpi{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:20px;padding:12px 16px}
@@ -1032,7 +1035,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.11.0';
+const APP_VERSION = '3.11.1';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1969,7 +1972,8 @@ function viewAdmin() {
 
 /* ========== داش بورد مكتب الإدارة ========== */
 const MG_LV = [['هادئ', '#22c55e', '✓'], ['متوسط', '#eab308', '●'], ['مزدحم', '#f97316', '▲'], ['حرج', '#ef4444', '!']];
-const mgLv = (r) => (r > 1 ? 3 : r >= 0.7 ? 2 : r >= 0.35 ? 1 : 0);
+/* الأحمر للحرج فقط: مرة ونصف حد التنبيه (60 دقيقة أو 60 منتظر مع الحد 40) */
+const mgLv = (r) => (r >= 1.5 ? 3 : r >= 0.75 ? 2 : r >= 0.4 ? 1 : 0);
 function mgData(s) {
   const now = Date.now(), S = s.settings, maxW = +S.mgrMaxWait || 40, maxN = +S.mgrMaxCount || 40;
   const waiting = QCore.allWaiting(s);
@@ -1993,7 +1997,7 @@ function mgEvents(s) {
   s.tickets.forEach((t) => {
     ev.push({ at: t.createdAt, c: '#38bdf8', x: `🎫 تذكرة ${t.label} صدرت للغرفة ${t.room}` });
     if (t.calledAt) ev.push({ at: t.calledAt, c: '#a78bfa', x: `📣 الغرفة ${t.room} نادت ${t.label} بعد ${mins(t.calledAt - t.createdAt)} د` });
-    if (t.doneAt) ev.push(t.status === 'noshow' ? { at: t.doneAt, c: '#fb7185', x: `⚠️ ${t.label} لم يحضر — غرفة ${t.room}` } : { at: t.doneAt, c: '#4ade80', x: `✅ اكتمل سحب ${t.label} — غرفة ${t.room}` });
+    if (t.doneAt) ev.push(t.status === 'noshow' ? { at: t.doneAt, c: '#94a3b8', x: `⚠️ ${t.label} لم يحضر — غرفة ${t.room}` } : { at: t.doneAt, c: '#4ade80', x: `✅ اكتمل سحب ${t.label} — غرفة ${t.room}` });
   });
   return ev.sort((a, b) => b.at - a.at).slice(0, 30);
 }
@@ -2017,11 +2021,11 @@ function viewManager() {
       <button class="mg-btn" id="mgsnd"></button><button class="mg-btn" id="mgntf">🔔 إشعارات المتصفح</button><button class="mg-btn" onclick="toggleFS()">⛶ ملء الشاشة</button><button class="mg-btn" onclick="location.hash=''">⌂ الرئيسية</button><button class="mg-btn" id="mgout">خروج</button></div></div>
     <div class="mg-alerts" id="mgal" aria-live="assertive"></div>
     <div class="mg-grid">
-      ${tile('wait', 'المنتظرون الآن', '#2563eb', '#061a44', svg(`<circle cx="62" cy="66" r="19" fill="#e0f2fe" opacity=".9"/><g class="mg-water" id="water">${wave(0, 'b', '#bae6fd')}<g class="mg-wave" style="animation:none"></g>${wave(10, '', 'var(--a)')}<g class="mg-bob"><path d="M128 2h46l-9 14h-28z" fill="#f59e0b"/><path d="M149 -38V0h-22z" fill="#fff"/><path d="M153 -28V0h18z" fill="#fb7185"/></g></g>`) + '<div class="tag" id="wtag"></div><div class="big"><b id="wn">0</b><small>مراجع</small></div><div class="sub" id="wsub"></div>')}
-      ${tile('long', 'أطول انتظار', '#e11d48', '#2b0610', svg(`${ticks}<g class="mg-needle" id="needle"><g class="mg-sway"><line x1="150" y1="190" x2="150" y2="82" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="138" y="96" width="24" height="22" rx="7" fill="#fb7185"/></g></g><circle cx="150" cy="190" r="34" fill="#1a0409" stroke="var(--a)" stroke-width="4"/>`) + '<div class="tag" id="ltag"></div><div class="big"><b id="ln">0</b><small>دقيقة</small></div><div class="sub" id="lsub"></div>')}
+      ${tile('wait', 'المنتظرون الآن', '#2563eb', '#061a44', svg(`<circle cx="92" cy="100" r="17" fill="#e0f2fe" opacity=".9"/><g class="mg-water" id="water">${wave(0, 'b', '#bae6fd')}<g class="mg-wave" style="animation:none"></g>${wave(10, '', 'var(--a)')}<g class="mg-bob"><path d="M128 2h46l-9 14h-28z" fill="#f59e0b"/><path d="M149 -38V0h-22z" fill="#fff"/><path d="M153 -28V0h18z" fill="#34d399"/></g></g>`) + '<div class="tag" id="wtag"></div><div class="big"><b id="wn">0</b><small>مراجع</small></div><div class="sub" id="wsub"></div>')}
+      ${tile('long', 'أطول انتظار', '#7c3aed', '#1a0f33', svg(`${ticks}<g class="mg-needle" id="needle"><g class="mg-sway"><line x1="150" y1="190" x2="150" y2="82" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="138" y="96" width="24" height="22" rx="7" fill="#fbbf24"/></g></g><circle cx="150" cy="190" r="34" fill="#160b2e" stroke="var(--a)" stroke-width="4"/>`) + '<div class="tag" id="ltag"></div><div class="big"><b id="ln">0</b><small>دقيقة</small></div><div class="sub" id="lsub"></div>')}
       ${tile('next', 'التالي في الدور', '#0d9488', '#03201d', '<div class="tag" id="ntag"></div><div class="mg-line" id="nline"></div>')}
       ${tile('press', 'مستوى الضغط', '#22c55e', '#0b0d1d', svg(`<g><circle class="mg-ring" cx="150" cy="135" r="92" opacity=".16"/><circle class="mg-ring" cx="150" cy="135" r="74" opacity=".28" style="animation-delay:.15s"/><circle class="mg-ring" cx="150" cy="135" r="58" opacity=".55" style="animation-delay:.3s"/></g><g class="mg-orbit"><path d="M150 38a97 97 0 0 1 97 97" fill="none" stroke="#fff9" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="150" cy="135" r="44" fill="#fff"/><text id="pw" x="150" y="143" text-anchor="middle" font-size="23" fill="#111827"></text>`) + '<div class="tag" id="ptag"></div>')}
-      ${tile('done', 'إنتاجية اليوم', '#d97706', '#1f1005', svg(`<defs><clipPath id="cup"><path d="M100 80h90v70a45 45 0 0 1-90 0z"/></clipPath></defs><g clip-path="url(#cup)"><g class="mg-coffee" id="coffee">${wave(0, '', '#d97706')}</g></g><path d="M100 80v70a45 45 0 0 0 90 0V80M190 96h8a22 22 0 0 1 0 44h-10" fill="none" stroke="#fde7c7" stroke-width="8" stroke-linecap="round"/><g fill="none" stroke="#fff8" stroke-width="4" stroke-linecap="round"><path class="mg-steam" d="M125 66q-10-12 0-24t0-24"/><path class="mg-steam" d="M148 66q10-12 0-24t0-24"/><path class="mg-steam" d="M171 66q-10-12 0-24t0-24"/></g>`) + '<div class="tag" id="dtag"></div><div class="big"><b id="dn">0</b><small>تم سحبهم</small></div><div class="sub" id="dsub"></div>')}
+      ${tile('done', 'إنتاجية اليوم', '#d97706', '#1f1005', `<svg viewBox="0 0 300 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="cup"><path d="M96 92h100v42c0 29-22 48-50 48s-50-19-50-48z"/></clipPath><linearGradient id="brew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4662a"/><stop offset=".25" stop-color="#8a4516"/><stop offset="1" stop-color="#4a2108"/></linearGradient></defs><ellipse cx="146" cy="188" rx="82" ry="9" fill="#fdf0da"/><ellipse cx="146" cy="186" rx="52" ry="4.5" fill="#d9bd93"/><path d="M194 104h8c34 0 30 48-12 48" fill="none" stroke="#fdf0da" stroke-width="11" stroke-linecap="round"/><path d="M96 92h100v42c0 29-22 48-50 48s-50-19-50-48z" fill="#ffffff24"/><g clip-path="url(#cup)"><g class="mg-coffee" id="coffee"><path class="mg-wave" fill="url(#brew)" stroke="#f3c58a" stroke-width="6" d="M0 0q50-12 100 0t100 0 100 0 100 0 100 0V200H0Z"/></g></g><path d="M96 92h100v42c0 29-22 48-50 48s-50-19-50-48z" fill="none" stroke="#fdf0da" stroke-width="6" stroke-linejoin="round"/><path d="M108 102v32c0 14 6 24 15 30" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4.5" stroke-linecap="round"><path class="mg-steam" d="M124 80q-9-9 0-18t0-18"/><path class="mg-steam" d="M146 80q9-9 0-18t0-18"/><path class="mg-steam" d="M168 80q-9-9 0-18t0-18"/></g></svg>` + '<div class="tag" id="dtag"></div><div class="big"><b id="dn">0</b><small>تم سحبهم</small></div><div class="sub" id="dsub"></div>')}
       ${tile('rooms', 'الغرف الفعّالة', '#16a34a', '#04200f', svg(`<path d="M150 200V70" stroke="#4ade80" stroke-width="6" stroke-linecap="round"/>${leaves}<path d="M112 196h76l-10 52h-56z" fill="#f08a5d"/><rect x="106" y="188" width="88" height="14" rx="5" fill="#f4a078"/>`) + '<div class="tag" id="rtag"></div><div class="big"><b id="rn">0</b><small id="rof"></small></div><div class="sub" id="rsub"></div>')}
     </div>
     <div class="mg-kpis" id="mgk"></div>
@@ -2058,8 +2062,8 @@ function viewManager() {
     $('#mg').style.setProperty('--lv', lv[1]);
     html('mgb', brandHTML(s, ' • مكتب الإدارة')); html('mgconn', connBadge()); set('mgclk', fT.format(new Date(d.now)));
     let al = '';
-    if (d.crowd) al += `<div class="mg-al"><i>🚨</i><div>ازدحام: عدد المنتظرين <b>${d.n}</b> تجاوز الحد <b>${d.maxN}</b> مراجع</div></div>`;
-    if (d.late.length) al += `<div class="mg-al"><i>⏰</i><div><b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة ولم يتم نداؤهم: ${d.late.slice(0, 8).map((t) => `<b>${t.label}</b> (${Math.floor(d.age(t))} د)`).join('، ')}${d.late.length > 8 ? '…' : ''}</div></div>`;
+    if (d.crowd) al += `<div class="mg-al ${mgLv(d.n / d.maxN) === 3 ? 'crit' : ''}"><i>👥</i><div>ازدحام: عدد المنتظرين <b>${d.n}</b> تجاوز الحد <b>${d.maxN}</b> مراجع</div></div>`;
+    if (d.late.length) al += `<div class="mg-al ${mgLv(d.longest / d.maxW) === 3 ? 'crit' : ''}"><i>⏰</i><div><b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة ولم يتم نداؤهم: ${d.late.slice(0, 8).map((t) => `<b>${t.label}</b> (${Math.floor(d.age(t))} د)`).join('، ')}${d.late.length > 8 ? '…' : ''}</div></div>`;
     if (!al && d.n && !d.active) al = '<div class="mg-al warn"><i>⚠️</i><div>يوجد منتظرون ولا توجد غرفة فعّالة</div></div>';
     html('mgal', al || `<div class="mg-al ok"><i>✅</i><div>لا توجد تنبيهات — التنبيه عند تجاوز ${d.maxW} دقيقة انتظار أو ${d.maxN} منتظر</div></div>`);
     /* المنتظرون */
@@ -2067,25 +2071,25 @@ function viewManager() {
     $('#water').style.transform = `translateY(${218 - Math.min(1, d.n / d.maxN) * 100}px)`;
     set('wn', d.n); set('wtag', MG_LV[wl][2] + ' ' + MG_LV[wl][0]); html('wsub', `الحد ${d.maxN}<br>قيد السحب ${d.st.serving}`);
     /* أطول انتظار */
-    const ll = mgLv(d.longest / d.maxW), tl = $('#t_long'); tl.style.setProperty('--a', ll ? MG_LV[ll][1] : '#e11d48'); tl.classList.toggle('hot', d.late.length > 0);
+    const ll = mgLv(d.longest / d.maxW), tl = $('#t_long'); tl.style.setProperty('--a', ll ? MG_LV[ll][1] : '#7c3aed'); tl.classList.toggle('hot', d.late.length > 0);
     $('#needle').style.transform = `rotate(${-70 + Math.min(1, d.longest / d.maxW) * 140}deg)`;
     set('ln', Math.floor(d.longest)); set('ltag', 'الحد ' + d.maxW + ' دقيقة'); html('lsub', `متأخرون<br><b>${d.late.length}</b>`);
     /* التالي */
     const nx = d.waiting.slice().sort((a, b) => a.createdAt - b.createdAt).slice(0, 4);
     set('ntag', d.n > 4 ? '+' + (d.n - 4) + ' آخرين' : '');
-    html('nline', nx.length ? nx.map((t, i) => `<div class="mg-stop ${d.age(t) > d.maxW ? 'late' : i === 0 ? 'first' : ''}"><b>${t.label}</b>غرفة ${t.room}<span>${Math.floor(d.age(t))} د</span></div>`).join('') : '<div style="margin:auto;text-align:center;font-size:20px;color:#99f6e4">✨<br>لا يوجد منتظرون</div>');
+    html('nline', nx.length ? nx.map((t, i) => `<div class="mg-stop ${mgLv(d.age(t) / d.maxW) === 3 ? 'late crit' : d.age(t) > d.maxW ? 'late' : i === 0 ? 'first' : ''}"><b>${t.label}</b>غرفة ${t.room}<span>${Math.floor(d.age(t))} د</span></div>`).join('') : '<div style="margin:auto;text-align:center;font-size:20px;color:#99f6e4">✨<br>لا يوجد منتظرون</div>');
     /* الضغط */
     const tp = $('#t_press'); tp.style.setProperty('--a', lv[1]); tp.style.setProperty('--sp', [6, 4.5, 3, 1.6][d.level] + 's'); tp.classList.toggle('hot', d.level === 3);
     set('pw', lv[0]); set('ptag', lv[2] + ' مباشر');
     /* الإنتاجية */
     const pc = d.st.issued ? d.st.done / d.st.issued : 0;
-    $('#coffee').style.transform = `translateY(${200 - pc * 108}px)`;
+    $('#coffee').style.transform = `translateY(${164 - pc * 62}px)`;
     set('dn', d.st.done); set('dtag', Math.round(pc * 100) + '% من التذاكر'); html('dsub', `صدرت<br><b>${d.st.issued}</b>`);
     /* الغرف */
     set('rn', d.active); set('rof', 'من ' + s.settings.roomCount); set('rtag', d.active ? '● تعمل الآن' : '! لا توجد');
     html('rsub', `استراحة <b>${d.paused}</b><br>مغلقة <b>${d.closed}</b>`);
     for (let i = 0; i < 6; i++) { const l = $('#leaf' + i), on = i < Math.round((d.active / s.settings.roomCount) * 6); l.style.fill = on ? '#4ade80' : '#ffffff22'; }
-    html('mgk', [['متوسط الانتظار (دقيقة)', Math.round(d.st.avgWait), '#38bdf8'], ['متوسط مدة السحب (دقيقة)', d.st.avgService.toFixed(1), '#a78bfa'], ['قيد السحب الآن', d.st.serving, '#2dd4bf'], ['لم يحضر', d.st.noshow, '#fb7185'], ['إجمالي التذاكر اليوم', d.st.issued, '#fbbf24']].map(([l, v, c]) => `<div class="mg-kpi"><b style="color:${c}">${v}</b><span>${l}</span></div>`).join(''));
+    html('mgk', [['متوسط الانتظار (دقيقة)', Math.round(d.st.avgWait), '#38bdf8'], ['متوسط مدة السحب (دقيقة)', d.st.avgService.toFixed(1), '#a78bfa'], ['قيد السحب الآن', d.st.serving, '#2dd4bf'], ['لم يحضر', d.st.noshow, '#cbd5e1'], ['إجمالي التذاكر اليوم', d.st.issued, '#fbbf24']].map(([l, v, c]) => `<div class="mg-kpi"><b style="color:${c}">${v}</b><span>${l}</span></div>`).join(''));
     const share = Math.ceil(d.maxN / Math.max(1, d.active));
     html('mgr', d.rooms.map((r) => {
       const l = mgLv(Math.max(r.w / share, r.longest / d.maxW));
