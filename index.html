@@ -922,8 +922,20 @@ html.mob .mg,.mg.x{height:auto}
 .a-map h3{position:absolute;z-index:1;display:flex;align-items:center;gap:8px}.a-map h3 .live{width:8px;height:8px;border-radius:50%;background:#38e8ff;box-shadow:0 0 10px #38e8ff;animation:mgBlink 1.4s infinite}
 .a-map .mg-note{position:absolute;z-index:1;top:8px;left:12px;bottom:auto;right:auto;display:flex;gap:10px;font-size:11px;color:#ffffffa8}
 .a-map u{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}.a-map u.n{background:#38e8ff}.a-map u.w{background:#fff}.a-map u.c{background:#4ade80}
-@media (min-width:901px){.mg .mg-board{grid-template-rows:minmax(0,1.15fr) minmax(0,1.65fr) minmax(0,.52fr);grid-template-areas:"sea sea sea sea sea press press press gauge gauge tree tree" "rooms rooms rooms rooms rooms rooms rooms map map map map map" "cup cup cup flow flow flow flow flow flow flow flow flow"}}
+@media (min-width:901px){.mg .mg-board{grid-template-rows:minmax(0,1.15fr) minmax(0,1.65fr) minmax(0,.52fr);grid-template-areas:"sea sea sea sea sea press press press gauge gauge tree tree" "rooms rooms rooms rooms rooms rooms rooms map map map map map" "cup cup cup cup flow flow flow flow flow flow flow flow"}}
 @media (max-width:900px){.a-map{height:330px;flex:none}}
+/* 3.19: مباشر، غرف بخانتين، كوب واقعي */
+.tk-live{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;color:#fff;background:linear-gradient(135deg,#b4233c,#7f1d2e);border-radius:12px;padding:4px 12px;box-shadow:0 0 14px #e11d4855}
+.tk-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:mgBlink 1.2s infinite}
+.mg .mgr .body{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}.mg .mgr .st small{font-size:12px}
+.mg .a-cup{display:flex;direction:rtl;align-items:stretch;background:radial-gradient(70% 100% at 25% 45%,#c8925a40,transparent 70%),linear-gradient(120deg,#2a1a10,#0e0905)!important}
+.mg .a-cup canvas{position:static;order:2;width:52%;height:100%;min-width:0}
+.cup-info{order:1;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 14px}
+.mg .a-cup .cup-info h3{position:static;margin:0;font-size:14px;color:#f3deaa}.cup-info p{margin:0;display:flex;align-items:baseline;gap:8px}.cup-info p b{font-size:clamp(26px,5vh,48px);line-height:1.1}.cup-info p small{font-size:13px;color:#ffffffb0}
+.cup-bar{height:7px;border-radius:9px;background:#ffffff1c;overflow:hidden}.cup-bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(270deg,#f3deaa,#b4763a);transition:width 1s}
+#dsub{font-size:12px;color:#ffffffb0}#dsub em{font-style:normal;color:#f3deaa;font-size:15px}
+@media (min-width:901px){.mg .mg-board{grid-template-rows:minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,.8fr)}}
+@media (max-width:900px){.mg .a-cup{height:180px}.mg .mgr .body{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile.mgr-tile{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:24px 28px;background:linear-gradient(100deg,#312e81aa,#0f766e66,#7c2d1266);border-color:#a5b4fc66}
 .tile.mgr-tile .ic{margin:0;flex:none}
 .tile.mgr-tile .st{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
@@ -1168,7 +1180,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.18.0';
+const APP_VERSION = '3.19.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2185,77 +2197,328 @@ const MGX = (() => {
 
   /* ---------- المحيط: سماء وموج وسحب وعاصفة (WebGL) ---------- */
   const FS = `precision highp float;
-uniform vec2 R; uniform float T, S, HZ, FL;
+uniform vec2 R; uniform float T, S, HZ, FL, BOB, ROLL, SX, SZ;
+#define F 1.6
+#define EYE 1.25
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return v; }
 vec3 tri(vec3 a, vec3 b, vec3 c){ return S<.5 ? mix(a,b,S*2.) : mix(b,c,S*2.-1.); }
-vec3 sunDir(){ return normalize(vec3(-.55, mix(.34,.07,clamp(S*1.6,0.,1.)), 1.)); }
+vec3 sunDir(){ return normalize(vec3(-.62, mix(.3,.07,clamp(S*1.6,0.,1.)), 1.)); }
+vec3 sunCol(){ return tri(vec3(1.,.9,.68), vec3(1.,.58,.24), vec3(.55,.22,.18)); }
 vec3 sky(vec3 d){
   float e = max(d.y, 0.);
-  vec3 top = tri(vec3(.04,.27,.62), vec3(.13,.12,.34), vec3(.02,.025,.05));
-  vec3 hor = tri(vec3(.72,.88,1.), vec3(1.,.55,.26), vec3(.24,.16,.21));
-  vec3 col = mix(hor, top, pow(clamp(e*2.1,0.,1.), .62));
+  vec3 top = tri(vec3(.035,.22,.55), vec3(.11,.11,.3), vec3(.018,.022,.04));
+  vec3 hor = tri(vec3(.74,.86,.98), vec3(1.,.55,.27), vec3(.23,.17,.22));
+  vec3 col = mix(hor, top, pow(clamp(e*2.1,0.,1.), .55));
   float sd = max(dot(d, sunDir()), 0.), clear = 1. - smoothstep(.55,.9,S);
-  col += tri(vec3(1.,.93,.75), vec3(1.,.6,.25), vec3(.8,.2,.1)) * (pow(sd,1400.)*3.5 + pow(sd,40.)*.35 + pow(sd,6.)*.14) * clear;
-  vec2 q = d.xz/(e+.13);
-  float sp = T*(.025 + S*.11);
-  float n = fbm(q*1.15 + vec2(sp, sp*.35));
-  n = fbm(q*1.15 + vec2(sp*1.3, 0.) + n*(.9+S));
-  float cov = mix(.58, .24, S);
-  float c = smoothstep(cov, cov+.34, n) * smoothstep(.0,.1,d.y+.03);
-  float lit = smoothstep(cov+.05, cov+.5, fbm(q*1.15 + vec2(sp*1.3,0.) + vec2(-.12,.1)));
-  vec3 cb = tri(vec3(.66,.74,.86), vec3(.34,.17,.33), vec3(.02,.022,.035));
-  vec3 cl = tri(vec3(1.,1.,1.), vec3(1.,.66,.45), vec3(.25,.21,.26));
-  col = mix(col, mix(cl, cb, lit), c*mix(.92,.97,S));
-  col += FL * vec3(.75,.7,.95) * (.25 + c*.9);
+  col += sunCol() * (pow(sd,2200.)*6. + pow(sd,120.)*.45 + pow(sd,8.)*.22) * clear;
+  vec2 q = d.xz/(e+.11);
+  float sp = T*(.012 + S*.09);
+  vec2 wq = q*.85 + vec2(sp, sp*.3);
+  float warp = fbm(wq*1.3);
+  float cov = mix(.56, .2, S);
+  float dens = smoothstep(cov, cov+.32, fbm(wq + warp*(.8+S)));
+  float toSun = smoothstep(cov, cov+.32, fbm(wq + warp*(.8+S) + sunDir().xz*.16));
+  float fine = fbm(wq*4.2 - sp)*.35;
+  dens = clamp(dens*(1.+fine) - fine*.35, 0., 1.) * smoothstep(.0,.09,d.y+.02);
+  vec3 shade = tri(vec3(.45,.55,.72), vec3(.24,.12,.27), vec3(.012,.014,.025));
+  vec3 lit = tri(vec3(1.05,1.02,.98), vec3(1.15,.68,.42), vec3(.27,.23,.28));
+  float light = clamp(1. - toSun*.9 + (dens-toSun)*.6, 0., 1.);
+  vec3 cc = mix(shade, lit, light) + sunCol()*pow(sd,10.)*(1.-dens*.7)*.8*clear;
+  col = mix(col, cc, dens*mix(.93,.98,S));
+  col += FL * vec3(.75,.72,1.) * (.22 + dens*.9);
   return col;
 }
 float wave(vec2 p){
-  float h=0., a=1., f=.75, sum=0.; vec2 d=vec2(.35,1.);
+  float h=0., a=1., f=.8, sum=0.; vec2 d=vec2(.35,1.);
   p += vec2(noise(p*.32+T*.08), noise(p*.32-T*.07))*1.6;
-  for(int i=0;i<6;i++){
-    float x = dot(normalize(d), p)*f + T*(1.+S*.9)*sqrt(f)*1.5;
+  for(int i=0;i<7;i++){
+    float x = dot(normalize(d), p)*f + T*(1.+S*.9)*sqrt(f)*1.4;
     h += a*exp(sin(x)-1.); sum += a;
     p -= normalize(d)*a*cos(x)*exp(sin(x)-1.)*.32;
     d = mat2(.74,-.67,.67,.74)*d; f*=1.55; a*=.66;
   }
   return h/sum;
 }
+/* ---------- السفينة (ثلاثية الأبعاد) ---------- */
+float box(vec3 p, vec3 b){ vec3 q=abs(p)-b; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.); }
+float cap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-r; }
+float seg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.)); }
+float tri2(vec2 p, vec2 a, vec2 b, vec2 c){
+  vec2 e0=b-a, e1=c-b, e2=a-c, v0=p-a, v1=p-b, v2=p-c;
+  float s=sign(e0.x*e2.y-e0.y*e2.x);
+  float d=min(min(seg(p,a,b),seg(p,b,c)),seg(p,c,a));
+  bool in_ = s*(v0.x*e0.y-v0.y*e0.x)>0. && s*(v1.x*e1.y-v1.y*e1.x)>0. && s*(v2.x*e2.y-v2.y*e2.x)>0.;
+  return in_ ? -d : d;
+}
+float sail(vec3 p, float x, float y, float hh, float hw){
+  float v=(p.y-y)/hh, u=p.z/hw;
+  float b=(.17+.14*S)*(1.+.08*sin(T*(1.6+S*2.)+y*3.+x));
+  float sx = x + b*(1.-u*u*.85)*(1.-v*v*.75);
+  float w = hw*(1.-.13*v);
+  return max(max(abs(p.x-sx)-.014, abs(p.y-y + .06*(1.-u*u)*step(v,0.))-hh), abs(p.z)-w)*.75;
+}
+vec2 U(vec2 a, vec2 b){ return a.x<b.x ? a : b; }
+vec2 ship(vec3 p){
+  /* البدن */
+  float sheer = .36 + .075*pow(p.x*.8,2.);
+  float bowx = max((p.x-.2)/1.95, 0.), stx = max((-p.x-.8)/1.3, 0.);
+  float wd = .48*(1.-pow(bowx,2.2))*(1.-.35*stx*stx);
+  float low = clamp((p.y+.45)/.85, 0., 1.);
+  wd *= .35 + .65*sqrt(low);
+  float hull = max(max(abs(p.z)-wd, p.y-sheer), max(-(p.y+.45), max(p.x-(1.75+.85*p.y), -p.x-(1.9+.3*p.y))));
+  hull = min(hull, box(p-vec3(-1.5,.68,0.), vec3(.4,.24,.34))-.03);
+  hull = min(hull, box(p-vec3(1.45,.6,0.), vec3(.24,.08,.17))-.03);
+  float rail = max(max(abs(abs(p.z)-wd+.015)-.012, abs(p.y-sheer-.07)-.018), max(p.x-1.9,-p.x-1.1));
+  vec2 res = vec2(min(hull, rail)*.8, 1.);
+  /* الصواري والعوارض */
+  float m = min(min(cap(p,vec3(-1.12,.3,0.),vec3(-1.15,2.95,0.),.04), cap(p,vec3(.02,.3,0.),vec3(0.,3.62,0.),.048)), cap(p,vec3(1.12,.3,0.),vec3(1.14,3.08,0.),.04));
+  m = min(m, cap(p,vec3(1.5,.55,0.),vec3(2.85,1.28,0.),.032));
+  /* كل صاري: ثلاثة أشرعة */
+  float s = 9.; 
+  for(int i=0;i<3;i++){
+    float fx = i==0 ? -1.12 : i==1 ? .02 : 1.12;
+    float k = i==0 ? .84 : i==1 ? 1. : .88;
+    float y1=.62+.52*k, y2=.62+1.45*k, y3=.62+2.3*k;
+    s = min(s, sail(p, fx+.05, y1, .40*k, .84*k));
+    s = min(s, sail(p, fx+.05, y2, .39*k, .70*k));
+    s = min(s, sail(p, fx+.04, y3, .31*k, .52*k));
+    m = min(m, cap(p,vec3(fx,y1+.42*k,-.9*k),vec3(fx,y1+.42*k,.9*k),.022));
+    m = min(m, cap(p,vec3(fx,y2+.41*k,-.75*k),vec3(fx,y2+.41*k,.75*k),.019));
+    m = min(m, cap(p,vec3(fx,y3+.33*k,-.56*k),vec3(fx,y3+.33*k,.56*k),.017));
+  }
+  float j = max(tri2(p.xy, vec2(1.22,2.72), vec2(2.72,1.26), vec2(1.55,.98)), abs(p.z-.07*(1.-pow((p.x-1.9)*1.2,2.)))-.012);
+  float g = max(tri2(p.xy, vec2(-1.2,1.95), vec2(-2.12,1.08), vec2(-1.2,.98)), abs(p.z)-.012);
+  res = U(res, vec2(m, 2.));
+  res = U(res, vec2(min(min(s,j*.8),g*.8), 3.));
+  /* الأعلام */
+  float wv = sin(p.x*14.+T*7.)*.045;
+  float fl = min(min(tri2(p.xy-vec2(0.,wv), vec2(0.,3.64), vec2(-.55,3.56), vec2(0.,3.44)), tri2(p.xy-vec2(0.,wv), vec2(1.14,3.1), vec2(.7,3.03), vec2(1.14,2.93))), tri2(p.xy-vec2(0.,wv), vec2(-1.15,2.97), vec2(-1.58,2.9), vec2(-1.15,2.8)));
+  res = U(res, vec2(max(fl, abs(p.z-wv)-.01)*.8, 4.));
+  return res;
+}
+const float YAW = .72;
+vec3 toLocalD(vec3 v){
+  float c=cos(YAW), s=sin(YAW); v = vec3(c*v.x - s*v.z, v.y, s*v.x + c*v.z);
+  float cr=cos(ROLL), sr=sin(ROLL); return vec3(cr*v.x + sr*v.y, -sr*v.x + cr*v.y, v.z);
+}
+vec3 toLocal(vec3 p){ return toLocalD(p - vec3(SX, BOB, SZ)); }
+/* يرجع المسافة والمادة */
+vec2 march(vec3 ro, vec3 rd, int steps){
+  vec3 o = toLocal(ro), d = toLocalD(rd);
+  /* صندوق محيط بالسفينة لتخفيف الحمل على كرت الشاشة */
+  vec3 inv = 1./(d + vec3(1e-5)), t0 = (vec3(-2.25,-.5,-1.05)-o)*inv, t1 = (vec3(2.95,3.75,1.05)-o)*inv, tn = min(t0,t1), tf = max(t0,t1);
+  float t = max(max(tn.x,max(tn.y,tn.z)),0.), tmax = min(tf.x,min(tf.y,tf.z));
+  if(tmax<t) return vec2(-1.);
+  for(int i=0;i<90;i++){
+    if(i>=steps) break;
+    vec2 r = ship(o+d*t);
+    if(r.x<.0035) return vec2(t, r.y);
+    t += r.x; if(t>tmax) break;
+  }
+  return vec2(-1.);
+}
+vec3 shade(vec3 ro, vec3 rd, vec2 hit){
+  vec3 p = toLocal(ro + rd*hit.x), d = toLocalD(rd);
+  vec2 k = vec2(1.,-1.); float e=.006;
+  vec3 n = normalize(k.xyy*ship(p+k.xyy*e).x + k.yyx*ship(p+k.yyx*e).x + k.yxy*ship(p+k.yxy*e).x + k.xxx*ship(p+k.xxx*e).x);
+  vec3 sun = toLocalD(sunDir()), fill = toLocalD(normalize(vec3(.55,.45,-.7))), up = toLocalD(vec3(0.,1.,0.));
+  float dif = max(dot(n,sun),0.), fd = max(dot(n,fill),0.), amb = .5+.5*dot(n,up);
+  vec3 sc = sunCol(), skyc = tri(vec3(.45,.6,.85), vec3(.45,.27,.36), vec3(.1,.11,.17));
+  vec3 alb; vec3 col;
+  float ao = clamp(.45 + ship(p+n*.14).x*4.2, 0., 1.);
+  if(hit.y<1.5){
+    float plank = .82 + .18*noise(vec2(p.x*3., p.y*46.)) - .25*smoothstep(.85,1.,fract(p.y*13.));
+    alb = vec3(.3,.15,.07)*plank;
+    float sheer = .36 + .075*pow(p.x*.8,2.);
+    if(abs(p.y - sheer + .1) < .035) alb = vec3(.85,.62,.24);
+    if(p.y < .08) alb = vec3(.09,.05,.04);
+    if(p.y > sheer+.02 && p.x < -1.05) alb = vec3(.36,.19,.09)*plank;
+    float row = step(abs(p.y - sheer + .24), .05)*step(abs(fract(p.x*3.4)-.5), .2)*step(abs(p.x-.1),1.35);
+    float stern = step(abs(p.y-.72), .085)*step(abs(fract(p.x*5.)-.5), .28)*step(p.x,-1.14)*step(-1.85,p.x);
+    col = alb*(sc*(dif*1.5 + fd*.55) + skyc*amb*.8);
+    col = mix(col, mix(vec3(.04,.02,.01), vec3(1.5,.95,.4), smoothstep(.12,.4,S)), max(row,stern));
+  } else if(hit.y<2.5){
+    col = vec3(.2,.11,.055)*(sc*(dif*1.4+fd*.5) + skyc*amb);
+  } else if(hit.y<3.5){
+    float seam = 1. - .12*smoothstep(.9,1.,fract(p.z*7.)) - .07*smoothstep(.92,1.,fract(p.y*5.));
+    alb = vec3(.93,.87,.74)*seam*(.9+.16*noise(p.zy*9.));
+    vec3 nn = dot(n,d)>0. ? -n : n;
+    float dd = max(dot(nn,sun),0.), back = max(dot(-nn,sun),0.), f2 = max(dot(nn,fill),0.);
+    col = alb*(sc*(dd*.85 + back*.55 + f2*.5) + skyc*(.42+.2*nn.y));
+  } else {
+    col = (p.y>3.3 ? vec3(.05,.7,.6) : vec3(.95,.68,.2))*(sc*.6+skyc*.7+.15);
+  }
+  col *= mix(.55,1.,ao);
+  col += FL*vec3(.6,.6,.85)*.6;
+  col += sc*pow(1.-abs(dot(n,d)),3.)*.22*(1.-S*.6);
+  return col;
+}
+float rig(vec2 sp){
+  /* الحبال: إسقاط النقاط على الشاشة */
+  float c=cos(YAW), s=sin(YAW), cr=cos(ROLL), sr=sin(ROLL), dmin=9.;
+  vec2 pts[8];
+  for(int i=0;i<8;i++){
+    vec3 q = i==0?vec3(-1.95,.95,0.): i==1?vec3(-1.15,2.95,0.): i==2?vec3(0.,3.62,0.): i==3?vec3(1.14,3.08,0.): i==4?vec3(2.85,1.28,0.): i==5?vec3(-.45,.5,0.): i==6?vec3(.65,.5,0.): vec3(1.75,.6,0.);
+    vec3 v = vec3(cr*q.x - sr*q.y, sr*q.x + cr*q.y, q.z);
+    v = vec3(c*v.x + s*v.z, v.y, -s*v.x + c*v.z) + vec3(SX,BOB,SZ);
+    pts[i] = vec2(v.x, v.y-EYE)*F/v.z;
+  }
+  dmin = min(dmin, seg(sp,pts[0],pts[1])); dmin = min(dmin, seg(sp,pts[1],pts[2])); dmin = min(dmin, seg(sp,pts[2],pts[3])); dmin = min(dmin, seg(sp,pts[3],pts[4]));
+  dmin = min(dmin, seg(sp,pts[2],pts[5])); dmin = min(dmin, seg(sp,pts[2],pts[6])); dmin = min(dmin, seg(sp,pts[3],pts[7])); dmin = min(dmin, seg(sp,pts[1],pts[5]));
+  return dmin;
+}
 void main(){
   vec2 uv = gl_FragCoord.xy/R;
-  vec3 d = normalize(vec3((uv.x-.5)*R.x/R.y, uv.y-HZ, 1.05));
-  vec3 col;
+  vec2 sp = vec2((uv.x-.5)*R.x/R.y, uv.y-HZ);
+  vec3 ro = vec3(0.,EYE,0.), d = normalize(vec3(sp, F));
+  vec3 col; float tw = 1e5;
   if(d.y >= 0.) col = sky(d);
   else {
-    float dist = 1.25/(-d.y+.0015);
-    vec2 p = d.xz*dist*.9 + vec2(0., T*(.35+S));
-    float amp = mix(.22, .95, S*S), e = .045 + dist*.004, att = 1./(1.+dist*dist*.0035);
+    float dist = EYE/(-d.y+.0012); tw = dist;
+    vec2 p = d.xz*dist*.9 + vec2(0., T*(.3+S));
+    float amp = mix(.2, .9, S*S), e = .03 + dist*.004, att = 1./(1.+dist*dist*.0025);
     float h = wave(p);
     vec3 n = normalize(vec3(-(wave(p+vec2(e,0.))-h)/e*amp*att, 1., -(wave(p+vec2(0.,e))-h)/e*amp*att));
     vec3 r = reflect(d, n); r.y = abs(r.y);
     float fr = .04 + .96*pow(1.-max(dot(n,-d),0.), 5.);
-    vec3 deep = tri(vec3(.0,.13,.23), vec3(.055,.06,.16), vec3(.012,.022,.042));
-    vec3 sub = tri(vec3(.0,.42,.45), vec3(.3,.16,.26), vec3(.06,.09,.14));
-    vec3 body = deep + sub*max(h-.3,0.)*1.3;
-    col = mix(body, sky(r), clamp(fr*1.15+.06,0.,1.));
+    vec3 deep = tri(vec3(.0,.1,.19), vec3(.05,.055,.14), vec3(.01,.019,.038));
+    vec3 sub = tri(vec3(.0,.38,.42), vec3(.28,.14,.24), vec3(.055,.085,.13));
+    vec3 body = deep + sub*max(h-.3,0.)*1.25;
+    vec3 refl = sky(r);
+    vec3 wp = ro + d*dist;
+    vec2 sr_ = march(wp + vec3(0.,.02,0.), r, 46);
+    if(sr_.x>0.) refl = mix(refl, shade(wp, r, sr_), .85);
+    col = mix(body, refl, clamp(fr*1.1+.09,0.,1.));
     float clear = 1. - smoothstep(.6,.95,S);
-    col += tri(vec3(1.,.95,.8), vec3(1.,.62,.28), vec3(.9,.25,.12)) * pow(max(dot(r,sunDir()),0.), 180.) * 3.2 * clear;
-    float foam = smoothstep(mix(.82,.56,S), mix(1.,.82,S), h + (noise(p*5.)-.5)*.22) * smoothstep(.08,.45,S) * att;
-    col = mix(col, tri(vec3(.95,.98,1.), vec3(1.,.83,.75), vec3(.75,.55,.55)), foam*(.55+.45*noise(p*11.)));
+    float spec = max(dot(r,sunDir()),0.);
+    col += sunCol() * (pow(spec,260.)*5. + pow(spec,40.)*.16) * clear * (sr_.x>0.?0.:1.);
+    float foam = smoothstep(mix(.83,.56,S), mix(1.,.82,S), h + (noise(p*5.)-.5)*.22) * smoothstep(.08,.45,S) * att;
+    /* زبد حول السفينة وأثرها خلفها */
+    vec3 lp = toLocalD(wp - vec3(SX,0.,SZ));
+    float ell = length(vec2((lp.x-.05)/2.15, lp.z/(.56)));
+    float ring = smoothstep(1.55,1.02,ell)*smoothstep(.8,1.,ell);
+    float back = -lp.x - 1.7;
+    float wake = step(0.,back)*exp(-back*.38)*smoothstep(.2+back*.3, .0, abs(abs(lp.z)-back*.17)-.04);
+    float bow = smoothstep(.75,0.,length(vec2((lp.x-1.95)*1.1, lp.z*1.6)));
+    float fn = noise(wp.xz*9. - vec2(T*2.,0.))*.65 + noise(wp.xz*23.)*.35;
+    float sf = clamp((ring*1.2 + wake*1.1 + bow*1.4) * smoothstep(.3,.75,fn), 0., 1.);
+    col = mix(col, tri(vec3(.95,.98,1.), vec3(1.,.82,.74), vec3(.66,.6,.66)), max(foam*(.5+.45*noise(p*11.)), sf*.9));
     vec3 hz = sky(normalize(vec3(d.x, .004, d.z)));
-    col = mix(col, hz, 1.-exp(-dist*dist*.0011));
+    col = mix(col, hz, 1.-exp(-dist*dist*.0007));
   }
+  vec2 hit = march(ro, d, 90);
+  float cover = 0.;
+  if(hit.x>0. && hit.x<tw){ col = shade(ro, d, hit); cover = 1.; }
+  if(cover<.5 || hit.x > SZ) { float rd_ = rig(sp); col = mix(col, vec3(.07,.045,.03), (1.-smoothstep(.3/R.y, 1.4/R.y, rd_))*.6*step(-.0, sp.y + EYE*F/SZ - BOB*F/SZ - .08)); }
+  /* أشعة الشمس */
+  vec3 sd_ = sunDir(); vec2 sun2 = sd_.xy/sd_.z*F;
+  vec2 dv = sp - sun2; float ang = atan(dv.y, dv.x);
+  float rays = smoothstep(.45,.85, noise(vec2(ang*9., T*.08))) * exp(-length(dv)*1.5);
+  col += sunCol()*rays*.16*(1.-smoothstep(.5,.85,S));
+  col = col/(1.+max(col-.82,0.)*.75);
   col = pow(col, vec3(.95));
-  col *= 1. - .28*pow(length(uv-.5)*1.25, 2.4);
+  col *= 1. - .26*pow(length(uv-.5)*1.25, 2.4);
   gl_FragColor = vec4(col + (hash(uv*R+T)-.5)/255., 1.);
-}`;
-  function glInit(c) {
+}
+`;
+  const FSC = `precision highp float;
+uniform vec2 R; uniform float T, L;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return v; }
+#define SM(a,b,x) smoothstep(a,b,x)
+float el(vec2 p, vec2 r){ return (length(p/r)-1.)*min(r.x,r.y); }
+void over(inout vec4 c, vec3 col, float a){ a=clamp(a,0.,1.); c.rgb = col*a + c.rgb*(1.-a); c.a = a + c.a*(1.-a); }
+/* إضاءة استوديو: شرائط ضوء ناعمة على الأسطح اللامعة */
+float studio(float u){ return SM(.16,.0,abs(u+.62))*1. + SM(.05,.0,abs(u+.38))*.55 + SM(.1,.0,abs(u-.74))*.7 + SM(.025,.0,abs(u-.56))*.35; }
+void main(){
+  float px = 1.6/R.y;
+  vec2 p = (gl_FragCoord.xy - .5*R)/min(R.y, R.x*.95)*1.5;
+  p.y += .0;
+  vec4 c = vec4(0.);
+  /* الظل والصحن */
+  over(c, vec3(0.), SM(.25,-.12, el(p-vec2(.04,-.68), vec2(.62,.1)))*.55);
+  vec2 sp_ = p-vec2(0.,-.58);
+  float so = el(sp_, vec2(.66,.15));
+  float side = el(sp_+vec2(0.,.04), vec2(.66,.15));
+  over(c, vec3(.55,.56,.6)*(.7+.3*studio(sp_.x/.66)), SM(px,-px,side));
+  vec3 sc = mix(vec3(.72,.73,.77), vec3(.99,.98,.96), clamp(.55 - sp_.x*.5 + sp_.y*1.2,0.,1.));
+  float well = el(sp_-vec2(0.,.008), vec2(.43,.09));
+  sc *= 1. - .16*SM(.035,-.0,abs(well)) ;
+  sc += .25*SM(.02,0.,abs(el(sp_, vec2(.63,.138))));
+  sc *= 1. - .35*SM(.12,-.05, el(sp_-vec2(.02,.02), vec2(.34,.07)));
+  over(c, sc, SM(px,-px,so));
+  /* المقبض الزجاجي */
+  vec2 hp = p-vec2(.43,-.08);
+  float hd = abs(el(hp, vec2(.22,.26)))-.045;
+  float hm = SM(px,-px,hd)*step(.0, p.x-.36);
+  over(c, vec3(.8,.9,.95), hm*.22);
+  over(c, vec3(1.), hm*(SM(.02,0.,abs(el(hp,vec2(.255,.295))))*.8 + SM(.016,0.,abs(el(hp,vec2(.182,.222))))*.55));
+  /* جسم الكوب */
+  float yt=.38, yb=-.52;
+  float k = clamp((p.y-yb)/(yt-yb),0.,1.);
+  float w = mix(.33,.47, pow(k,.75));
+  float ry = .085;
+  float body = p.y>yt ? el(p-vec2(0.,yt), vec2(.47,ry)) : p.y<yb ? el(p-vec2(0.,yb), vec2(.33,ry*.8)) : abs(p.x)-w;
+  float inBody = SM(px,-px,body);
+  float u = p.x/w;
+  over(c, vec3(.75,.87,.93), inBody*(.1 + .22*pow(abs(clamp(u,-1.,1.)),6.)));
+  /* القهوة */
+  float iw = w-.035, ly = mix(yb+.14, yt-.085, clamp(L,0.,1.));
+  float kl = clamp((ly-yb)/(yt-yb),0.,1.), lw = mix(.33,.47,pow(kl,.75))-.035, lry = ry*.82;
+  float bot = yb+.07;
+  float liq = p.y>ly ? el(p-vec2(0.,ly), vec2(lw,lry)) : p.y<bot ? el(p-vec2(0.,bot), vec2(.29,.055)) : abs(p.x)-iw;
+  float inLiq = SM(px,-px,liq)*step(.004,L);
+  float depth = clamp((ly-p.y)/max(ly-bot,.01),0.,1.);
+  float ui = clamp(p.x/iw,-1.,1.);
+  vec3 cof = mix(vec3(.36,.16,.05), vec3(.075,.028,.01), SM(0.,.5,depth));
+  cof += vec3(.55,.24,.05)*pow(abs(ui),5.)*.55*(1.-depth*.5);
+  cof += vec3(.3,.13,.03)*SM(.3,0.,abs(p.y-bot))*(1.-abs(ui));
+  /* طبقة الرغوة على الجانب */
+  float band = SM(.085,.0, ly-p.y - .012*noise(vec2(p.x*30.,2.)));
+  cof = mix(cof, vec3(.8,.58,.33)*(.85+.3*noise(p*90.)), band*step(p.y,ly));
+  cof *= .72 + .28*sqrt(max(1.-ui*ui*.8,0.));
+  over(c, cof, inLiq*.97);
+  /* سطح الكريمة */
+  vec2 tp = (p-vec2(0.,ly))/vec2(lw,lry);
+  float surf = SM(px/lry,-px/lry, length(tp)-1.)*step(.004,L);
+  float rr = length(tp), aa = atan(tp.y,tp.x);
+  float sw = fbm(vec2(rr*3.5 - T*.05, aa*2.2 + rr*5. + fbm(tp*3.)*2.));
+  vec3 crema = mix(vec3(.45,.22,.07), vec3(.82,.6,.34), sw);
+  float heart = fbm(tp*2.2+7.);
+  crema = mix(crema, vec3(.97,.9,.76), SM(.52,.72, sw*.5+heart*.6)*SM(1.,.35,rr));
+  crema *= 1. - .35*SM(.75,1.,rr);
+  crema += .35*SM(.62,.8,noise(tp*vec2(26.,22.)))*SM(.55,.95,rr);
+  over(c, crema, surf);
+  /* لمعان الزجاج */
+  float lights = studio(u)*SM(yb-.02,yb+.08,p.y)*SM(yt+.02,yt-.08,p.y);
+  over(c, vec3(1.), inBody*lights*.52);
+  over(c, vec3(1.), inBody*pow(clamp(abs(u),0.,1.),22.)*.7);
+  float rimO = el(p-vec2(0.,yt), vec2(.47,ry)), rimI = el(p-vec2(0.,yt), vec2(.438,ry*.8));
+  over(c, vec3(.86,.94,1.), SM(px,-px,rimO)*SM(-px,px,rimI)*.6);
+  over(c, vec3(1.), SM(px*1.6,0.,abs(rimO))*.9);
+  over(c, vec3(1.), SM(px*1.3,0.,abs(rimI))*.55);
+  /* القاعدة السميكة */
+  float base = el(p-vec2(0.,yb+.012), vec2(.3,.055));
+  over(c, vec3(.9,.95,1.), SM(px*1.6,0.,abs(base))*.6*step(p.y,yb+.015));
+  over(c, vec3(.7,.83,.9), inBody*SM(yb+.07,yb-.02,p.y)*.25);
+  over(c, vec3(1.), SM(px*1.4,0.,abs(body))*.45*step(p.y,yt));
+  /* البخار */
+  vec2 q = vec2(p.x*3.2, p.y*2.1 - T*.42);
+  float st = fbm(q + vec2(fbm(q*1.7 + T*.1)*1.6, 0.));
+  float mask = SM(ly+.03, ly+.22, p.y)*SM(1.0,.45,p.y)*SM(.34,.04,abs(p.x - sin(p.y*7.-T*1.3)*.05));
+  over(c, vec3(1.,.97,.93), SM(.45,.8,st)*mask*.55*step(.004,L));
+  gl_FragColor = c;
+}
+`;
+  function glInit(c, fs, names) {
     if (c._gl !== undefined) return c._gl;
     const gl = c.getContext('webgl', { antialias: false, preserveDrawingBuffer: true });
     if (!gl) return (c._gl = null);
     const prog = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, FS]]) {
+    for (const [type, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, fs || FS]]) {
       const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(sh)); return (c._gl = null); }
       gl.attachShader(prog, sh);
@@ -2263,69 +2526,29 @@ void main(){
     gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return (c._gl = null);
     gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const u = {}; ['R', 'T', 'S', 'HZ', 'FL'].forEach((n) => (u[n] = gl.getUniformLocation(prog, n)));
+    const u = {}; (names || ['R', 'T', 'S', 'HZ', 'FL', 'BOB', 'ROLL', 'SX', 'SZ']).forEach((n) => (u[n] = gl.getUniformLocation(prog, n)));
     return (c._gl = { gl, u });
-  }
-  /* سفينة شراعية بثلاث صواري */
-  function tallShip(g, t, S) {
-    const mood = (a, b, c) => (S < .5 ? mix(a, b, S * 2) : mix(b, c, S * 2 - 1));
-    const sl = mood('#fffdf4', '#ffd9a8', '#b9a29a'), sd = mood('#b9ad92', '#8a4a3c', '#3b262a'), wind = 1 + S * .9;
-    g.lineCap = 'round';
-    const masts = [[-48, -132], [2, -158], [50, -118]];
-    g.strokeStyle = '#1c0f08'; g.lineWidth = 1; g.beginPath();
-    masts.forEach(([x, y]) => { g.moveTo(x, y); g.lineTo(x - 26, -16); g.moveTo(x, y); g.lineTo(x + 26, -16); g.moveTo(x, y); g.lineTo(x - 17, -16); g.moveTo(x, y); g.lineTo(x + 17, -16); });
-    g.moveTo(132, -44); g.lineTo(50, -118); g.moveTo(112, -37); g.lineTo(2, -112); g.moveTo(-48, -132); g.lineTo(2, -158); g.lineTo(50, -118); g.stroke();
-    g.lineWidth = .5; g.globalAlpha = .7; masts.forEach(([x, y]) => { for (let i = 1; i < 8; i++) { const u = i / 8, yy = -16 + (y + 16) * u * .72, hw = 26 * (1 - u * .72); g.beginPath(); g.moveTo(x - hw, yy); g.lineTo(x - hw * .62, yy); g.moveTo(x + hw * .62, yy); g.lineTo(x + hw, yy); g.stroke(); } }); g.globalAlpha = 1;
-    g.strokeStyle = '#3a2213'; g.lineWidth = 3.4; g.beginPath(); masts.forEach(([x, y]) => { g.moveTo(x, -18); g.lineTo(x, y); }); g.moveTo(74, -24); g.lineTo(136, -45); g.stroke();
-    masts.forEach(([x, top], m) => {
-      const H = -top - 24, rows = [[0, .24, 17], [.27, .33, 25], [.63, .34, 31]];
-      rows.forEach(([o, hh, hw], i) => {
-        const y0 = top + 8 + o * H, y1 = y0 + hh * H, b = (7 + i * 2) * wind + Math.sin(t * (1.4 + S) + m + i) * (1 + S * 2.5);
-        const p = new Path2D(); p.moveTo(x - hw * .86, y0); p.quadraticCurveTo(x + b * .25, y0 + 4, x + hw * .86, y0); p.quadraticCurveTo(x + hw + b * .7, (y0 + y1) / 2, x + hw, y1); p.quadraticCurveTo(x + b * .5, y1 - 9 - b * .25, x - hw, y1); p.quadraticCurveTo(x - hw * .86 + b, (y0 + y1) / 2, x - hw * .86, y0);
-        g.fillStyle = lin(g, x - hw, y0, x + hw, y1, [[0, sd], [.45, sl], [.75, sl], [1, sd]]); g.fill(p);
-        g.save(); g.clip(p); g.strokeStyle = 'rgba(70,45,30,.22)'; g.lineWidth = .7; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * hw * .32, y0); g.quadraticCurveTo(x + k * hw * .32 + b * .7, (y0 + y1) / 2, x + k * hw * .36, y1); g.stroke(); }
-        g.fillStyle = rad(g, x + b * .6, (y0 + y1) / 2, 0, hw * 1.1, [[0, 'rgba(255,255,255,.22)'], [1, 'rgba(40,15,10,.28)']]); g.fillRect(x - hw - 9, y0 - 4, hw * 2 + 30, y1 - y0 + 8); g.restore();
-        g.strokeStyle = '#2b180d'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - hw * .94, y0); g.lineTo(x + hw * .94, y0); g.stroke();
-      });
-      const fl = Math.sin(t * 6 * wind + m) * 3; path(g, `M${x} ${top} q 10 ${-4 + fl} 22 ${fl} l -5 3 l 5 ${3} q -12 ${3 - fl} -22 ${1} Z`, m === 1 ? '#0fb5a0' : '#e2b04a');
-    });
-    [['M52 -110 Q 92 -78 122 -41 Q 92 -44 66 -36 Z'], ['M52 -88 Q 74 -62 98 -33 Q 76 -34 58 -28 Z']].forEach(([d]) => path(g, d, lin(g, 52, -110, 120, -30, [[0, sl], [1, sd]])));
-    const hull = 'M-96 -40 L -70 -38 L -64 -24 L 58 -22 L 74 -32 L 94 -34 C 86 -12 72 8 54 13 L -62 13 C -82 6 -92 -16 -96 -40 Z';
-    path(g, hull, lin(g, 0, -40, 0, 14, [[0, mood('#8a5026', '#6e331c', '#2c1612')], [.5, mood('#532b13', '#3f1b12', '#190c0b')], [1, '#0d0604']]), '#0b0503', 1.2);
-    g.save(); g.clip(new Path2D(hull)); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = .8; for (let y = -34; y < 14; y += 5) { g.beginPath(); g.moveTo(-100, y - 3); g.quadraticCurveTo(0, y + 5, 100, y - 5); g.stroke(); }
-    g.fillStyle = mood('#e2b566', '#d98f43', '#7a4a32'); g.beginPath(); g.moveTo(-100, -21); g.quadraticCurveTo(0, -11, 100, -25); g.lineTo(100, -21.5); g.quadraticCurveTo(0, -7.5, -100, -17.5); g.fill(); g.restore();
-    for (let x = -54; x <= 50; x += 13) { g.fillStyle = '#120804'; g.fillRect(x - 3, -10 + Math.abs(x) * -.01, 6, 5); g.fillStyle = S > .3 ? '#ffcf6b' : '#3d2313'; g.fillRect(x - 2, -9, 4, 3); }
-    [-86, -77].forEach((x) => { g.fillStyle = '#ffd27a'; g.fillRect(x, -32, 5, 6); g.strokeStyle = '#1a0c05'; g.lineWidth = 1; g.strokeRect(x, -32, 5, 6); });
-    oval(g, -97, -46, 3, 4, '#ffe3a0'); oval(g, -97, -46, 13, 13, rad(g, -97, -46, 0, 13, [[0, `rgba(255,190,90,${.25 + S * .5})`], [1, 'rgba(255,190,90,0)']]));
   }
   function ocean(cg, c2, o, t, st) {
     const G = glInit(cg);
     if (!G) return sea(c2, o, t);
     if (st.s === null) { st.s = o.storm; st.r = o.ratio; } st.s += (o.storm - st.s) * .035; st.r += (o.ratio - st.r) * .03;
-    const S = clamp(st.s, 0, 1), hz = .4 + clamp(st.r, 0, 1.4) * .13;
+    const S = clamp(st.s, 0, 1), hz = .36 + clamp(st.r, 0, 1.4) * .07;
     const phase = t * .55, k = Math.floor(phase), flashOn = S > .72 && Math.abs(Math.sin(k * 91.7)) > .35, FL = flashOn ? Math.exp(-(phase - k) * 9) * (.55 + .45 * Math.sin(t * 55)) : 0;
     const w = cg.clientWidth, h = cg.clientHeight; if (!w || !h) return;
-    const q = Math.min(1, 620 / w), pw = Math.round(w * q), ph = Math.round(h * q);
+    /* جودة تلقائية: إذا كان الجهاز بطيئاً تقل الدقة */
+    const now = performance.now(); if (st.last) { st.ms = st.ms * .95 + Math.min(200, now - st.last) * .05; if (++st.n > 60 && st.ms > 46 && st.qk > .5) { st.qk *= .82; st.n = 0; } } else { st.ms = 33; st.n = 0; st.qk = 1; } st.last = now;
+    const q = Math.min(1.25, 900 / w) * st.qk, pw = Math.round(w * q), ph = Math.round(h * q);
     if (cg.width !== pw || cg.height !== ph) { cg.width = pw; cg.height = ph; }
-    const { gl, u } = G; gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 600); gl.uniform1f(u.S, S); gl.uniform1f(u.HZ, hz); gl.uniform1f(u.FL, Math.max(0, FL)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const { gl, u } = G; gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 600); gl.uniform1f(u.S, S); gl.uniform1f(u.HZ, hz); gl.uniform1f(u.FL, Math.max(0, FL)); /* موقع السفينة وتمايلها: تكبر حتى تملأ ارتفاع البطاقة */
+    const F3 = 1.6, asp = w / h, top3 = 3.75, SZ = F3 * top3 / (.93 - hz + 1.25 * F3 / 11), sxn = clamp(.62, .5, .7) + Math.sin(t * .11) * .025 - (asp < 1.9 ? .04 : 0);
+    const bob = Math.sin(t * (1.1 + S)) * (.025 + S * .1) - .04, roll = Math.sin(t * (.9 + S) + 1.3) * (.015 + S * .09) + Math.sin(t * 2.7) * S * .025;
+    gl.uniform1f(u.BOB, bob); gl.uniform1f(u.ROLL, roll); gl.uniform1f(u.SX, (sxn - .5) * asp * SZ / F3); gl.uniform1f(u.SZ, SZ); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const f = fit(c2); if (!f) return; const g = f.g;
-    const scale = clamp(Math.min(h / 250, w / 440), .5, 1.6), bx = w * (.6 + Math.sin(t * .11) * .035);
-    const water = h * (1 - hz) + h * hz * .42;
-    const bob = Math.sin(t * (1.2 + S)) * (2 + S * 9) + Math.sin(t * 2.3) * (.8 + S * 3), tilt = Math.sin(t * (1 + S) + 1.3) * (.018 + S * .11) + Math.sin(t * 2.7) * S * .03;
     if (flashOn && phase - k < .22) {
       let x = w * (.12 + Math.abs(Math.sin(k * 12.9)) * .76), y = 0; g.save(); g.shadowColor = '#c7b8ff'; g.shadowBlur = 16; g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y);
       for (let i = 0; i < 9; i++) { x += Math.sin(k * 7 + i * 5.3) * 15; y += h * (1 - hz) / 9; g.lineTo(x, y); } g.stroke(); g.restore();
     }
-    g.save(); g.translate(bx, water + bob); g.rotate(tilt); g.scale(scale, scale);
-    g.save(); g.globalAlpha = .13; for (let i = 0; i < 10; i++) { g.save(); g.beginPath(); g.rect(-160, 12 + i * 6, 320, 4.4); g.clip(); g.translate(Math.sin(t * 2.4 + i * 1.1) * (2 + i * (.6 + S)), 24); g.scale(1, -.5); tallShip(g, t, S); g.restore(); } g.restore();
-    tallShip(g, t, S);
-    /* الماء يغطي أسفل البدن */
-    const wc = S < .5 ? mix('#0a4a66', '#2b1f45', S * 2) : mix('#2b1f45', '#101624', S * 2 - 1);
-    g.beginPath(); g.moveTo(-112, 30); for (let x = -112; x <= 112; x += 7) g.lineTo(x, 7 + Math.sin(x * .09 + t * (3 + S * 2)) * (2 + S * 4) + (Math.abs(x) > 80 ? 4 : 0)); g.lineTo(112, 30); g.closePath();
-    g.fillStyle = lin(g, 0, 3, 0, 30, [[0, wc + 'f2'], [1, wc + '00']]); g.fill();
-    const rf = rnd(3); for (let i = 0; i < 90; i++) { const a = rf(), x = 98 - ((rf() * 230 + t * (30 + S * 40)) % 230), y = 8 + Math.sin(x * .09 + t * (3 + S * 2)) * (2 + S * 4) + rf() * 7 * a; oval(g, x, y, 1 + rf() * 3.4, .6 + rf() * 1.5, `rgba(255,255,255,${(.2 + rf() * .6) * (1 - Math.abs(x) / 150)})`); }
-    for (let i = 0; i < 26; i++) { const u1 = (t * (1.1 + S) + i * .137) % 1; oval(g, 86 + u1 * 26 - (i % 5) * 4, 10 - Math.sin(u1 * Math.PI) * (7 + S * 24) * ((i % 3 + 1) / 3), 1.3, 1.3, `rgba(255,255,255,${(1 - u1) * .85})`); }
-    g.restore();
     if (S < .55) { g.strokeStyle = `rgba(20,30,50,${.75 - S})`; g.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const x = ((t * (13 + i * 3) + i * 137) % (w + 60)) - 30, y = h * (.12 + i * .045) + Math.sin(t + i) * 6, fl = Math.sin(t * 7 + i * 2) * 4; g.beginPath(); g.moveTo(x - 7, y - fl); g.quadraticCurveTo(x - 3, y - 2, x, y); g.quadraticCurveTo(x + 3, y - 2, x + 7, y - fl); g.stroke(); } }
     if (S > .68) { g.strokeStyle = `rgba(215,225,255,${(S - .68) * 1.1})`; g.lineWidth = 1; g.beginPath(); const rr = rnd(5); for (let i = 0; i < 200; i++) { const L = 9 + rr() * 14, x = (rr() * w * 1.4 + w * 1.4 - (t * 190) % (w * 1.4)) % (w * 1.4), y = (rr() * h + t * (560 + rr() * 200)) % h; g.moveTo(x, y); g.lineTo(x - L * .34, y + L); } g.stroke(); }
   }
@@ -2395,26 +2618,12 @@ void main(){
 
   /* ---------- كوب القهوة: يمتلئ مع إنجاز اليوم ---------- */
   function cup(c, o, t, st) {
-    const f = fit(c); if (!f) return; const { g, w, h } = f, k = Math.min(w / 190, h / 185);
+    const G = glInit(c, FSC, ['R', 'T', 'L']); if (!G) return;
+    const w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return;
+    const d = Math.min(2, window.devicePixelRatio || 1) * 1.25, pw = Math.round(w * d), ph = Math.round(hh * d);
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
     st.v += (o.ratio - st.v) * .04;
-    g.save(); g.translate(w / 2 - 6 * k, h - 8 * k); g.scale(k, k);
-    oval(g, 6, 0, 82, 11, '#0007');
-    oval(g, 0, -10, 80, 13, lin(g, -80, 0, 80, 0, [[0, '#b9c2cc'], [.35, '#ffffff'], [1, '#9aa5b1']])); oval(g, 0, -12, 52, 7, '#c9d1da');
-    g.lineCap = 'round'; g.strokeStyle = lin(g, 45, 0, 95, 0, [[0, '#ffffff'], [1, '#aab4c0']]); g.lineWidth = 12; g.beginPath(); g.moveTo(50, -100); g.bezierCurveTo(100, -108, 96, -46, 42, -42); g.stroke();
-    const body = 'M-58 -112 L 58 -112 C 56 -48 36 -14 0 -14 C -36 -14 -56 -48 -58 -112 Z';
-    path(g, body, 'rgba(255,255,255,.1)');
-    g.save(); g.clip(new Path2D(body));
-    const top = -30 - clamp(st.v, 0, 1) * 70;
-    g.beginPath(); g.moveTo(-70, 0); for (let x = -70; x <= 70; x += 5) g.lineTo(x, top + Math.sin(x * .07 + t * 2.4) * 2.2); g.lineTo(70, 0); g.closePath();
-    g.fillStyle = lin(g, 0, top, 0, -14, [[0, '#a85d25'], [.25, '#6d3511'], [1, '#2b1105']]); g.fill();
-    oval(g, 0, top, 58, 8, lin(g, 0, top - 8, 0, top + 8, [[0, '#f0cf9c'], [1, '#b47438']]));
-    const rb = rnd(9); for (let i = 0; i < 26; i++) oval(g, (rb() - .5) * 90, top + (rb() - .5) * 9, 1 + rb() * 2.4, .7 + rb() * 1.4, '#fff1d6aa');
-    g.restore();
-    path(g, body, null, lin(g, -58, 0, 58, 0, [[0, '#ffffffee'], [.5, '#ffffff55'], [1, '#ffffffcc']]), 3.5);
-    oval(g, 0, -112, 58, 9, 'rgba(255,255,255,.08)'); g.strokeStyle = '#ffffffee'; g.lineWidth = 3; g.stroke();
-    g.strokeStyle = '#ffffff80'; g.lineWidth = 7; g.beginPath(); g.moveTo(-44, -98); g.bezierCurveTo(-42, -62, -34, -42, -20, -30); g.stroke();
-    for (let i = 0; i < 12; i++) { const u = (t * .22 + i / 12) % 1, sx = -22 + (i % 3) * 22 + Math.sin(u * 7 + i) * 9, sy = -120 - u * 58, r = 5 + u * 13; oval(g, sx, sy, r, r, rad(g, sx, sy, 0, r, [[0, `rgba(255,255,255,${.3 * Math.sin(u * Math.PI)})`], [1, 'rgba(255,255,255,0)']])); }
-    g.restore();
+    const { gl, u } = G; gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 600); gl.uniform1f(u.L, clamp(st.v, 0, 1)); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   /* ---------- مؤشر الوصول: موجة ضوئية متحركة ---------- */
@@ -2566,7 +2775,7 @@ function viewManager() {
       <section class="mg-p a-gauge"><h3>أطول انتظار</h3><canvas id="c_gauge"></canvas><div class="mg-note" id="lsub"></div></section>
       <section class="mg-p a-tree"><h3>شجرة الغرف</h3><canvas id="c_tree"></canvas><div class="mg-note" id="rsub"></div></section>
       <section class="mg-p a-map"><h3><i class="live"></i>إسقاط التذاكر على الغرف</h3><canvas id="c_map"></canvas><div class="mg-note" id="mapnote"><span><u class="n"></u>وصول جديد</span><span><u class="w"></u>منتظرون</span><span><u class="c"></u>نداء</span></div></section>
-      <section class="mg-p a-cup"><h3>إنتاجية اليوم</h3><canvas id="c_cup"></canvas><div class="mg-big"><b id="dn">0</b><small>تم سحبهم</small></div><div class="mg-note" id="dsub"></div></section>
+      <section class="mg-p a-cup"><canvas id="c_cup"></canvas><div class="cup-info"><h3>إنتاجية اليوم</h3><p><b id="dn">0</b><small>تم سحبهم</small></p><div class="cup-bar"><i id="dbar"></i></div><div id="dsub"></div></div></section>
       <section class="mg-rooms a-rooms" id="mgr"></section>
       <section class="mg-p a-flow"><h3>نبض الوصول حسب الساعة</h3><canvas id="c_flow"></canvas></section>
           </main>
@@ -2587,10 +2796,9 @@ function viewManager() {
   /* شريط الإشعارات المتحرك: يقف عند تمرير المؤشر، والضغط على أي تنبيه يعرض تفاصيله */
   const tk = { x: 0, w: 0, sig: '', hover: false, stop: false, open: '', d: null };
   const bar = $('#mgal');
-  bar.innerHTML = '<button class="tk-play" id="tkplay" title="إيقاف / تشغيل الحركة">⏸</button><div class="tk-view" id="tkview"><div class="tk-track" id="tktrack"></div></div><div class="tk-pop" id="tkpop" hidden></div>';
+  bar.innerHTML = '<span class="tk-live"><i></i>مباشر</span><button class="tk-play" id="tkplay" title="إيقاف / تشغيل الحركة">⏸</button><div class="tk-view" id="tkview"><div class="tk-track" id="tktrack"></div></div><div class="tk-pop" id="tkpop" hidden></div>';
   const item = (key, cls, icon, text) => ({ key, html: `<button class="tk-it ${cls}" data-k="${key}"><i>${icon}</i><span>${text}</span></button>` });
   function mgItems(d) {
-    if (!MG.ntf) return [item('off', 'off', '🔕', 'الإشعارات متوقفة')];
     const a = [];
     if (d.crowd) a.push(item('crowd', mgLv(d.n / d.maxN) === 3 ? 'crit' : 'busy', '👥', `ازدحام: المنتظرون <b>${d.n}</b> تجاوزوا الحد <b>${d.maxN}</b>`));
     if (d.late.length) a.push(item('late', mgLv(d.longest / d.maxW) === 3 ? 'crit' : 'busy', '⏰', `<b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة بدون نداء — أطولهم <b>${d.late[0].label}</b> (${Math.round(d.age(d.late[0]))} د)`));
@@ -2634,7 +2842,7 @@ function viewManager() {
     const it = e.target.closest('.tk-it');
     if (e.target.closest('#tkplay')) { tk.stop = !tk.stop; set('tkplay', tk.stop ? '▶' : '⏸'); }
     else if (e.target.closest('#tkx')) tk.open = '';
-    else if (it && it.dataset.k !== 'off') tk.open = tk.open === it.dataset.k ? '' : it.dataset.k;
+    else if (it) tk.open = tk.open === it.dataset.k ? '' : it.dataset.k;
     mgPop();
   };
   function notify(d) {
@@ -2693,7 +2901,7 @@ function viewManager() {
     set('wn', d.n); html('wsub', `الحد <b>${d.maxN}</b><br>قيد السحب <b>${d.st.serving}</b>`);
     html('lsub', d.late.length ? `متأخرون: <b>${d.late.length}</b>` : `الحد <b>${d.maxW}</b> دقيقة`);
     html('rsub', `<span><u style="background:#4ade80"></u>تعمل <b>${d.active}</b></span><span><u style="background:#fbbf24"></u>استراحة <b>${d.paused}</b></span><span><u style="background:#64748b"></u>مغلقة <b>${d.closed}</b></span>`);
-    set('dn', d.st.done); html('dsub', `<b>${Math.round(view.cup * 100)}%</b> من <b>${d.st.issued}</b>`);
+    set('dn', d.st.done); html('dsub', `<em>${Math.round(view.cup * 100)}%</em> من <b>${d.st.issued}</b> مستفيد`); $('#dbar').style.width = Math.round(view.cup * 100) + '%';
     mgMap(d);
     const tile = (l, v, u, cls) => `<div class="s ${cls || ''}"><small>${l}</small><p><b>${v}</b><em>${u}</em></p></div>`;
     html('mgs', tile('الغرف الفعّالة', d.active, 'من ' + d.rooms.length) + tile('مستفيدو اليوم', d.st.issued, 'مستفيد') + tile('تم سحبهم', d.st.done, d.st.issued ? Math.round(d.st.done / d.st.issued * 100) + '%' : '', 'good') + tile('متوسط الانتظار', Math.round(d.st.avgWait), 'دقيقة') + tile('متوسط مدة السحب', d.st.avgService.toFixed(1), 'دقيقة') + tile('قيد السحب الآن', d.st.serving, 'مستفيد') + tile('تجاوزوا ' + d.maxW + ' دقيقة', d.late.length, 'بدون نداء', d.late.length ? 'bad' : ''));
@@ -2709,7 +2917,7 @@ function viewManager() {
       const part = d.st.done ? Math.round((r.done / d.st.done) * 100) : 0;
       return `<article class="mgr ${r.open ? '' : 'off'} ${r.open && !r.p && l === 3 ? 'crit' : ''}" style="--c:${c};--p:${part}%"><header><span>غرفة <b>${r.n}</b></span><em>${state}</em></header>
         <div class="body"><div class="cur"><b>${r.cur ? r.cur.label : '—'}</b><small>${r.cur ? 'قيد السحب ' + mins(d.now - r.cur.calledAt) + ' د' : r.open && !r.p ? 'شاغرة' : 'غير فعّالة'}</small></div>
-        <div class="st"><b>${r.done}</b><small>سُحبوا</small></div><div class="st"><b>${r.w}</b><small>ينتظر</small></div><div class="st"><b>${r.avg ? r.avg.toFixed(1) : '—'}</b><small>المعدل د</small></div></div><div class="bar2" title="حصتها من الإنتاج ${part}%"><i></i></div></article>`;
+        <div class="st"><b>${r.done}</b><small>تم السحب</small></div><div class="st"><b>${r.w}</b><small>في الانتظار</small></div></div><div class="bar2" title="حصتها من الإنتاج ${part}%"><i></i></div></article>`;
     }).join(''));
     const hrs = Object.keys(d.st.hourly).map(Number), to = Math.max(14, new Date(d.now).getHours(), ...hrs), from = Math.min(7, to - 6, ...hrs);
     view.values = []; view.labels = [];
