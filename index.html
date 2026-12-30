@@ -981,7 +981,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 .rv-myq-t{display:none}
 html.mob:has(.rv),html.mob:has(.rv) body{overflow:hidden;height:100%;overscroll-behavior:none}
 html.mob #app:has(.rv){min-height:0;height:100%}
-html.mob .rv{position:fixed;inset:0;height:auto;max-width:520px;margin:0 auto}
+html.mob .rv{position:fixed;inset:0;height:auto;min-height:0;max-width:520px;margin:0 auto}
 html.mob .rv .bar{position:static;flex-wrap:nowrap;justify-content:space-between;padding:8px 10px 6px;padding-top:max(8px,env(safe-area-inset-top));gap:6px}
 html.mob .rv .bar>.row{width:auto;order:0;flex:none;overflow:visible;padding:0;gap:5px}
 html.mob .rv-mt{gap:8px;overflow:hidden}
@@ -1025,6 +1025,13 @@ html.mob .rv-mbar button{height:clamp(34px,5.2dvh,44px);border-radius:13px}
 html.mob .rv-mt small,html.mob .rv-mt small *{white-space:nowrap}
 html:not(.mob) .rv-myq-list{max-height:96px;overflow-y:auto}
 @media (max-width:439px){html.mob .rv-mt b{display:none}}
+/* شاشات قصيرة */
+@media (orientation:portrait) and (max-height:520px){
+html.mob .rv .now{height:86px}html.mob .rv .now .cap{display:none}html.mob .rv .now .n{font-size:46px}
+html.mob .rv-sec .act{height:36px}html.mob .rv-sec #brecall{height:46px}
+html.mob .rv-next{height:52px}html.mob .rv-next-t small{display:none}html.mob .rv-next-ic{width:36px;height:36px}
+html.mob .rv-mbar button{height:32px}
+}
 /* الجوال بالعرض: عمودين */
 @media (orientation:landscape) and (max-height:520px){
 html.mob .rv{max-width:none}
@@ -1280,7 +1287,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.27.0';
+const APP_VERSION = '3.27.1';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2004,7 +2011,18 @@ function viewRoom(room) {
     if (best.f < 12.5) best = { f: 13, c: Math.max(4, Math.floor((W + gap) / 52)), rh: 28 };
     box.style.gridTemplateColumns = `repeat(${best.c},minmax(0,1fr))`; box.style.gridAutoRows = Math.floor(best.rh) + 'px'; box.style.fontSize = best.f.toFixed(1) + 'px';
   };
-  window.addEventListener('resize', fitMine); cleanup.push(() => window.removeEventListener('resize', fitMine));
+  /* ارتفاع الشاشة = الجزء الظاهر فعلاً من المتصفح (بدون شريط العنوان والأزرار) */
+  const fitScreen = () => {
+    const el = document.querySelector('.lt.rv'); if (!el) return;
+    const vv = window.visualViewport;
+    if (document.documentElement.classList.contains('mob')) { el.style.height = Math.round(vv ? vv.height * vv.scale : window.innerHeight) + 'px'; el.style.bottom = 'auto'; }
+    else { el.style.height = ''; el.style.bottom = ''; }
+    fitMine();
+  };
+  const vvp = window.visualViewport;
+  window.addEventListener('resize', fitScreen); window.addEventListener('orientationchange', fitScreen); if (vvp) vvp.addEventListener('resize', fitScreen);
+  cleanup.push(() => { window.removeEventListener('resize', fitScreen); window.removeEventListener('orientationchange', fitScreen); if (vvp) vvp.removeEventListener('resize', fitScreen); });
+  fitScreen(); setTimeout(fitScreen, 300); setTimeout(fitScreen, 1200);
   window.scrollTo(0, 0);
   const others = (s) => QCore.allWaiting(s).filter((t) => t.room !== room);
   const openPull = () => { drawPull(Sync.state); $('#rpm').classList.add('on'); };
