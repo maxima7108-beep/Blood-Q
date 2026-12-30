@@ -857,9 +857,9 @@ html.mob .mg,.mg.x{height:auto}
 @media (max-width:900px){.mg-board{display:flex}.a-press{height:270px;flex:none}.a-sea{flex:none}.a-gauge,.a-tree,.a-next,.a-cup,.a-flow{flex:none}.mg-tick{position:static;margin:0;flex:none}.mgr .body{grid-template-columns:repeat(3,1fr)}.mgr .cur{grid-column:1/-1}.mg-rooms{grid-auto-rows:150px;flex:none}.mg-kpis{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;flex:none}.mg-kpi span{font-size:11px}.mg-kpi small{display:none}.a-cup{height:150px}}
 @media (prefers-reduced-motion:reduce){.mg *{animation:none!important}}
 /* ===== ثيم الزجاج الزمردي والإطار الذهبي (3.16) ===== */
-.mg{--gold:#e2c27f;--gold2:#c89f55;--base:#0e3a30;--base2:#07201b;display:grid;grid-template-columns:196px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:16px;row-gap:10px;padding:30px 32px;background:#061410}
+.mg{--gold:#e2c27f;--gold2:#c89f55;--base:#0e3a30;--base2:#07201b;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);row-gap:10px;padding:30px 32px;background:#061410}
 .mg[data-lv="1"]{--base:#35391a;--base2:#14180c}.mg[data-lv="2"]{--base:#4a2f14;--base2:#1c1209}.mg[data-lv="3"]{--base:#4a1c28;--base2:#1d0b12}
-.mg>.mg-top,.mg>.mg-stats,.mg>.mg-alerts,.mg>.mg-board{grid-column:2;min-width:0}.mg>.mg-board{min-height:0}
+.mg>.mg-top,.mg>.mg-stats,.mg>.mg-alerts,.mg>.mg-board{min-width:0}.mg>.mg-board{min-height:0}
 /* خلفية خارجية مموّهة + نافذة زجاجية */
 .mg-bg{background:repeating-linear-gradient(90deg,#1c4a3e 0 34px,#5a3a22 34px 58px,#203a55 58px 96px,#4b2233 96px 118px,#6b5a2c 118px 150px,#143328 150px 196px)}
 .mg-bg i{display:none}
@@ -876,21 +876,12 @@ html.mob .mg,.mg.x{height:auto}
 .mg-orn.b{left:auto;right:21px;transform:scaleX(-1)}.mg-orn.c{top:auto;bottom:21px;transform:scaleY(-1)}.mg-orn.d{top:auto;left:auto;right:21px;bottom:21px;transform:scale(-1)}
 .mg-dia{position:fixed;z-index:32;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;color:var(--gold);font-size:13px}
 .mg-dia::before,.mg-dia::after{content:'';width:80px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.mg-dia::after{transform:scaleX(-1)}
-/* القائمة الجانبية */
-.mg-side{grid-column:1;grid-row:1/-1;display:flex;flex-direction:column;gap:14px;min-height:0;border-inline-end:1px solid #ffffff17;padding-inline-end:14px}
-.mg-side .brand{gap:9px}.mg-side .brand h1{font-size:13px;line-height:1.6}.mg-side .brand p{font-size:11px;color:#ffffff80}
-.mg-side nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
-.mg-side nav a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;color:#ffffffb8;text-decoration:none;font-size:14px;border:1px solid transparent}
-.mg-side nav a:hover{background:#ffffff0d}.mg-side nav a.on{background:#ffffff17;border-color:#ffffff24;color:#fff}
-.mg-card{margin-top:auto;border-radius:18px;border:1px solid #ffffff1f;background:#ffffff0c;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
-.mg-card small{font-size:12px;color:#ffffffa0}.mg-card p{margin:0;display:flex;align-items:baseline;gap:6px}.mg-card b{font-size:34px;line-height:1.1}.mg-card s{text-decoration:none;color:#ffffff80;direction:ltr}
-.mg-card .seg{display:flex;gap:4px}.mg-card .seg i{flex:1;height:22px;border-radius:6px;background:#ffffff14}.mg-card .seg i.on{background:linear-gradient(160deg,#f3deaa,var(--gold2))}.mg-card .seg i.p{background:#e2c27f4d}
 /* العنوان والأزرار */
 .mg-hello h2{margin:0;font-size:24px;font-weight:400}.mg-hello p{margin:0;font-size:13px;color:#ffffff8c}
 .mg-btn{background:#ffffff0f;border-color:#ffffff22}
 .mg-btn[onclick="toggleFS()"]{background:linear-gradient(160deg,#f3deaa,var(--gold2));color:#22190a;border-color:transparent;font-size:15px}
 /* شريط الإحصائيات */
-.mg-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:20px;border:1px solid #ffffff1f;background:#ffffff0c;box-shadow:inset 0 1px 0 #ffffff1c;padding:7px 0;flex:none}
+.mg-stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:20px;border:1px solid #ffffff1f;background:#ffffff0c;box-shadow:inset 0 1px 0 #ffffff1c;padding:7px 0;flex:none}
 .mg-stats .s{padding:0 16px;border-inline-start:1px solid #ffffff17;min-width:0}.mg-stats .s:first-child{border:0}
 .mg-stats small{display:block;font-size:12px;color:#ffffff94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mg-stats p{margin:0;display:flex;align-items:baseline;gap:7px}.mg-stats b{font-size:clamp(22px,3.9vh,36px);line-height:1.15}.mg-stats em{font-style:normal;font-size:11px;color:#ffffff80;white-space:nowrap}
@@ -907,8 +898,24 @@ html.mob .mg,.mg.x{height:auto}
 @media (max-width:900px){.mg .mgr .cur b{font-size:34px}}
 @media (min-width:901px) and (max-width:1400px){.mg #nline,.mg #nline *{white-space:nowrap;font-size:12px}}
 @media (max-width:900px){.mg{padding:12px}.mg .mg-tools{flex-wrap:wrap;justify-content:flex-start;width:100%}.mg .mg-tools>*{white-space:nowrap}.mg .mg-frame,.mg .mg-orn{display:none}.mg::before,.mg .mg-flash{inset:0;border-radius:0}}
-@media (max-width:1400px) and (min-width:901px){.mg{grid-template-columns:168px minmax(0,1fr);column-gap:12px;padding:26px 26px}.mgr .body{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:3px}.mgr{padding:5px 8px 6px}.mg-stats .s{padding:0 9px}.mg-side nav a{font-size:13px;padding:7px 9px}}
-@media (max-width:900px){.mg{display:flex;flex-direction:column;padding:24px 20px}.mg-side{border:0;padding:0;gap:8px;flex:none}.mg-side nav,.mg-card{display:none}.mg-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}.mg-stats .s{padding:0 8px}.mg-stats .s:nth-child(4){border:0}.mg-orn{width:34px;height:34px}.mg-dia{display:none}}
+@media (max-width:1400px) and (min-width:901px){.mg{padding:26px 26px}.mgr .body{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:3px}.mgr{padding:5px 8px 6px}.mg-stats .s{padding:0 9px}}
+@media (max-width:900px){.mg{display:flex;flex-direction:column;padding:24px 20px}.mg-stats .s:nth-child(7){grid-column:1/-1;border:0}.mg-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}.mg-stats .s{padding:0 8px}.mg-stats .s:nth-child(4){border:0}.mg-orn{width:34px;height:34px}.mg-dia{display:none}}
+/* شريط الإشعارات المتحرك (3.17) */
+.mg .mg-alerts{display:flex;position:relative;z-index:5;gap:8px;align-items:center;flex-direction:row;border:1px solid #e2c27f40;border-radius:18px;background:#ffffff0a;padding:5px 8px}
+.mg .tk-play{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #e2c27f66;background:#0003;color:var(--gold);cursor:pointer;font:inherit;font-size:12px}
+.tk-view{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.tk-track,.tk-unit{display:flex;width:max-content;flex:none}.tk-track{direction:rtl;will-change:transform}
+.tk-it{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;font:inherit;font-size:14px;color:#fff;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:4px 14px;margin-inline-end:26px;cursor:pointer;position:relative}
+.tk-it::after{content:'◆';position:absolute;inset-inline-end:-18px;font-size:9px;color:var(--gold)}
+.tk-it i{font-style:normal;font-size:16px}.tk-it:hover{border-color:var(--gold);background:#ffffff1c}
+.tk-it.ok{border-color:#4ade8066}.tk-it.warn{border-color:#fbbf24;background:#78350f90}.tk-it.busy{border-color:#fb923c;background:#7c2d12a0}.tk-it.off{color:#cbd5e1}
+.tk-it.crit{border-color:#e8838d;background:#6b2634d0;animation:mgBlink 1.6s ease-in-out infinite}
+.tk-pop{position:absolute;top:calc(100% + 6px);inset-inline:0;background:#0b1f1af2;border:1px solid var(--gold);border-radius:16px;padding:10px 14px;box-shadow:0 18px 40px #000a;max-height:42vh;overflow:auto}
+.tk-pop h4{margin:0 0 8px;font-weight:400;display:flex;justify-content:space-between;color:var(--gold)}.tk-pop h4 button{background:none;border:0;color:#fff;cursor:pointer;font-size:15px}
+.tk-pop div{display:flex;flex-wrap:wrap;gap:8px}.tk-pop span{background:#ffffff12;border-radius:10px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.mg-top #mgb{flex:none}.mg-top .mg-hello{margin-inline-end:auto;border-inline-start:1px solid #e2c27f55;padding-inline-start:14px;min-width:0}.mg-top .mg-hello h2{font-size:20px}.mg-top .brand h1{font-size:15px}.mg-top .brand p{font-size:12px}
+@media (min-width:901px) and (max-width:1400px){.mg-top{gap:10px}.mg-top .brand h1{font-size:13px;max-width:200px;line-height:1.5}.mg-top .mg-hello h2{font-size:17px}.mg-top .mg-hello p{font-size:11px}.mg-top .mg-btn{font-size:12px;padding-inline:8px}.mg-tools{gap:6px}}
+@media (max-width:900px){.mg .mg-top #mgb{width:100%;min-width:0;max-width:100%}.mg .mg-top .brand,.mg .mg-top .brand>div{min-width:0;max-width:100%}.mg .mg-top .brand h1,.mg .mg-top .brand p{white-space:normal;line-height:1.5}.mg-top .mg-hello{border:0;padding:0;width:100%}.tk-pop{max-height:50vh}}
 .tile.mgr-tile{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:24px 28px;background:linear-gradient(100deg,#312e81aa,#0f766e66,#7c2d1266);border-color:#a5b4fc66}
 .tile.mgr-tile .ic{margin:0;flex:none}
 .tile.mgr-tile .st{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
@@ -1153,7 +1160,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.16.0';
+const APP_VERSION = '3.17.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2459,10 +2466,7 @@ function viewManager() {
     });
   }
   $('#app').innerHTML = `<div class="mg" id="mg"><div class="mg-bg"><i></i><i></i><i></i></div><div class="mg-flash"></div><div class="mg-frame"></div><i class="mg-orn"></i><i class="mg-orn b"></i><i class="mg-orn c"></i><i class="mg-orn d"></i><div class="mg-dia">◆</div>
-    <aside class="mg-side"><div id="mgb"></div>
-      <nav><a class="on">⌂<span>داش بورد الإدارة</span></a><a href="#display">🖥<span>شاشة النداء</span></a><a href="#room=1">🚪<span>غرف السحب</span></a><a href="#station">🖨<span>محطة الطباعة</span></a><a href="#admin">⚙<span>الإدارة</span></a></nav>
-      <div class="mg-card"><small>الغرف الفعّالة الآن</small><p><b id="sa">0</b><s id="sat">/ 6</s></p><div class="seg" id="sseg"></div><small id="slv"></small></div></aside>
-    <header class="mg-top"><div class="mg-hello"><h2 id="hi"></h2><p id="hid"></p></div>
+    <header class="mg-top"><div id="mgb"></div><div class="mg-hello"><h2 id="hi"></h2><p id="hid"></p></div>
       <div class="mg-tools"><b class="mg-clock" id="mgclk"></b><span id="mgconn"></span>
       <button class="mg-btn" id="mgsnd"></button><button class="mg-btn" id="mgntf"></button><button class="mg-btn" onclick="toggleFS()" title="ملء الشاشة">⛶ ملء الشاشة</button><button class="mg-btn" onclick="location.hash=''" title="الرئيسية">⌂</button><button class="mg-btn" id="mgout">خروج</button></div></header>
     <div class="mg-stats" id="mgs"></div>
@@ -2491,6 +2495,59 @@ function viewManager() {
   };
   $('#mgout').onclick = () => { SS.del('bq_mpin'); route(); };
   MG.sound = false; MG.seen = null; try { MG.ntf = localStorage.getItem('bq_mntf') !== '0'; } catch (e) { MG.ntf = true; } sndBtn(); ntfBtn();
+  /* شريط الإشعارات المتحرك: يقف عند تمرير المؤشر، والضغط على أي تنبيه يعرض تفاصيله */
+  const tk = { x: 0, w: 0, sig: '', hover: false, stop: false, open: '', d: null };
+  const bar = $('#mgal');
+  bar.innerHTML = '<button class="tk-play" id="tkplay" title="إيقاف / تشغيل الحركة">⏸</button><div class="tk-view" id="tkview"><div class="tk-track" id="tktrack"></div></div><div class="tk-pop" id="tkpop" hidden></div>';
+  const item = (key, cls, icon, text) => ({ key, html: `<button class="tk-it ${cls}" data-k="${key}"><i>${icon}</i><span>${text}</span></button>` });
+  function mgItems(d) {
+    if (!MG.ntf) return [item('off', 'off', '🔕', 'الإشعارات متوقفة')];
+    const a = [];
+    if (d.crowd) a.push(item('crowd', mgLv(d.n / d.maxN) === 3 ? 'crit' : 'busy', '👥', `ازدحام: المنتظرون <b>${d.n}</b> تجاوزوا الحد <b>${d.maxN}</b>`));
+    if (d.late.length) a.push(item('late', mgLv(d.longest / d.maxW) === 3 ? 'crit' : 'busy', '⏰', `<b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة بدون نداء — أطولهم <b>${d.late[0].label}</b> (${Math.round(d.age(d.late[0]))} د)`));
+    if (d.n && !d.active) a.push(item('rooms', 'warn', '⚠️', 'يوجد منتظرون ولا توجد غرفة فعّالة'));
+    if (!a.length) a.push(item('ok', 'ok', '✅', `لا توجد تنبيهات — التنبيه عند تجاوز ${d.maxW} دقيقة انتظار أو ${d.maxN} منتظر`));
+    a.push(item('wait', '', '👤', `في الانتظار <b>${d.n}</b> مستفيد`));
+    if (d.n) a.push(item('long', '', '⌛', `أطول انتظار <b>${Math.round(d.longest)}</b> دقيقة`));
+    const p = d.rooms.filter((r) => r.open && r.p), c = d.rooms.filter((r) => !r.open);
+    if (p.length) a.push(item('pause', 'warn', '⏸', `استراحة: غرفة ${p.map((r) => r.n).join('، ')}`));
+    if (c.length) a.push(item('closed', 'off', '🚪', `مغلقة: غرفة ${c.map((r) => r.n).join('، ')}`));
+    a.push(item('done', 'ok', '🧪', `تم سحب <b>${d.st.done}</b> من <b>${d.st.issued}</b>`));
+    return a;
+  }
+  function mgPop() {
+    const pop = $('#tkpop'), d = tk.d; pop.hidden = !tk.open || !d; if (pop.hidden) return;
+    const late = tk.open === 'late' || tk.open === 'long';
+    const rows = late ? (tk.open === 'late' ? d.late : d.waiting.slice().sort((a, b) => d.age(b) - d.age(a)).slice(0, 12)).map((t) => `<span><b>${t.label}</b> · ${Math.round(d.age(t))} د</span>`)
+      : d.rooms.map((r) => `<span><b>غرفة ${r.n}</b> · ${!r.open ? 'مغلقة' : r.p ? 'استراحة' : 'فعّالة'} · ينتظر ${r.w} · سُحبوا ${r.done}</span>`);
+    html('tkpop', `<h4>${late ? 'المنتظرون (رقم التذكرة ومدة الانتظار)' : 'حالة الغرف'}<button id="tkx">✕</button></h4><div>${rows.join('') || '<span>لا يوجد</span>'}</div>`);
+  }
+  function mgBar(d) {
+    tk.d = d;
+    const items = mgItems(d), sig = items.map((i) => i.html).join(''), view_ = $('#tkview'), tr = $('#tktrack');
+    if (sig !== tk.sig || tk.vw !== view_.clientWidth) {
+      tk.sig = sig; tk.vw = view_.clientWidth;
+      tr.innerHTML = `<div class="tk-unit">${sig}</div>`;
+      const one = tr.firstChild.offsetWidth, k = one ? Math.max(1, Math.ceil(tk.vw / one)) : 1;
+      const unit = `<div class="tk-unit">${sig.repeat(k)}</div>`;
+      tr.innerHTML = unit + unit; tk.w = tr.firstChild.offsetWidth;
+    }
+    mgPop();
+  }
+  function tkMove(dt) {
+    if (!tk.w) return;
+    if (!tk.hover && !tk.stop && !tk.open) tk.x = (tk.x + dt * 65) % tk.w;
+    $('#tktrack').style.transform = `translateX(${tk.x}px)`;
+  }
+  bar.onpointerover = (e) => { tk.hover = e.pointerType === 'mouse' && !!e.target.closest('.tk-view'); };
+  bar.onpointerleave = () => { tk.hover = false; };
+  bar.onclick = (e) => {
+    const it = e.target.closest('.tk-it');
+    if (e.target.closest('#tkplay')) { tk.stop = !tk.stop; set('tkplay', tk.stop ? '▶' : '⏸'); }
+    else if (e.target.closest('#tkx')) tk.open = '';
+    else if (it && it.dataset.k !== 'off') tk.open = tk.open === it.dataset.k ? '' : it.dataset.k;
+    mgPop();
+  };
   function notify(d) {
     if (!MG.ntf) return;
     /* مفتاح لكل حالة تنبيه، عشان ما يتكرر نفس الإشعار */
@@ -2512,6 +2569,7 @@ function viewManager() {
   const paint = (ms) => {
     if (!$('#mg')) return;
     raf = requestAnimationFrame(paint);
+    if (!still) tkMove(Math.min(0.1, (ms - (tk.t || ms)) / 1000)); tk.t = ms;
     if (ms - last < (still ? 1000 : 33)) return; last = ms;
     const t = still ? 0 : ms / 1000;
     if (still) { gst.v = view.longest; cst.v = view.cup; ost.s = view.storm; ost.r = view.ratio; }
@@ -2529,11 +2587,7 @@ function viewManager() {
     view.storm = Math.min(1, Math.max(d.n / d.maxN, d.longest / d.maxW) / 1.5);
     html('mgb', brandHTML(s, ' • مكتب الإدارة')); html('mgconn', connBadge()); set('mgclk', fT.format(new Date(d.now)));
     set('pw', lv[0]); document.querySelectorAll('#mgpress .steps span').forEach((e, i) => { e.classList.toggle('on', i === d.level); e.style.setProperty('--s', MG_LV[i][1]); });
-    let al = '';
-    if (d.crowd) al += `<div class="mg-al ${mgLv(d.n / d.maxN) === 3 ? 'crit' : ''}"><i>👥</i><div>ازدحام: المنتظرون <b>${d.n}</b> تجاوزوا الحد <b>${d.maxN}</b></div></div>`;
-    if (d.late.length) al += `<div class="mg-al grow ${mgLv(d.longest / d.maxW) === 3 ? 'crit' : ''}"><i>⏰</i><div><b>${d.late.length}</b> تجاوزوا <b>${d.maxW}</b> دقيقة بدون نداء: ${d.late.slice(0, 8).map((t) => `<b>${t.label}</b> (${Math.floor(d.age(t))} د)`).join('، ')}${d.late.length > 8 ? '…' : ''}</div></div>`;
-    if (!al && d.n && !d.active) al = '<div class="mg-al warn grow"><i>⚠️</i><div>يوجد منتظرون ولا توجد غرفة فعّالة</div></div>';
-    html('mgal', !MG.ntf ? '<div class="mg-al off grow"><i>🔕</i><div>الإشعارات متوقفة</div></div>' : al || `<div class="mg-al ok grow"><i>✅</i><div>لا توجد تنبيهات — التنبيه عند تجاوز ${d.maxW} دقيقة انتظار أو ${d.maxN} منتظر</div></div>`);
+    mgBar(d);
     Object.assign(view, { level: d.level, ratio: d.n / d.maxN, longest: d.longest, maxW: d.maxW, rooms: d.rooms, cup: d.st.issued ? d.st.done / d.st.issued : 0 });
     set('wn', d.n); html('wsub', `الحد <b>${d.maxN}</b><br>قيد السحب <b>${d.st.serving}</b>`);
     html('lsub', d.late.length ? `متأخرون: <b>${d.late.length}</b>` : `الحد <b>${d.maxW}</b> دقيقة`);
@@ -2542,12 +2596,11 @@ function viewManager() {
     const nx = d.waiting.slice().sort((a, b) => a.createdAt - b.createdAt).slice(0, 4);
     html('nline', nx.length ? nx.map((t, i) => `<div class="mg-stop ${mgLv(d.age(t) / d.maxW) === 3 ? 'late crit' : d.age(t) > d.maxW ? 'late' : i === 0 ? 'first' : ''}"><b>${t.label}</b>غرفة ${t.room}<span><b>${Math.floor(d.age(t))}</b> د</span></div>`).join('') : '<div class="mg-empty">✨ لا يوجد منتظرون</div>');
     const tile = (l, v, u, cls) => `<div class="s ${cls || ''}"><small>${l}</small><p><b>${v}</b><em>${u}</em></p></div>`;
-    html('mgs', tile('مستفيدو اليوم', d.st.issued, 'مستفيد') + tile('تم سحبهم', d.st.done, d.st.issued ? Math.round(d.st.done / d.st.issued * 100) + '%' : '', 'good') + tile('متوسط الانتظار', Math.round(d.st.avgWait), 'دقيقة') + tile('متوسط مدة السحب', d.st.avgService.toFixed(1), 'دقيقة') + tile('قيد السحب الآن', d.st.serving, 'مستفيد') + tile('تجاوزوا ' + d.maxW + ' دقيقة', d.late.length, 'بدون نداء', d.late.length ? 'bad' : ''));
+    html('mgs', tile('الغرف الفعّالة', d.active, 'من ' + d.rooms.length) + tile('مستفيدو اليوم', d.st.issued, 'مستفيد') + tile('تم سحبهم', d.st.done, d.st.issued ? Math.round(d.st.done / d.st.issued * 100) + '%' : '', 'good') + tile('متوسط الانتظار', Math.round(d.st.avgWait), 'دقيقة') + tile('متوسط مدة السحب', d.st.avgService.toFixed(1), 'دقيقة') + tile('قيد السحب الآن', d.st.serving, 'مستفيد') + tile('تجاوزوا ' + d.maxW + ' دقيقة', d.late.length, 'بدون نداء', d.late.length ? 'bad' : ''));
     const hr = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Riyadh' }).format(new Date(d.now));
     set('hi', hr < 12 ? 'صباح الخير' : 'مساء الخير');
     set('hid', new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(d.now)) + ' · قسم سحب الدم · ' + d.waiting.length + ' في الانتظار');
-    set('sa', d.active); set('sat', '/ ' + d.rooms.length); set('slv', 'حالة القسم: ' + lv[0]);
-    html('sseg', d.rooms.map((r) => `<i class="${!r.open ? '' : r.p ? 'p' : 'on'}" title="غرفة ${r.n}"></i>`).join(''));
+
     const share = Math.ceil(d.maxN / Math.max(1, d.active));
     html('mgr', d.rooms.map((r) => {
       const l = mgLv(Math.max(r.w / share, r.longest / d.maxW));
