@@ -967,6 +967,10 @@ html.mob .mg,.mg.x{height:auto}
 .rv-ask-b{display:flex;gap:10px;width:100%}
 .rv-ask-b .btn{flex:1;font-size:18px;padding:14px;justify-content:center}
 .rv-ask small{color:#6b858c;font-size:13px}
+/* 3.26 */
+.mg .a-map h3{display:flex;align-items:center;gap:8px;font-size:clamp(17px,1.35vw,24px);top:10px;right:14px}
+.mg .a-map h3 em{font-style:normal;font-family:'RUB',sans-serif;font-weight:700;font-size:.72em;letter-spacing:2px;direction:ltr;background:#ef4444;color:#fff;border-radius:8px;padding:2px 9px 1px;box-shadow:0 0 14px #ef4444aa;animation:mgBlink 1.8s infinite}
+.mg .a-map h3 .live{display:none}
 .tile.mgr-tile{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:24px 28px;background:linear-gradient(100deg,#312e81aa,#0f766e66,#7c2d1266);border-color:#a5b4fc66}
 .tile.mgr-tile .ic{margin:0;flex:none}
 .tile.mgr-tile .st{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
@@ -1211,7 +1215,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.25.0';
+const APP_VERSION = '3.26.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2804,100 +2808,74 @@ void main(){
     g.fillText(L ? `${hot ? 'تم الإسقاط الآن' : 'آخر إسقاط'} — تذكرة ${L.label} على غرفة ${L.room}` : 'بانتظار سحب تذكرة', 318, 321.5);
     g.restore(); g.direction = 'inherit';
   }
-  /* ---------- خريطة القسم الحية (نقاط التذاكر حول كل غرفة) ---------- */
-  const NX = ['#34d399', '#5b8def', '#e7b04a', '#e8559a', '#8b6cf0', '#cfd8e3'];
+  /* ---------- خريطة القسم الحية: عرض مداري، كل غرفة قطاع يدور مع بقية الغرف ---------- */
+  const NX = ['#34d399', '#5b8def', '#f0b445', '#ef5da8', '#9b7bff', '#5fd4e8'];
   function nexus(c, o, t, st) {
     const f = fit(c); if (!f) return; const { g, w, h } = f, K = Math.min(w, h) / 360;
-    if (!st.nx) {
-      st.nx = { mode: 0, mix: 0, hover: -1, pin: -99, pos: {}, last: t, K: 1, ox: 0, oy: 0, hubs: [] };
-      const hit = (e, click) => {
-        const N = st.nx, r = c.getBoundingClientRect(), x = (e.clientX - r.left - N.ox) / N.K, y = (e.clientY - r.top - N.oy) / N.K;
-        if (click && y > 316) { if (x > 98 && x < 178) N.mode = 0; else if (x >= 182 && x < 262) N.mode = 1; return; }
-        let best = -1, bd = 46; N.hubs.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
-        N.hover = best; if (best >= 0) N.pin = N.now;
-      };
-      c.addEventListener('pointermove', (e) => hit(e)); c.addEventListener('pointerdown', (e) => hit(e, true));
-      c.addEventListener('pointerleave', () => { st.nx.hover = -1; st.nx.pin = -99; }); c.style.cursor = 'pointer';
-    }
-    const N = st.nx, dt = clamp(t - N.last, 0, .08); N.last = t; N.now = t;
-    N.K = K; N.ox = (w - 360 * K) / 2; N.oy = (h - 360 * K) / 2;
-    N.mix += (N.mode - N.mix) * Math.min(1, dt * 4);
-    g.save(); g.translate(N.ox, N.oy); g.scale(K, K); g.direction = 'rtl'; g.textBaseline = 'middle'; g.textAlign = 'center';
-    const CX = 180, CY = 180, n = o.rooms.length, mx = N.mix;
+    g.save(); g.translate((w - 360 * K) / 2, (h - 360 * K) / 2); g.scale(K, K); g.direction = 'rtl'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    const CX = 180, CY = 191, n = o.rooms.length, SEC = TAU / n, spin = -Math.PI / 2 + t * .045;
+    /* إزاحة الرسمة تحت العنوان حتى لا تتقاطع مع بطاقات الغرف */
+    g.translate(CX, 199); g.scale(.9, .9); g.translate(-CX, -CY);
+    const at = (a, r) => [CX + Math.cos(a) * r, CY + Math.sin(a) * r];
     const dot = (x, y, r, color, a) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = color; g.fill(); g.globalAlpha = 1; };
-    const glow = (x, y, color, r, a) => { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; oval(g, x, y, r, r, rad(g, x, y, 0, r, [[0, color + 'c0'], [.35, color + '38'], [1, color + '00']])); g.restore(); };
-    const angle = (i) => -Math.PI / 2 + (i * TAU) / n + Math.sin(t * .11) * .05;
-    const hub = (i) => { const a = angle(i) + mx * t * .05, r = 56 + mx * 8; return [CX + Math.cos(a) * r, CY + Math.sin(a) * r]; };
-    /* موضع النقطة رقم k للغرفة i: مروحة (شعاعي) أو حلقات (مداري) */
-    const spot = (i, k) => {
-      let row = 0, first = 0; while (row < 6 && k >= first + row + 4) { first += row + 4; row++; }
-      const cnt = row + 4, j = k - first, a = angle(i) + (j - (cnt - 1) / 2) * (.82 / Math.max(3, cnt - 1)), r = 78 + row * 11.5 + Math.sin(t * 1.4 + k * .7 + i) * .7;
-      const oa = angle(i) + mx * t * (.09 - row * .011) + ((j + .5) / cnt - .5) * (TAU / n) * .9, or = 76 + row * 11.5;
-      return [CX + Math.cos(a) * r * (1 - mx) + Math.cos(oa) * or * mx, CY + Math.sin(a) * r * (1 - mx) + Math.sin(oa) * or * mx];
-    };
-    const SLOTS = 49;
-    /* حلقات الخلفية */
-    [56, 101, 146].forEach((r, k) => { g.beginPath(); g.arc(CX, CY, r, 0, TAU); g.strokeStyle = `rgba(79,232,192,${.07 + mx * .09 - k * .015})`; g.lineWidth = .7; g.stroke(); });
-    N.hubs = o.rooms.map((r, i) => hub(i));
-    /* النقطة المختارة: تحت المؤشر، وإلا تتنقل تلقائياً بين الغرف */
-    const sel = t - N.pin < 6 && N.hover >= 0 ? N.hover : (t % 4.5 < 3.2 ? Math.floor(t / 4.5) % n : -1);
-    const fx = st.fx.filter((e) => e.t0 != null && t - e.t0 >= 0 && t - e.t0 < 4);
+    const arc = (r, a0, a1, color, width) => { g.beginPath(); g.arc(CX, CY, r, a0, a1); g.strokeStyle = color; g.lineWidth = width; g.stroke(); };
+    const glow = (x, y, color, r, a) => { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; oval(g, x, y, r, r, rad(g, x, y, 0, r, [[0, color + 'b0'], [.4, color + '30'], [1, color + '00']])); g.restore(); };
+    const RING = [83, 96, 109, 122], CNT = [8, 10, 11, 12], SLOTS = 41;
+    const mid = (i) => spin + i * SEC;
+    const spot = (i, k) => { let row = 0, first = 0; while (row < 3 && k >= first + CNT[row]) { first += CNT[row]; row++; } return at(mid(i) + ((k - first + .5) / CNT[row] - .5) * SEC * .82, RING[row]); };
+    /* القرص والمدارات */
+    oval(g, CX, CY, 138, 138, rad(g, CX, CY, 20, 138, [[0, '#4fe8c01c'], [.6, '#4fe8c008'], [1, '#4fe8c000']]));
+    RING.forEach((r) => arc(r, 0, TAU, 'rgba(150,220,210,.09)', .7));
+    arc(58, 0, TAU, 'rgba(79,232,192,.22)', .8);
+    for (let k = 0; k < 72; k++) { const a = (k * TAU) / 72 - t * .03, p = at(a, 141), q = at(a, k % 6 ? 143.5 : 146); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.strokeStyle = 'rgba(150,220,210,.22)'; g.lineWidth = .7; g.stroke(); }
+    /* شعاع مسح هادئ */
+    for (let k = 0; k < 26; k++) { const a = t * .6 - k * .035; g.beginPath(); g.moveTo(CX, CY); g.arc(CX, CY, 130, a - .036, a); g.closePath(); g.fillStyle = `rgba(79,232,192,${.07 * (1 - k / 26)})`; g.fill(); }
     o.rooms.forEach((r, i) => {
-      const col = !r.open ? '#5d6b76' : NX[i % NX.length], H = N.hubs[i], dim = sel >= 0 && sel !== i ? .45 : 1;
-      const done = Math.min(r.done, SLOTS - Math.min(r.w, SLOTS)), wait = Math.min(r.w, SLOTS);
-      g.beginPath(); g.moveTo(CX, CY); g.lineTo(H[0], H[1]); g.strokeStyle = col + (sel === i ? 'c0' : '45'); g.lineWidth = sel === i ? 1.4 : .8; g.stroke();
-      if (r.open) { const u = (t * .45 + i * .17) % 1; dot(CX + (H[0] - CX) * u, CY + (H[1] - CY) * u, 1.5, col, .9); }
+      const col = !r.open ? '#64748b' : NX[i % NX.length], a = mid(i), a0 = a - SEC * .44, a1 = a + SEC * .44;
+      const wait = Math.min(r.w, SLOTS), done = Math.min(r.done, SLOTS - wait);
+      g.beginPath(); g.arc(CX, CY, 131, a0, a1); g.arc(CX, CY, 74, a1, a0, true); g.closePath(); g.fillStyle = rad(g, CX, CY, 74, 131, [[0, col + '02'], [1, col + (r.open ? '1c' : '10')]]); g.fill();
+      g.lineCap = 'round'; arc(134, a0, a1, col + (r.open ? 'e0' : '60'), 2.6); g.lineCap = 'butt';
+      const H = at(a, 59);
+      const P0 = at(a, 39); g.beginPath(); g.moveTo(P0[0], P0[1]); g.lineTo(H[0], H[1]); g.strokeStyle = col + '70'; g.lineWidth = 1; g.stroke();
+      if (r.open) { const u = (t * .5 + i * .17) % 1, p = at(a, 39 + 20 * u); dot(p[0], p[1], 1.6, col, .95); }
       for (let k = 0; k < SLOTS; k++) {
-        const [x, y] = spot(i, k), tw = .8 + .2 * Math.sin(t * 2.2 + k * 1.9 + i * 3);
-        if (k < wait) { glow(x, y, col, 8, .8 * tw * dim); dot(x, y, 3.1, col, dim); dot(x, y, 1.2, '#fff', .9 * tw * dim); }
-        else if (k < wait + done) dot(x, y, 2.3, col, .62 * dim);
-        else dot(x, y, 1.25, col, (r.open ? .22 : .12) * tw * dim);
+        const [x, y] = spot(i, k), tw = .82 + .18 * Math.sin(t * 2 + k * 1.9 + i * 3);
+        if (k < wait) { glow(x, y, col, 7.5, .75 * tw); dot(x, y, 3.2, col, 1); dot(x, y, 1.2, '#fff', .9 * tw); }
+        else if (k < wait + done) dot(x, y, 2.4, col, .5);
+        else dot(x, y, 1.1, col, r.open ? .2 : .14);
       }
-      /* عقدة الغرفة */
-      glow(H[0], H[1], col, sel === i ? 26 : 18, .7);
-      dot(H[0], H[1], 8.5, '#06131a', 1); g.beginPath(); g.arc(H[0], H[1], 8.5, 0, TAU); g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
-      g.fillStyle = '#fff'; g.font = '700 9.5px RUB, sans-serif'; g.fillText(String(r.n), H[0], H[1] + .5);
-      /* اسم الغرفة على الحافة */
-      const a = angle(i), lx = clamp(CX + Math.cos(a) * 166, 30, 330), ly = clamp(CY + Math.sin(a) * 158, 27, 306);
-      g.font = '700 10px RUB, sans-serif'; g.fillStyle = col; g.fillText(`غرفة ${r.n}`, lx, ly - 5);
-      g.font = '8.5px RUB, sans-serif'; g.fillStyle = '#9fb6b4'; g.fillText(!r.open ? 'مغلقة' : r.p ? 'استراحة' : `${r.w} في الانتظار`, lx, ly + 6);
+      glow(H[0], H[1], col, 17, .6);
+      dot(H[0], H[1], 10, '#06141b', 1); g.beginPath(); g.arc(H[0], H[1], 10, 0, TAU); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke();
+      g.fillStyle = '#fff'; g.font = '700 11px RUB, sans-serif'; g.fillText(String(r.n), H[0], H[1] + .5);
+      /* بطاقة الغرفة على الحافة: الاسم وعدد المنتظرين */
+      const L = at(a, 155), bw = 64, bh = 28, x = clamp(L[0] - bw / 2, 2, 358 - bw), y = clamp(L[1] - bh / 2, 2, 358 - bh);
+      g.beginPath(); if (g.roundRect) g.roundRect(x, y, bw, bh, 14); else g.rect(x, y, bw, bh); g.fillStyle = '#07171df0'; g.fill(); g.strokeStyle = col + '90'; g.lineWidth = 1; g.stroke();
+      const state = !r.open ? 'مغلقة' : r.p ? 'استراحة' : null;
+      g.fillStyle = '#eafaf6';
+      if (state) { g.font = '700 10px RUB, sans-serif'; g.fillText(`غرفة ${r.n}`, x + bw / 2, y + 9); g.font = '8.5px RUB, sans-serif'; g.fillStyle = r.p && r.open ? '#fbbf24' : '#94a3b8'; g.fillText(state, x + bw / 2, y + 20.5); }
+      else { dot(x + 14, y + 14, 10.5, col, 1); g.fillStyle = '#04121a'; g.font = '700 11px RUB, sans-serif'; g.fillText(String(r.w), x + 14, y + 14.5); g.fillStyle = '#eafaf6'; g.font = '700 10.5px RUB, sans-serif'; g.fillText(`غرفة ${r.n}`, x + 43, y + 14.5); }
     });
-    /* المركز: صالة الانتظار */
+    /* المركز: المنتظرون في الصالة */
     const total = o.rooms.reduce((s, r) => s + r.w, 0);
-    glow(CX, CY, '#4fe8c0', 42, .8);
-    for (let k = 0; k < 2; k++) { const u = (t * .5 + k * .5) % 1; g.beginPath(); g.arc(CX, CY, 17 + u * 24, 0, TAU); g.strokeStyle = `rgba(79,232,192,${(1 - u) * .55})`; g.lineWidth = 1; g.stroke(); }
-    dot(CX, CY, 18, '#05161a', 1); g.beginPath(); g.arc(CX, CY, 18, 0, TAU); g.strokeStyle = '#4fe8c0'; g.lineWidth = 1.6; g.stroke();
-    g.fillStyle = '#fff'; g.font = '700 14px RUB, sans-serif'; g.fillText(String(total), CX, CY - 3); g.font = '7px RUB, sans-serif'; g.fillStyle = '#7fd9c2'; g.fillText('بالصالة', CX, CY + 9);
+    glow(CX, CY, '#4fe8c0', 66, .75);
+    for (let k = 0; k < 2; k++) { const u = (t * .45 + k * .5) % 1; arc(38 + u * 18, 0, TAU, `rgba(79,232,192,${(1 - u) * .5})`, 1); }
+    dot(CX, CY, 39, '#04151a', 1); arc(39, 0, TAU, '#4fe8c0', 2.2); arc(34, t * .8, t * .8 + 1.6, '#a7f3d0', 1.2); arc(34, t * .8 + Math.PI, t * .8 + Math.PI + 1.6, '#a7f3d0', 1.2);
+    g.fillStyle = '#fff'; g.font = '700 30px RUB, sans-serif'; g.fillText(String(total), CX, CY - 7);
+    g.font = '700 13px RUB, sans-serif'; g.fillStyle = '#8ff5d6'; g.fillText('بالصالة', CX, CY + 18);
     /* تذكرة جديدة: شهاب من المركز إلى نقطتها */
     st.fx = st.fx.filter((e) => {
       const i = o.rooms.findIndex((r) => r.n === e.room); if (i < 0) return false;
       if (e.t0 == null) e.t0 = t + (e.delay || 0);
       const age = t - e.t0; if (age < 0) return true;
-      const to = spot(i, Math.max(0, Math.min(SLOTS, o.rooms[i].w) - 1)), H = N.hubs[i], u = Math.min(1, age / 1);
-      const at = (v) => [(1 - v) * (1 - v) * CX + 2 * (1 - v) * v * H[0] + v * v * to[0], (1 - v) * (1 - v) * CY + 2 * (1 - v) * v * H[1] + v * v * to[1]];
-      if (age < 1.1) { for (let k = 0; k < 16; k++) { const p = at(Math.max(0, u - k * .03)); dot(p[0], p[1], 3 * (1 - k / 16) + .4, '#8ff6ff', 1 - k / 16); } glow(...at(u), '#5ff0ff', 16, 1); }
+      const to = spot(i, Math.max(0, Math.min(SLOTS, o.rooms[i].w) - 1)), H = at(mid(i) - .35, 66), u = Math.min(1, age);
+      const q = (v) => [(1 - v) * (1 - v) * CX + 2 * (1 - v) * v * H[0] + v * v * to[0], (1 - v) * (1 - v) * CY + 2 * (1 - v) * v * H[1] + v * v * to[1]];
+      if (age < 1.1) { for (let k = 0; k < 16; k++) { const p = q(Math.max(0, u - k * .03)); dot(p[0], p[1], 3 * (1 - k / 16) + .4, '#8ff6ff', 1 - k / 16); } const p = q(u); glow(p[0], p[1], '#5ff0ff', 16, 1); }
       else {
         if (!e.hit) { e.hit = 1; st.last = e; if (o.hit) o.hit(e.room); }
         const a = (age - 1.1) % 1; g.beginPath(); g.arc(to[0], to[1], 4 + a * 14, 0, TAU); g.strokeStyle = `rgba(143,246,255,${(1 - a) * (age > 3 ? 4 - age : 1)})`; g.lineWidth = 1.4; g.stroke();
       }
       return age < 4;
     });
-    /* بطاقة التفاصيل */
-    const box = (x, y, bw, bh, color) => { const px = clamp(x - bw / 2, 4, 356 - bw), py = clamp(y, 4, 312 - bh); g.fillStyle = '#06151af2'; g.fillRect(px, py, bw, bh); g.strokeStyle = color + 'c0'; g.lineWidth = 1; g.strokeRect(px, py, bw, bh); g.fillStyle = color; g.fillRect(px + bw - 2.5, py, 2.5, bh); return [px + bw - 9, py]; };
-    const fresh = fx.find((e) => e.hit);
-    if (fresh) { const [x, y] = box(72, 6, 136, 34, '#8ff6ff'); g.textAlign = 'right'; g.font = '700 12px RUB, sans-serif'; g.fillStyle = '#fff'; g.fillText(`تذكرة ${fresh.label}`, x, y + 11); g.font = '9px RUB, sans-serif'; g.fillStyle = '#8ff6ff'; g.fillText(`أضيفت الآن إلى غرفة ${fresh.room}`, x, y + 25); }
-    else if (sel >= 0) {
-      const r = o.rooms[sel], H = N.hubs[sel], col = !r.open ? '#8a99a6' : NX[sel % NX.length];
-      const [x, y] = box(70, 6, 132, 62, col);
-      g.beginPath(); g.arc(H[0], H[1], 13 + Math.sin(t * 5), 0, TAU); g.strokeStyle = col; g.lineWidth = 1; g.stroke();
-      g.textAlign = 'right'; g.font = '700 11.5px RUB, sans-serif'; g.fillStyle = col; g.fillText(`غرفة ${r.n}`, x, y + 11);
-      g.font = '9px RUB, sans-serif'; g.fillStyle = '#dcefeb';
-      g.fillText(!r.open ? 'مغلقة اليوم' : r.p ? 'استراحة' : r.cur ? `تسحب الآن: ${r.cur}` : 'جاهزة', x, y + 26);
-      g.fillText(`منتظرون ${r.w}  ·  تم ${r.done}`, x, y + 39);
-      g.fillStyle = r.late ? '#ff8a8a' : '#8fb8ae'; g.fillText(r.next ? `التالي ${r.next} · من ${r.nextAge} د` : 'لا يوجد منتظرون', x, y + 52);
-    }
-    /* أزرار الشكل */
-    ['شعاعي', 'مداري'].forEach((label, k) => { const x = 98 + k * 84, on = N.mode === k; g.fillStyle = on ? '#4fe8c0' : '#0b1b21'; g.fillRect(x, 326, 80, 20); g.strokeStyle = '#4fe8c060'; g.lineWidth = .8; g.strokeRect(x, 326, 80, 20); g.textAlign = 'center'; g.font = '700 10px RUB, sans-serif'; g.fillStyle = on ? '#04231b' : '#a9d8cc'; g.fillText(label, x + 40, 336.5); });
     g.restore(); g.direction = 'inherit';
   }
   return { ocean, gauge, tree, cup, flow, drop, nexus };
@@ -2953,7 +2931,7 @@ function viewManager() {
       <section class="mg-p a-press" id="mgpress"><h3>مستوى الضغط</h3><div class="mg-orb"><i></i><i></i><i></i><div class="core"><b id="pw"></b></div></div><div class="steps"><span>هادئ</span><span>متوسط</span><span>مزدحم</span><span>حرج</span></div></section>
       <section class="mg-p a-gauge"><h3>أطول انتظار</h3><canvas id="c_gauge"></canvas><div class="mg-note" id="lsub"></div></section>
       <section class="mg-p a-tree"><canvas id="c_treegl"></canvas><canvas id="c_tree"></canvas><h3>شجرة الغرف</h3><div class="mg-note" id="rsub"></div></section>
-      <section class="mg-p a-map"><h3><i class="live"></i>خريطة القسم الحية</h3><canvas id="c_map"></canvas></section>
+      <section class="mg-p a-map"><h3><i class="live"></i>خريطة القسم <em>LIVE</em></h3><canvas id="c_map"></canvas></section>
       <section class="mg-p a-cup"><canvas id="c_cup"></canvas><div class="cup-info"><h3>إنتاجية اليوم</h3><p><b id="dn">0</b><small>تم سحبهم</small></p><div class="cup-bar"><i id="dbar"></i></div><div id="dsub"></div></div></section>
       <section class="mg-rooms a-rooms" id="mgr"></section>
       <section class="mg-p a-flow"><h3>نبض الوصول حسب الساعة</h3><canvas id="c_flow"></canvas></section>
