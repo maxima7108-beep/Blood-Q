@@ -977,6 +977,71 @@ html.mob .mg,.mg.x{height:auto}
 .tile.mgr-tile .st span{background:#0006;border-radius:14px;padding:8px 14px;font-size:14px}
 .tile.mgr-tile .st span.bad{background:#dc2626}
 html.mob .tile.mgr-tile{flex-wrap:wrap}
+/* 3.27: شاشة الغرفة على الجوال — صفحة واحدة ثابتة */
+.rv-myq-t{display:none}
+html.mob:has(.rv),html.mob:has(.rv) body{overflow:hidden;height:100%;overscroll-behavior:none}
+html.mob #app:has(.rv){min-height:0;height:100%}
+html.mob .rv{position:fixed;inset:0;height:auto;max-width:520px;margin:0 auto}
+html.mob .rv .bar{position:static;flex-wrap:nowrap;justify-content:space-between;padding:8px 10px 6px;padding-top:max(8px,env(safe-area-inset-top));gap:6px}
+html.mob .rv .bar>.row{width:auto;order:0;flex:none;overflow:visible;padding:0;gap:5px}
+html.mob .rv-mt{gap:8px;overflow:hidden}
+html.mob .rv-mt-no{width:36px;height:36px;border-radius:11px;font-size:20px}
+html.mob .rv-mt b{font-size:15.5px;white-space:nowrap}
+html.mob .rv .bar .switch{font-size:11.5px;padding:4px 8px 4px 4px;gap:5px}
+html.mob .rv-wrap{padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+html.mob .rv-main{gap:clamp(5px,1.1dvh,10px)}
+html.mob .rv .now{order:1;flex:none;min-height:0;height:clamp(104px,19dvh,170px);padding:6px 10px;gap:0;border-radius:20px}
+html.mob .rv .now .cap{font-size:12.5px;margin:0}
+html.mob .rv .now .n{font-size:clamp(52px,10dvh,100px);line-height:1;margin:0}
+html.mob .rv .now .meta{margin:2px 0 0;flex-wrap:nowrap}
+html.mob .rv .now .meta span{font-size:11px;padding:2px 8px;white-space:nowrap}
+html.mob .rv-sec{order:2;display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(5px,1dvh,8px)}
+html.mob .rv-sec .act{height:clamp(40px,6.2dvh,52px);border-radius:15px;font-size:14.5px;font-weight:800}
+html.mob .rv-sec #brecall{grid-column:1/-1;height:clamp(50px,8.4dvh,70px);font-size:clamp(18px,5.6vw,23px);gap:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2300;border:0;box-shadow:0 8px 18px rgba(245,158,11,.38),inset 0 1px 0 #ffffff70}
+html.mob .rv-sec #brecall svg{width:26px;height:26px}
+html.mob .rv-sec #bdone{order:2;background:#059669;color:#fff}
+html.mob .rv-sec #bno{order:3;background:#fff;border:1.5px solid #fecdd3;color:#be123c}
+html.mob .rv-sec .act:disabled{opacity:.45;box-shadow:none}
+/* أرقام غرفتي: تأخذ كل المساحة المتبقية */
+html.mob .rv-myq{order:3;flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:18px;overflow:hidden}
+html.mob .rv-myq-n{position:absolute;width:0;height:0;overflow:hidden;min-width:0;opacity:0}
+html.mob .rv-myq-side{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);gap:6px;align-items:center}
+html.mob .rv-myq-t{display:block;font-size:13.5px;color:#0b2c35;white-space:nowrap}
+html.mob .rv-myq-st{font-size:0;justify-self:end}
+html.mob .rv-myq-st::after{content:none}
+html.mob .rv-myq-st i{margin:0;width:9px;height:9px}
+html.mob .rv-myq-list{grid-column:1/-1;align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:34px;align-content:start;gap:6px;overflow-y:auto;overflow-x:hidden;min-height:0}
+html.mob .rv-myq-list span{justify-content:center;gap:4px;padding:0;border-radius:10px;min-width:0}
+html.mob .rv-myq-list span b{font-size:1em;line-height:1}
+html.mob .rv-myq-list span.first{grid-column:span 2}
+html.mob .rv-myq-list span.first small{font-size:.62em;white-space:nowrap}
+html.mob .rv-myq-list em{grid-column:1/-1;text-align:center;align-self:center;font-size:14px;padding:8px 0}
+html.mob .rv-next{order:4;flex:none;min-height:0;max-height:none;height:clamp(58px,9.6dvh,82px);border-radius:20px}
+html.mob .rv-next-ic{width:clamp(40px,6dvh,54px);height:clamp(40px,6dvh,54px);border-radius:15px}
+html.mob .rv-next-t b{font-size:clamp(19px,6vw,25px)}
+html.mob .rv-next-t small{font-size:12.5px}
+html.mob .rv-mbar{order:5}
+html.mob .rv-mbar button{height:clamp(34px,5.2dvh,44px);border-radius:13px}
+html.mob .rv-mt small,html.mob .rv-mt small *{white-space:nowrap}
+html:not(.mob) .rv-myq-list{max-height:96px;overflow-y:auto}
+@media (max-width:439px){html.mob .rv-mt b{display:none}}
+/* الجوال بالعرض: عمودين */
+@media (orientation:landscape) and (max-height:520px){
+html.mob .rv{max-width:none}
+html.mob .rv .bar{padding:5px 10px}
+html.mob .rv-wrap{padding:6px 10px}
+html.mob .rv-main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto auto auto;gap:6px}
+html.mob .rv .now{grid-area:1/1/2/2;height:auto}
+html.mob .rv .now .n{font-size:clamp(40px,17dvh,90px)}
+html.mob .rv-sec{grid-area:2/1/5/2;align-content:end}
+html.mob .rv-sec .act{height:40px}
+html.mob .rv-sec #brecall{height:48px}
+html.mob .rv-myq{grid-area:1/2/3/3}
+html.mob .rv-next{grid-area:3/2/4/3;height:56px}
+html.mob .rv-next-t{gap:0}html.mob .rv-next-t b{font-size:19px;line-height:1.3}html.mob .rv-next-t small{font-size:11px;line-height:1.2}
+html.mob .rv-mbar{grid-area:4/2/5/3}
+html.mob .rv-mbar button{height:32px}
+}
 </style>
 </head>
 <body>
@@ -1215,7 +1280,7 @@ html.mob .tile.mgr-tile{flex-wrap:wrap}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.26.0';
+const APP_VERSION = '3.27.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1829,10 +1894,10 @@ function viewRoom(room) {
     });
   }
   document.title = 'غرفة ' + room + ' — سحب الدم';
-  $('#app').innerHTML = `<div class="lt rv"><div class="bar"><div id="rb"></div><div class="rv-mt"><span class="rv-mt-no">${room}</span><div><b>غرفة السحب ${room}</b><small id="rmtc"></small></div></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء على جهاز الغرفة إذا ما فيه شاشة نداء"><input type="checkbox" id="rvoice"><i></i>🔊 الصوت هنا</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label><button class="btn" onclick="location.hash='room'">تغيير الغرفة</button></div></div>
+  $('#app').innerHTML = `<div class="lt rv"><div class="bar"><div id="rb"></div><div class="rv-mt"><span class="rv-mt-no">${room}</span><div><b>غرفة السحب ${room}</b><small id="rmtc"></small></div></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء على جهاز الغرفة إذا ما فيه شاشة نداء"><input type="checkbox" id="rvoice"><i></i>🔊 الصوت هنا</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label></div></div>
     <div class="wrap rv-wrap"><div id="rban"></div><div class="rv-grid">
       <section class="rv-main">
-        <div class="rv-myq" id="rmyq"><div class="rv-myq-n"><b id="rmyqn" class="num">0</b><span>رقم بانتظار غرفتك</span></div><div class="rv-myq-side"><div class="rv-myq-st" id="rmyqst"></div><div class="rv-myq-list" id="rmyql"></div></div></div>
+        <div class="rv-myq" id="rmyq"><div class="rv-myq-n"><b id="rmyqn" class="num">0</b><span>رقم بانتظار غرفتك</span></div><div class="rv-myq-side"><b class="rv-myq-t">أرقام غرفتك المحجوزة</b><div class="rv-myq-st" id="rmyqst"></div><div class="rv-myq-list" id="rmyql"></div></div></div>
         <div class="card now" id="rnow"></div>
         <button class="rv-next" id="bnext"><span class="rv-next-ic">${IC.next}</span><span class="rv-next-t"><b>نداء الرقم التالي</b><small id="rnexthint">—</small></span><kbd>Enter</kbd></button>
         <div class="rv-sec">
@@ -1929,6 +1994,18 @@ function viewRoom(room) {
     const step = (t) => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(from + (v - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
+  /* توزيع أرقام الغرفة داخل مساحتها: يكبر الخط إذا قلّت ويصغر إذا كثرت */
+  const fitMine = () => {
+    const box = $('#rmyql'); if (!box) return;
+    const items = box.querySelectorAll('span'), n = items.length;
+    if (!document.documentElement.classList.contains('mob') || !n) { box.style.cssText = ''; return; }
+    const W = box.clientWidth, H = box.clientHeight, gap = 6; let best = { f: 0, c: 4, rh: 34 };
+    for (let c = 3; c <= 8; c++) { const rows = Math.ceil((n + 1) / c), cw = (W - gap * (c - 1)) / c, rh = Math.min(56, (H - gap * (rows - 1)) / rows), f = Math.min(cw * .3, rh * .58, 26); if (f > best.f) best = { f, c, rh }; }
+    if (best.f < 12.5) best = { f: 13, c: Math.max(4, Math.floor((W + gap) / 52)), rh: 28 };
+    box.style.gridTemplateColumns = `repeat(${best.c},minmax(0,1fr))`; box.style.gridAutoRows = Math.floor(best.rh) + 'px'; box.style.fontSize = best.f.toFixed(1) + 'px';
+  };
+  window.addEventListener('resize', fitMine); cleanup.push(() => window.removeEventListener('resize', fitMine));
+  window.scrollTo(0, 0);
   const others = (s) => QCore.allWaiting(s).filter((t) => t.room !== room);
   const openPull = () => { drawPull(Sync.state); $('#rpm').classList.add('on'); };
   const closePull = () => $('#rpm').classList.remove('on');
@@ -1967,8 +2044,9 @@ function viewRoom(room) {
       box.className = 'rv-myq' + (!open ? ' off' : ps ? ' ps' : mine.length >= 8 ? ' hot' : mine.length ? '' : ' zero');
       tween($('#rmyqn'), open ? mine.length : 0);
       $('#rmyqst').innerHTML = !open ? '<i></i>الغرفة مغلقة — لا تُحجز عليها أرقام حتى يتم تفعيلها' : ps ? '<i></i>استراحة — الأرقام الجديدة تروح للغرف الثانية' : '<i></i>الغرفة مفتوحة وتستقبل أرقام';
-      $('#rmyql').innerHTML = open && mine.length ? mine.slice(0, 6).map((t, i) => `<span class="${i === 0 ? 'first' : ''}"><b class="num">${esc(t.label)}</b>${i === 0 ? `<small>${mins(Date.now() - t.createdAt)} د</small>` : ''}</span>`).join('') + (mine.length > 6 ? `<span class="more">+${mine.length - 6}</span>` : '')
-        : `<em>${open && !ps ? 'ما فيه أحد بالانتظار على غرفتك' : '—'}</em>`; }
+      $('#rmyql').innerHTML = open && mine.length ? mine.map((t, i) => `<span class="${i === 0 ? 'first' : ''}"><b class="num">${esc(t.label)}</b>${i === 0 ? `<small>${mins(Date.now() - t.createdAt)} د</small>` : ''}</span>`).join('')
+        : `<em>${open && !ps ? 'ما فيه أحد بالانتظار على غرفتك' : '—'}</em>`;
+      fitMine(); }
     tween($('#reta'), Math.round(Math.ceil(all.length / rooms) * (st.avgService > 0.5 ? st.avgService : (s.settings.avgServiceMin || 4)))); tween($('#rlong'), longest);
     $('.rv-big').classList.toggle('hot', all.length >= rooms * 5);
     let ra = '', mx = 1; for (let i = 1; i <= s.settings.roomCount; i++) mx = Math.max(mx, QCore.waitingFor(s, i).length);
