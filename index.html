@@ -1064,27 +1064,72 @@ html.mob .rv-mbar button{height:32px}
   window.BQ_LITE = true;
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-  var css = '#tvl{position:fixed;left:0;top:0;width:100%;height:100%;z-index:99999;background:#04161d;color:#fff;direction:rtl;font-family:MBA,RUB,Tahoma,Arial,sans-serif;overflow:hidden;text-align:center}' +
-    '#tvl div{position:absolute;box-sizing:border-box;overflow:hidden;white-space:nowrap}' +
-    '#tvh{right:2%;left:18%;top:2%;height:9%;font-size:1.5em;line-height:1.3;text-align:right}#tvh small{display:block;font-size:.6em;color:#5eead4}' +
-    '#tvc{left:2%;top:2%;width:16%;height:9%;font-size:2em;line-height:2.2;direction:ltr;font-family:RUB,Arial}' +
-    '#tvm{right:2%;top:13%;width:38%;height:68%;background:#0b2a35;border:3px solid #2dd4bf;border-radius:24px}' +
-    '#tvm div{left:0;width:100%}#tvcap{top:4%;font-size:1.6em;color:#9fd8d0}#tvn{top:13%;height:45%;font-size:10em;line-height:1.05;color:#5eead4;font-family:RUB,Arial;direction:ltr}' +
-    '#tvt{top:59%;font-size:1.8em}#tvr{top:70%;height:28%;font-size:5.6em;line-height:1.2;color:#fbbf24;font-family:RUB,Arial}' +
-    '#tvm.f{background:#0f766e;border-color:#fbbf24}' +
-    '#tvg{left:2%;top:13%;width:56%;height:68%}' +
-    '#tvg .r{width:32%;height:48.5%;background:#0b2a35;border:2px solid #1f5563;border-radius:18px}#tvg .r div{left:0;width:100%}' +
-    '#tvg .r .a{top:6%;font-size:1.4em}#tvg .r .b{top:29%;height:44%;font-size:4em;line-height:1.3;font-family:RUB,Arial;direction:ltr}#tvg .r .c{top:77%;font-size:1.1em;color:#9fd8d0}' +
-    '#tvg .r.off{opacity:.4}#tvg .r.hot{background:#0f766e;border-color:#fbbf24}' +
-    '#tvy{left:2%;right:2%;top:83%;height:11%;background:#0b2a35;border-radius:18px;font-size:1.4em;line-height:2.6}#tvy b{font-family:RUB,Arial;margin:0 .3em;color:#5eead4}#tvy span{display:inline-block;margin:0 1em}' +
-    '#tvf{left:2%;right:2%;top:95%;height:4%;font-size:.7em;color:#6b8f98;direction:ltr}' +
-    '#tvs{right:30%;left:30%;top:40%;height:20%;background:#fbbf24;color:#111;border:0;border-radius:20px;font:inherit;font-size:2em;position:absolute;z-index:5}';
+  /* نفس تصميم شاشة النداء الأصلية: مسرح ثابت بعرض 1280 يتكبّر على حجم التلفزيون */
+  var COLORS = ['#14b8a6', '#3b82f6', '#8b5cf6', '#f97316', '#ec4899', '#22c55e', '#eab308', '#06b6d4', '#6366f1', '#ef4444', '#84cc16', '#64748b'];
+  function color(r) { return COLORS[(r - 1) % COLORS.length]; }
+  function rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function rgba(h, a) { return 'rgba(' + rgb(h).join(',') + ',' + a + ')'; }
+  function mix(h, p) { var a = rgb(h), b = [4, 31, 43], o = [], i; for (i = 0; i < 3; i++) o.push(Math.round(a[i] * p + b[i] * (1 - p))); return 'rgb(' + o.join(',') + ')'; }
+  function kf(name, body) { return '@-webkit-keyframes ' + name + '{' + body.replace(/transform:/g, '-webkit-transform:') + '}@keyframes ' + name + '{' + body + '}'; }
+  function an(v) { return '-webkit-animation:' + v + ';animation:' + v + ';'; }
+  var css = "html,body{overflow:hidden;background:#031821}#app{display:none}" +
+    "#tvl{position:fixed;left:0;top:0;width:100%;height:100%;z-index:99999;overflow:hidden;color:#eafffb;direction:rtl;font-family:'MBA','RUB',Tahoma,Arial,sans-serif;background:#031d29;background:radial-gradient(ellipse at 100% 0%,#0f4c5c 0%,rgba(15,76,92,0) 60%),radial-gradient(ellipse at 0% 100%,#2b1638 0%,rgba(43,22,56,0) 60%),linear-gradient(180deg,#031821,#041f2b)}" +
+    "#tvl #tvg,#tvl #tvstats{left:0;top:0;width:0;height:0}#tvstage{position:absolute;width:1280px;-webkit-transform-origin:0 0;transform-origin:0 0}" +
+    "#tvl div,#tvl span.a{position:absolute;box-sizing:border-box;white-space:nowrap}#tvl b{font-family:'RUB',Arial,sans-serif;font-weight:800}" +
+    ".pn{background:rgba(255,255,255,.05);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);border-radius:20px;overflow:hidden}" +
+    ".mid{left:0;width:100%;text-align:center}" +
+    ".logo{right:26px;top:22px;width:45px;height:45px;border-radius:13px;background:#e11d48;background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 7px 20px rgba(225,29,72,.35)}.logo svg{position:absolute;left:10px;top:10px;width:25px;height:25px}" +
+    ".tvh1{right:88px;top:20px;font-size:22px;line-height:32px}.tvh2{right:88px;top:52px;font-size:13.5px;line-height:20px;color:#8fb7c0}" +
+    ".clk{left:25px;top:14px;font-size:36px;line-height:40px}.dat{left:25px;top:57px;font-size:12.5px;line-height:18px;color:#8fb7c0}" +
+    ".cap{font-size:21px;line-height:26px;color:#5eead4}" +
+    ".ring{border-radius:50%;border:5px solid}.ring2{border-radius:50%;border:1px dashed rgba(255,255,255,.14)}" +
+    ".rip{border-radius:50%;border:2px solid;opacity:0;" + an('rip 4.8s ease-out infinite') + "}.rip.r2{-webkit-animation-delay:2.4s;animation-delay:2.4s}" +
+    ".spin{" + an('spin 9s linear infinite') + "}.spin svg{display:block}" +
+    ".hn{font-family:'RUB',Arial,sans-serif;font-weight:800;text-align:center;direction:ltr;text-shadow:0 0 30px rgba(94,234,212,.35)}" +
+    ".pill{display:inline-block;background:#fff;color:#0b2c35;border-radius:16px;padding:8px 8px 8px 8px;box-shadow:0 10px 26px rgba(0,0,0,.35);white-space:nowrap}" +
+    ".pill .t{display:inline-block;vertical-align:middle;text-align:right;line-height:1.1;font-size:26px;padding:0 8px 0 10px}.pill .t small{display:block;font-size:.62em;color:#5b7b83}" +
+    ".pill b{display:inline-block;vertical-align:middle;min-width:62px;text-align:center;font-size:42px;line-height:50px;color:#fff;border-radius:12px;padding:0 14px}" +
+    ".idle{display:inline-block;background:rgba(255,255,255,.08);color:#8fb7c0;border-radius:16px;padding:8px 20px;font-size:23px}" +
+    ".chip{display:inline-block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-right:4px solid;border-radius:8px;padding:2px 10px;margin:0 4px;font-size:13px;color:#8fb7c0}.chip b{font-size:17px;color:#eafffb;margin-left:5px}" +
+    ".rc{border-top:5px solid;border-radius:20px}.rc.off{opacity:.28;-webkit-filter:grayscale(1);filter:grayscale(1)}.rc.hot{" + an('hot 1.1s ease-in-out 6') + "}" +
+    ".no{right:13px;top:11px;width:31px;height:31px;border-radius:9px;color:#fff;text-align:center;line-height:31px;font-size:19px}" +
+    ".nm{right:52px;top:13px;font-size:17px;line-height:27px}" +
+    ".pst{left:13px;top:14px;font-size:11.5px;line-height:18px;border-radius:12px;padding:3px 10px;background:rgba(255,255,255,.08);color:#d5f5f0}.pst i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;" + an('blink 1.6s infinite') + "}" +
+    ".rn{left:0;width:100%;text-align:center;direction:ltr;font-size:62px}.rn.em{font-size:18px;color:#7d9ea6;direction:rtl}" +
+    ".ln{left:13px;right:13px;bottom:34px;height:1px;background:rgba(255,255,255,.08)}" +
+    ".up{right:13px;bottom:8px;font-size:12px;line-height:20px;color:#8fb7c0}.up b{font-size:14px;color:#fff;background:rgba(255,255,255,.08);border-radius:5px;padding:0 6px;margin-right:4px}" +
+    ".si{right:14px;top:18px;width:39px;height:39px;border-radius:12px}.si svg{position:absolute;left:10px;top:10px;width:19px;height:19px}" +
+    ".sv{right:64px;top:7px;font-size:30px;line-height:36px}.sl{right:64px;top:47px;font-size:13px;line-height:18px;color:#8fb7c0}" +
+    ".tick{border-radius:10px;background:rgba(20,184,166,.16);background:linear-gradient(90deg,rgba(20,184,166,.22),rgba(251,113,133,.15));border:1px solid rgba(255,255,255,.1);overflow:hidden}" +
+    ".tag{right:0;top:0;height:100%;width:66px;background:#fb7185;text-align:center;font-size:14px;line-height:32px;z-index:2}" +
+    "#tvtt{top:0;left:0;line-height:32px;font-size:16px;will-change:transform}#tvtt i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fb7185;margin:0 45px;vertical-align:middle}" +
+    ".ver{left:8px;bottom:2px;font-size:10px;color:#4d7079;direction:ltr}" +
+    "#tvs{position:absolute;left:26px;width:300px;height:40px;background:rgba(185,28,28,.9);color:#fff;border:0;border-radius:20px;font:inherit;font-size:15px;z-index:5}" +
+    "#tvov{left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;-webkit-transition:opacity .45s;transition:opacity .45s;z-index:20;color:#fff;text-align:center}#tvov.on{opacity:1}" +
+    "#tvov .oc{left:0;width:100%;line-height:1.3;color:#e6fffb}#tvov .on1{left:0;width:100%;direction:ltr;font-family:'RUB',Arial,sans-serif;font-weight:800;line-height:1;text-shadow:0 0 50px rgba(255,255,255,.35)}" +
+    "#tvov .or{left:0;width:100%}#tvov .box{display:inline-block;background:#fff;color:#0b2c35;border-radius:26px;box-shadow:0 20px 50px rgba(0,0,0,.4);padding:13px 20px 13px 13px}#tvov .box span{vertical-align:middle;padding:0 0 0 20px}#tvov .box b{display:inline-block;vertical-align:middle;color:#fff;border-radius:17px;padding:0 22px;line-height:1.15}" +
+    "#tvov.on .oc,#tvov.on .or{" + an('up .6s both') + "}#tvov.on .on1{" + an('pop .7s cubic-bezier(.2,1.6,.4,1) both') + "}" +
+    kf('spin', 'to{transform:rotate(360deg)}') + kf('rip', '0%{transform:scale(1);opacity:.55}100%{transform:scale(1.22);opacity:0}') +
+    kf('blink', '50%{opacity:.25}') + kf('hot', '50%{transform:scale(1.035)}') + kf('pop', '0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}') + kf('up', '0%{transform:translateY(32px);opacity:0}100%{transform:translateY(0);opacity:1}');
   var st = document.createElement('style'); st.appendChild(document.createTextNode(css)); document.head.appendChild(st);
+  var DROP = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Z"/></svg>';
+  function ico(c, d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+  var IC = { users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>', check: '<path d="M20 6 9 17l-5-5"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', door: '<path d="M14 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01M13 4.6V21L5 18V5.6l8-1.9"/>' };
   var root = document.createElement('div'); root.id = 'tvl';
-  root.innerHTML = '<div id="tvh"></div><div id="tvc"></div><div id="tvm"><div id="tvcap">يُخدم الآن</div><div id="tvn">—</div><div id="tvt">بانتظار النداء</div><div id="tvr"></div></div><div id="tvg"></div><div id="tvy"></div><div id="tvf"></div><button id="tvs">🔊 اضغط OK لتشغيل الصوت</button>';
+  root.innerHTML = '<div id="tvstage"><div class="logo">' + DROP + '</div><div class="tvh1" id="tvh"></div><div class="tvh2" id="tvd"></div><div class="clk" id="tvc"></div><div class="dat" id="tvdt"></div>' +
+    '<div class="pn" id="tvm"></div><div id="tvg"></div><div id="tvstats"></div><div class="tick" id="tvtk"><div class="tag">إرشادات</div><div id="tvtt"></div></div>' +
+    '<button id="tvs">⛶ اضغط OK لملء الشاشة وتشغيل الصوت</button><div class="ver" id="tvf"></div></div><div id="tvov"></div>';
   document.body.appendChild(root);
-  function size() { root.style.fontSize = Math.round(Math.min((window.innerHeight || 720) / 37, (window.innerWidth || 1280) / 66)) + 'px'; }
-  size(); window.onresize = size;
+  var H = 650, HEROW = 491, HEROH = 423, sig = '', heroCall = null;
+  function box(el, l, t, w, h) { el.style.left = l + 'px'; el.style.top = t + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; }
+  function size() {
+    var vw = window.innerWidth || 1280, vh = window.innerHeight || 720, k = vw / 1280; if (vh / k < 600) k = vh / 600;
+    H = Math.round(vh / k);
+    var g = $('tvstage'); g.style.left = Math.round((vw - 1280 * k) / 2) + 'px'; g.style.top = '0px'; g.style.height = H + 'px';
+    g.style.webkitTransform = g.style.transform = 'scale(' + k + ')';
+    sig = ''; if (S) draw();
+  }
+  window.onresize = size;
 
   /* ---- الصوت ---- */
   var au = document.createElement('audio'), unlocked = false, queue = [], busy = false;
@@ -1101,7 +1146,7 @@ html.mob .rv-mbar button{height:32px}
     function end(ok) { if (over) return; over = true; clearTimeout(timer); au.onended = au.onerror = null; done(ok); }
     au.onended = function () { end(true); }; au.onerror = function () { end(false); };
     timer = setTimeout(function () { end(false); }, 7000);
-    try { au.src = src; var p = au.play(); if (p && p.then) p.then(function () { unlocked = true; $('tvs').style.display = 'none'; }, function () { $('tvs').style.display = ''; end(false); }); else { unlocked = true; $('tvs').style.display = 'none'; } }
+    try { au.src = src; var p = au.play(); if (p && p.then) p.then(function () { unlocked = true; syncBtn(); }, function () { syncBtn(); end(false); }); else { unlocked = true; syncBtn(); } }
     catch (e) { end(false); }
   }
   function playList(list, done) {
@@ -1120,59 +1165,144 @@ html.mob .rv-mbar button{height:32px}
     if (on && C && n && r) { keys = (c.recall ? ['recall'] : []).concat([c.priority ? 'pnum' : 'num'], n, ['goto'], r); for (i = 0; i < keys.length; i++) if (C[keys[i]]) list.push('data:audio/mpeg;base64,' + C[keys[i]]); }
     return list;
   }
-  $('tvs').onclick = function () { playList([CHIME], function () {}); };
-  document.addEventListener('keydown', function (e) { if (!unlocked && e.keyCode === 13) playList([CHIME], function () {}); });
-  document.addEventListener('click', function () { if (!unlocked) playList([CHIME], function () {}); });
-  setTimeout(function () { playList([CHIME], function () {}); }, 1500);
+  /* ملء الشاشة: المتصفح يشترط ضغطة من المستخدم، فنفعّله مع الصوت بنفس ضغطة OK */
+  var de = document.documentElement, fsReq = de.requestFullscreen || de.webkitRequestFullscreen || de.webkitRequestFullScreen || de.mozRequestFullScreen || de.msRequestFullscreen, pressed = false;
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || document.mozFullScreenElement || document.msFullscreenElement); }
+  function goFull() { if (!fsReq || isFull()) return; try { var r = fsReq.call(de); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+  function syncBtn() { $('tvs').style.display = (!unlocked || (fsReq && !isFull() && !pressed)) ? '' : 'none'; }
+  function press() { pressed = true; goFull(); if (!unlocked) playList([CHIME], syncBtn); syncBtn(); }
+  document.addEventListener('keydown', function (e) { if (e.keyCode === 13) { e.preventDefault(); press(); } });
+  document.addEventListener('click', press);
+  setTimeout(function () { playList([CHIME], syncBtn); }, 1500);
 
   /* ---- العرض ---- */
   var S = null, lastSeq = null;
   function byId(id) { for (var i = 0; i < S.tickets.length; i++) if (S.tickets[i].id === id) return S.tickets[i]; return null; }
-  function hero(c) { $('tvn').innerHTML = esc(c.label); $('tvt').innerHTML = 'تفضّل إلى غرفة السحب'; $('tvr').innerHTML = esc(c.room); $('tvcap').innerHTML = c.recall ? 'إعادة نداء' : 'الرقم'; }
-  function nextCall() {
-    if (busy || !queue.length) return; busy = true;
-    var c = queue.shift(); hero(c); $('tvm').className = 'f';
-    var card = $('tvr' + c.room); if (card) card.className = 'r hot';
-    var finished = function () { setTimeout(function () { $('tvm').className = ''; if (card) card.className = 'r'; busy = false; draw(); nextCall(); }, 2500); };
-    playList(voiceList(c, S.settings.voice), finished);
+  function drawHero() {
+    var m = $('tvm'), W = HEROW, P = HEROH, k = P / 423, c = heroCall, col = c ? color(c.room) : '#14b8a6';
+    var D = Math.round(Math.min(208 * k, W - 80)), x = (W - D) / 2 - 1, y = Math.round(47 * k), R = D / 2 + 9, C = 2 * Math.PI * R, E = 2 * R + 20;
+    function circ(l, t, d, cls, style) { return '<div class="' + cls + '" style="left:' + l + 'px;top:' + t + 'px;width:' + d + 'px;height:' + d + 'px;' + style + '"></div>'; }
+    var h = '<div class="mid cap" style="top:' + Math.round(3 * k) + 'px">يُخدم الآن</div>' +
+      circ(x, y, D, 'rip', 'border-color:' + col) + circ(x, y, D, 'rip r2', 'border-color:' + col) +
+      circ(x, y, D, 'ring', 'border-color:' + col + ';box-shadow:0 0 28px ' + rgba(col, .45) + ',inset 0 0 28px ' + rgba(col, .25)) +
+      circ(x + 16, y + 16, D - 32, 'ring2', '') +
+      '<div class="spin" style="left:' + (x + D / 2 - E / 2) + 'px;top:' + (y + D / 2 - E / 2) + 'px;width:' + E + 'px;height:' + E + 'px"><svg width="' + E + '" height="' + E + '"><circle cx="' + E / 2 + '" cy="' + E / 2 + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * .28) + ' ' + C + '"/><circle cx="' + E / 2 + '" cy="' + E / 2 + '" r="' + R + '" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * .035) + ' ' + C + '" stroke-dashoffset="' + (-C * .245) + '"/></svg></div>' +
+      '<div class="hn" id="tvn" style="left:' + x + 'px;top:' + y + 'px;width:' + D + 'px;line-height:' + D + 'px;font-size:' + Math.round(D * .41) + 'px">' + (c ? esc(c.label) : '—') + '</div>' +
+      '<div class="mid" style="top:' + Math.round(277 * k) + 'px">' + (c ? '<span class="pill"><span class="t"><small>تفضّل إلى</small>غرفة السحب</span><b id="tvr" style="background:' + col + '">' + esc(c.room) + '</b></span>' : '<span class="idle">بانتظار النداء</span>') + '</div>';
+    var list = (S.history || []).filter(function (z) { return !z.recall; }).slice(1, 5), i, ch = '';
+    for (i = 0; i < list.length; i++) ch += '<span class="chip" style="border-right-color:' + color(list[i].room) + '"><b>' + esc(list[i].label) + '</b>غرفة ' + esc(list[i].room) + '</span>';
+    h += '<div class="mid" style="top:' + (P - 52) + 'px;font-size:12.5px;color:#8fb7c0">آخر النداءات</div><div class="mid" style="top:' + (P - 31) + 'px">' + ch + '</div>';
+    m.innerHTML = h;
   }
   function draw() {
     if (!S) return;
-    var n = S.settings.roomCount, h = '', i, cur, open, cfg, cols = n <= 4 ? 2 : n <= 6 ? 3 : 4, rows = Math.ceil(n / cols), w = 100 / cols, ht = 100 / rows;
-    $('tvh').innerHTML = esc(S.settings.hospital) + '<small>' + esc(S.settings.dept) + '</small>';
-    for (i = 1; i <= n; i++) {
-      cfg = S.settings.rooms[i - 1]; open = cfg && cfg.open; cur = byId(S.current[i]);
-      h += '<div class="r' + (open ? '' : ' off') + '" id="tvr' + i + '" style="right:' + ((i - 1) % cols) * w + '%;top:' + Math.floor((i - 1) / cols) * ht + '%;width:' + (w - 1.3) + '%;height:' + (ht - 1.5) + '%">' +
-        '<div class="a">غرفة السحب ' + i + '</div><div class="b">' + (open && cur ? esc(cur.label) : '—') + '</div><div class="c">' + (!open ? 'مغلقة' : S.paused[i] ? 'استراحة' : cur ? 'تخدم الآن' : 'جاهزة') + '</div></div>';
+    var cfg = S.settings, n = cfg.roomCount, i, wait = 0, done = 0, sum = 0, cnt = 0, t, openN = 0;
+    for (i = 0; i < S.tickets.length; i++) { t = S.tickets[i]; if (t.status === 'waiting') wait++; if (t.status === 'done') done++; if (t.calledAt) { sum += t.calledAt - t.createdAt; cnt++; } }
+    for (i = 1; i <= n; i++) if (cfg.rooms[i - 1] && cfg.rooms[i - 1].open && !S.paused[i]) openN++;
+    var vis = [];
+    if (cfg.dspWaiting === true) vis.push(['المنتظرون في الصالة', wait, IC.users, '#fbbf24', 1.3]);
+    if (cfg.dspDone !== false) vis.push(['تمت خدمتهم اليوم', done, IC.check, '#5eead4', 1]);
+    if (cfg.dspAvg === true) vis.push(['متوسط الانتظار (دقيقة)', cnt ? Math.round(sum / cnt / 60000) : 0, IC.clock, '#93c5fd', 1]);
+    if (cfg.dspRooms === true) vis.push(['الغرف العاملة', openN + ' من ' + n, IC.door, '#fb7185', 1]);
+    var top = 86, bottom = H - 44, statsTop = bottom - 87, mainH = (vis.length ? statsTop - 10 : bottom - 10) - top;
+    var newSig = [H, n, vis.length].join(':'), layout = newSig !== sig; sig = newSig;
+    HEROW = Math.round(1228 * (vis.length <= 1 ? .4 : .35)); HEROH = mainH;
+    box($('tvm'), 1254 - HEROW, top, HEROW, mainH);
+    box($('tvtk'), 26, bottom, 1228, 34);
+    $('tvs').style.top = (statsTop + 18) + 'px';
+    $('tvh').innerHTML = esc(cfg.hospital); $('tvd').innerHTML = esc(cfg.dept);
+    if (!busy || layout) drawHero();
+    var gw = 1228 - HEROW - 21, cols = n <= 4 ? 2 : n <= 6 ? 3 : 4, rows = Math.ceil(n / cols), cw = (gw - 10 * (cols - 1)) / cols, ch = (mainH - 11 * (rows - 1)) / rows, h = '', cur, open, col, q, j;
+    if (!busy || layout) {
+      for (i = 1; i <= n; i++) {
+        open = cfg.rooms[i - 1] && cfg.rooms[i - 1].open; cur = byId(S.current[i]); col = color(i);
+        q = []; for (j = 0; j < S.tickets.length; j++) if (S.tickets[j].status === 'waiting' && S.tickets[j].room === i) q.push(S.tickets[j]);
+        q.sort(function (a, b) { return a.priority !== b.priority ? (a.priority ? -1 : 1) : a.createdAt - b.createdAt; });
+        h += '<div class="pn rc' + (open ? '' : ' off') + '" id="tvr' + i + '" style="left:' + (26 + gw - cw - ((i - 1) % cols) * (cw + 10)) + 'px;top:' + (top + Math.floor((i - 1) / cols) * (ch + 11)) + 'px;width:' + cw + 'px;height:' + ch + 'px;border-top-color:' + col + '">' +
+          '<div class="no" style="background:' + col + '"><b>' + i + '</b></div><div class="nm">غرفة السحب</div>' +
+          '<div class="pst"><i style="background:' + col + '"></i>' + (!open ? 'مغلقة' : S.paused[i] ? 'استراحة' : cur ? 'تخدم الآن' : 'جاهزة') + '</div>' +
+          (cur ? '<div class="rn" style="top:' + Math.round(ch / 2 - 42) + 'px;line-height:74px"><b>' + esc(cur.label) + '</b></div>' : '<div class="rn em" style="top:' + Math.round(ch / 2 - 20) + 'px;line-height:30px">' + (open ? (S.paused[i] ? 'استراحة قصيرة' : 'بانتظار النداء') : 'غير متاحة اليوم') + '</div>') +
+          '<div class="ln"></div>' + (open && q.length ? '<div class="up">التالي <b>' + esc(q[0].label) + '</b></div>' : '') + '</div>';
+      }
+      $('tvg').innerHTML = h;
     }
-    if (!busy) $('tvg').innerHTML = h;
-    var list = (S.history || []).filter(function (x) { return !x.recall; }).slice(1, 6), y = 'آخر النداءات:';
-    for (i = 0; i < list.length; i++) y += '<span><b>' + esc(list[i].label) + '</b> غرفة ' + esc(list[i].room) + '</span>';
-    $('tvy').innerHTML = y;
+    var total = 0, sw = [], x, sh = '';
+    for (i = 0; i < vis.length; i++) total += vis[i][4];
+    for (i = 0; i < vis.length; i++) sw.push(vis.length >= 4 ? (1228 - 60) * vis[i][4] / total : 384);
+    total = 0; for (i = 0; i < vis.length; i++) total += sw[i] + (i ? 20 : 0);
+    x = 640 + total / 2;
+    for (i = 0; i < vis.length; i++) {
+      x -= sw[i];
+      sh += '<div class="pn" style="left:' + x + 'px;top:' + statsTop + 'px;width:' + sw[i] + 'px;height:76px"><div class="si" style="background:' + rgba(vis[i][3], .16) + '">' + ico(vis[i][3], vis[i][2]) + '</div><div class="sv"><b>' + esc(vis[i][1]) + '</b></div><div class="sl">' + vis[i][0] + '</div></div>';
+      x -= 20;
+    }
+    $('tvstats').innerHTML = sh;
+    if (tickerText !== cfg.ticker) {
+      tickerText = cfg.ticker;
+      var parts = String(tickerText || '').split(/[.•\n]+/), out = [];
+      for (i = 0; i < parts.length; i++) if (parts[i].replace(/\s+/g, '')) out.push(esc(parts[i].replace(/^\s+|\s+$/g, '')));
+      $('tvtt').innerHTML = out.join('<i></i>'); tx = null;
+    }
+  }
+  var tickerText = null, tx = null, lastT = 0;
+  setInterval(function () {
+    var el = $('tvtt'), now = new Date().getTime(), dt = lastT ? Math.min(200, now - lastT) : 40; lastT = now;
+    if (tx === null) tx = -el.offsetWidth;
+    tx += dt * .065; if (tx > 1228) tx = -el.offsetWidth;
+    el.style.webkitTransform = el.style.transform = 'translate3d(' + Math.round(tx) + 'px,0,0)';
+  }, 33);
+  function overlay(c) {
+    var o = $('tvov'), col = color(c.room), v = window.innerHeight || 720;
+    o.style.background = '#041f2b'; o.style.background = 'radial-gradient(circle at 50% 45%,' + col + ' 0%,' + mix(col, .55) + ' 45%,#041f2b 85%)';
+    function px(p) { return Math.round(v * p) + 'px'; }
+    o.innerHTML = '<div class="oc" style="top:' + px(.14) + ';font-size:' + px(.055) + '">' + (c.recall ? 'إعادة نداء' : c.priority ? 'نداء أولوية' : 'الرقم') + '</div>' +
+      '<div class="on1" style="top:' + px(.25) + ';font-size:' + px(.31) + '">' + esc(c.label) + '</div>' +
+      '<div class="or" style="top:' + px(.66) + '"><div class="box" style="position:relative;font-size:' + px(.07) + '"><span>تفضّل إلى غرفة السحب</span><b style="background:' + col + ';font-size:' + px(.095) + '">' + esc(c.room) + '</b></div></div>';
+    o.className = 'on';
+  }
+  function nextCall() {
+    if (busy || !queue.length) return; busy = true;
+    var c = queue.shift(); heroCall = c; draw();
+    busy = false; draw(); busy = true; /* حدّث البطاقات قبل النداء */
+    var card = $('tvr' + c.room); if (card) { card.className = 'pn rc hot'; card.style.background = rgba(color(c.room), .28); }
+    overlay(c);
+    playList(voiceList(c, S.settings.voice), function () {
+      setTimeout(function () { $('tvov').className = ''; setTimeout(function () { busy = false; draw(); nextCall(); }, 500); }, queue.length ? 900 : 2600);
+    });
   }
   function apply(s) {
-    S = s;
-    if (lastSeq === null) { lastSeq = s.seq; if (s.lastCall) hero(s.lastCall); }
+    var first = lastSeq === null, changed; S = s;
+    if (first) { lastSeq = s.seq; heroCall = s.lastCall || null; }
     else if (s.seq > lastSeq && s.lastCall) { queue.push(s.lastCall); lastSeq = s.seq; }
-    else if (s.seq < lastSeq) lastSeq = s.seq;
-    draw(); nextCall();
+    else if (s.seq < lastSeq) { lastSeq = s.seq; heroCall = s.lastCall || null; }
+    changed = JSON.stringify([s.seq, s.tickets, s.current, s.paused, s.settings, s.history]);
+    if (queue.length) nextCall(); else if (changed !== prev && !busy) draw();
+    prev = changed;
   }
-  var fails = 0;
-  function foot(t) { $('tvf').innerHTML = esc(t) + ' | ' + esc(ua.slice(0, 110)); }
+  var prev = '', fails = 0;
+  function foot(t) { $('tvf').innerHTML = esc(t); }
   function poll() {
     var x = new XMLHttpRequest(), done = false;
     function again() { if (done) return; done = true; setTimeout(poll, 1500); }
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
-      if (x.status === 200) { try { apply(JSON.parse(x.responseText)); fails = 0; foot('online TV'); } catch (e) { foot('error: ' + e.message); } }
-      else if (++fails > 3) foot('no connection ' + x.status);
+      if (x.status === 200) { try { apply(JSON.parse(x.responseText)); fails = 0; foot(''); } catch (e) { foot('error: ' + e.message); } }
+      else if (++fails > 3) foot('انقطع الاتصال ' + x.status);
       again();
     };
-    x.ontimeout = x.onerror = function () { if (++fails > 3) foot('no connection'); again(); };
+    x.ontimeout = x.onerror = function () { if (++fails > 3) foot('انقطع الاتصال'); again(); };
     x.open('GET', 'api/state?t=' + new Date().getTime(), true); x.timeout = 8000; x.send();
   }
-  function clock() { var d = new Date(new Date().getTime() + 3 * 3600000), h = d.getUTCHours() % 12 || 12, m = d.getUTCMinutes(); $('tvc').innerHTML = h + ':' + (m < 10 ? '0' : '') + m; }
-  clock(); setInterval(clock, 5000); foot('...'); poll();
+  var DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function hijri() {
+    try { var s = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' }).format(new Date()); var y = s.match(/\d{4}/); return y && +y[0] < 1700 ? ' • ' + s : ''; } catch (e) { return ''; }
+  }
+  function clock() {
+    var d = new Date(new Date().getTime() + 3 * 3600000), h = d.getUTCHours(), m = d.getUTCMinutes(), h12 = h % 12 || 12;
+    $('tvc').innerHTML = '<b>' + (h12 < 10 ? '0' : '') + h12 + ':' + (m < 10 ? '0' : '') + m + '</b> ' + (h < 12 ? 'ص' : 'م');
+    $('tvdt').innerHTML = DAYS[d.getUTCDay()] + '، ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + hijri();
+  }
+  size(); clock(); setInterval(clock, 5000); goFull(); syncBtn(); poll();
 })();
 </script>
 <div id="print-area"></div>
@@ -1409,7 +1539,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.31.0';
+const APP_VERSION = '3.32.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
