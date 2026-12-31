@@ -1192,7 +1192,7 @@ html.mob .rv-mbar button{height:32px}
   function goFull() { if (!fsReq || isFull()) return; try { var r = fsReq.call(de); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
   function syncBtn() {
     var el = $('tvs'), sound = unlocked || ready() || heard;
-    el.innerHTML = failed && !heard ? '🔇 الصوت ما اشتغل، اضغط OK مرة ثانية' : '⛶ اضغط OK لملء الشاشة وتشغيل الصوت';
+    el.innerHTML = failed && !heard ? '🔇 الصوت ما اشتغل، اضغط OK مرة ثانية' : (sound ? '⛶ اضغط OK لملء الشاشة' : '⛶ اضغط OK لملء الشاشة وتشغيل الصوت');
     el.style.display = (!sound || (failed && !heard) || (fsReq && !isFull() && !pressed)) ? '' : 'none';
   }
   var SILENT = (function () { var i, s = 'RIFF', w = function (n, b) { for (var k = 0; k < b; k++) s += String.fromCharCode((n >> (8 * k)) & 255); }; w(36 + 80, 4); s += 'WAVEfmt '; w(16, 4); w(1, 2); w(1, 2); w(8000, 4); w(8000, 4); w(1, 2); w(8, 2); s += 'data'; w(80, 4); for (i = 0; i < 80; i++) s += String.fromCharCode(128); return 'data:audio/wav;base64,' + btoa(s); })();
@@ -1209,11 +1209,15 @@ html.mob .rv-mbar button{height:32px}
     var now = new Date().getTime(); if (now - lastPress < 600) return; lastPress = now;
     pressed = true; goFull(); unlock();
     setTimeout(function () { if (!busy) playList([CHIME], syncBtn); syncBtn(); }, 250);
-    /* رسالة تشخيص مؤقتة: لو ما سمعت النغمة، صوّرها */
-    setTimeout(function () { toast('نغمة تجربة الصوت: ' + (heard ? 'المتصفح شغّلها' : 'المتصفح ما قدر يشغّلها') + ' [' + (ctx ? 'WA-' + (ctx.state || 'old') : 'HTML') + (failed ? '-ERR' : '') + ']'); }, 2500);
+    /* رسالة تشخيص تظهر فقط إذا ما اشتغل الصوت */
+    setTimeout(function () { if (!heard) toast('نغمة تجربة الصوت: ' + (heard ? 'المتصفح شغّلها' : 'المتصفح ما قدر يشغّلها') + ' [' + (ctx ? 'WA-' + (ctx.state || 'old') : 'HTML') + (failed ? '-ERR' : '') + ']'); }, 2500);
   }
-  document.addEventListener('keydown', function (e) { if (e.keyCode === 13) { e.preventDefault(); press(); } });
+  /* أي زر في الريموت يكفي (ما عدا زر الرجوع) */
+  document.addEventListener('keydown', function (e) { var k = e.keyCode; if (k === 8 || k === 27 || k === 461 || k === 10009) return; if (k === 13) e.preventDefault(); if (!isFull() || !(heard || ready())) press(); });
   document.addEventListener('click', press);
+  /* محاولة تشغيل تلقائي: تنجح إذا كان المتصفح يسمح بدون ضغطة */
+  goFull();
+  setTimeout(function () { var c = getCtx(); if (c && c.resume) { try { var r = c.resume(); if (r && r.then) r.then(syncBtn, function () {}); } catch (e) {} } }, 200);
   setTimeout(function () { getCtx(); if (ready()) playList([CHIME], syncBtn); else htmlPlay(CHIME, function () { if (!pressed) failed = false; syncBtn(); }); }, 1500);
 
   /* ---- العرض ---- */
@@ -1577,7 +1581,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.33.0';
+const APP_VERSION = '3.34.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
