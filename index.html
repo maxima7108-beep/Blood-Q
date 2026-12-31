@@ -335,18 +335,18 @@ input,textarea,select{font-family:inherit}
   html,body{width:auto!important;height:auto!important;min-height:0!important;background:#fff!important;margin:0!important;padding:0!important;display:block!important}
   body>*:not(#print-area){display:none!important}
   /* المقاسات نسبة من عرض الورقة (vw): التذكرة تملأ العرض مهما كان مقاس الورق المختار */
-  #print-area{display:block!important;width:100%;margin:0;box-sizing:border-box;padding:3vw 2.5vw 5vw;color:#000;font-family:'MBA',Arial,Tahoma,sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-inside:avoid}
+  #print-area{display:block!important;width:100%;margin:0;box-sizing:border-box;padding:1vw 2.5vw 3vw;color:#000;font-family:'MBA',Arial,Tahoma,sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-inside:avoid}
   #print-area *{color:#000!important}
-  #print-area .p-h{font-size:8.2vw;font-weight:700;line-height:1.3}
+  #print-area .p-h{font-size:5.2vw;font-weight:700;line-height:1.2}
   #print-area .p-h span{display:block}
-  #print-area .p-h span:last-child{font-size:8.8vw}
-  #print-area .p-d{font-size:6.8vw;font-weight:700;margin:0 0 2vw}
-  #print-area .p-l{font-size:7.6vw;font-weight:700;border-top:.6vw dashed #000;padding-top:2vw}
-  #print-area .p-n{font-family:Arial,'Segoe UI',sans-serif;font-size:45vw;font-weight:900;line-height:1;margin:1vw 0 2vw;letter-spacing:.3vw}
-  #print-area .p-r{font-size:12vw;font-weight:700;border:1vw solid #000;border-radius:4vw;display:block;padding:1.5vw 2vw;margin:0 0 3vw;line-height:1.4}
-  #print-area .p-r small{display:block;font-size:7.6vw;line-height:1.4}
-  #print-area .p-g{font-size:6.6vw;font-weight:700;line-height:1.6}
-  #print-area .p-f{font-size:6.4vw;font-weight:700;border-top:.6vw dashed #000;margin-top:2.5vw;padding-top:2vw;line-height:1.6}
+  #print-area .p-h span:last-child{font-size:6.8vw}
+  #print-area .p-d{font-size:5.4vw;font-weight:700;margin:0 0 1vw}
+  #print-area .p-l{font-size:5.8vw;font-weight:700;border-top:.6vw dashed #000;padding-top:1vw;line-height:1.25}
+  #print-area .p-n{font-family:Arial,'Segoe UI',sans-serif;font-size:32vw;font-weight:900;line-height:.95;margin:0 0 1vw;letter-spacing:.3vw}
+  #print-area .p-r{font-size:9.2vw;font-weight:700;border:1vw solid #000;border-radius:4vw;display:block;padding:.8vw 2vw;margin:0 0 1.5vw;line-height:1.25}
+  #print-area .p-r small{display:block;font-size:5.8vw;line-height:1.25}
+  #print-area .p-g{font-size:5.4vw;font-weight:700;line-height:1.35}
+  #print-area .p-f{font-size:6.4vw;font-weight:700;border-top:.6vw dashed #000;margin-top:1.2vw;padding-top:1vw;line-height:1.35}
 }
 
 
@@ -1583,7 +1583,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.37.0';
+const APP_VERSION = '3.38.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
