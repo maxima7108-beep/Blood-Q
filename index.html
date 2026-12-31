@@ -1221,18 +1221,15 @@ html.mob .rv-mbar button{height:32px}
   function byId(id) { for (var i = 0; i < S.tickets.length; i++) if (S.tickets[i].id === id) return S.tickets[i]; return null; }
   function drawHero() {
     var m = $('tvm'), W = HEROW, P = HEROH, k = P / 423, c = heroCall, col = c ? color(c.room) : '#14b8a6';
-    var D = Math.round(Math.min(208 * k, W - 80)), x = (W - D) / 2 - 1, y = Math.round(47 * k), R = D / 2 + 9, C = 2 * Math.PI * R, E = 2 * R + 20;
+    var D = Math.round(Math.min(208 * k, W - 80)), x = (W - D) / 2 - 1, y = Math.round(80 * k), R = D / 2 + 9, C = 2 * Math.PI * R, E = 2 * R + 20;
     function circ(l, t, d, cls, style) { return '<div class="' + cls + '" style="left:' + l + 'px;top:' + t + 'px;width:' + d + 'px;height:' + d + 'px;' + style + '"></div>'; }
-    var h = '<div class="mid cap" style="top:' + Math.round(3 * k) + 'px">يُخدم الآن</div>' +
+    var h = '<div class="mid cap" style="top:' + Math.round(28 * k) + 'px">يُخدم الآن</div>' +
       circ(x, y, D, 'rip', 'border-color:' + col) + circ(x, y, D, 'rip r2', 'border-color:' + col) +
       circ(x, y, D, 'ring', 'border-color:' + col + ';box-shadow:0 0 28px ' + rgba(col, .45) + ',inset 0 0 28px ' + rgba(col, .25)) +
       circ(x + 16, y + 16, D - 32, 'ring2', '') +
       '<div class="spin" style="left:' + (x + D / 2 - E / 2) + 'px;top:' + (y + D / 2 - E / 2) + 'px;width:' + E + 'px;height:' + E + 'px"><svg width="' + E + '" height="' + E + '"><circle cx="' + E / 2 + '" cy="' + E / 2 + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * .28) + ' ' + C + '"/><circle cx="' + E / 2 + '" cy="' + E / 2 + '" r="' + R + '" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * .035) + ' ' + C + '" stroke-dashoffset="' + (-C * .245) + '"/></svg></div>' +
       '<div class="hn" id="tvn" style="left:' + x + 'px;top:' + y + 'px;width:' + D + 'px;line-height:' + D + 'px;font-size:' + Math.round(D * .41) + 'px">' + (c ? esc(c.label) : '—') + '</div>' +
-      '<div class="mid" style="top:' + Math.round(277 * k) + 'px">' + (c ? '<span class="pill"><span class="t"><small>تفضّل إلى</small>غرفة السحب</span><b id="tvr" style="background:' + col + '">' + esc(c.room) + '</b></span>' : '<span class="idle">بانتظار النداء</span>') + '</div>';
-    var list = (S.history || []).filter(function (z) { return !z.recall; }).slice(1, 5), i, ch = '';
-    for (i = 0; i < list.length; i++) ch += '<span class="chip" style="border-right-color:' + color(list[i].room) + '"><b>' + esc(list[i].label) + '</b>غرفة ' + esc(list[i].room) + '</span>';
-    h += '<div class="mid" style="top:' + (P - 52) + 'px;font-size:12.5px;color:#8fb7c0">آخر النداءات</div><div class="mid" style="top:' + (P - 31) + 'px">' + ch + '</div>';
+      '<div class="mid" style="top:' + Math.round(316 * k) + 'px">' + (c ? '<span class="pill"><span class="t"><small>تفضّل إلى</small>غرفة السحب</span><b id="tvr" style="background:' + col + '">' + esc(c.room) + '</b></span>' : '<span class="idle">بانتظار النداء</span>') + '</div>';
     m.innerHTML = h;
   }
   function draw() {
@@ -1580,7 +1577,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.32.1';
+const APP_VERSION = '3.33.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2095,7 +2092,6 @@ function viewDisplay() {
         <div class="cap">يُخدم الآن</div>
         <div class="ringbox"><s class="rg-spin"></s><s class="rg-rip"></s><s class="rg-rip r2"></s><i></i><div class="hero-num" id="hnum">—</div></div>
         <div class="hero-room idle" id="hroom">بانتظار النداء</div>
-        <div class="hist"><h5>آخر النداءات</h5><div class="hist-row" id="hist"></div></div>
       </div>
       <div class="rooms" id="rooms"></div>
     </div>
@@ -2146,7 +2142,6 @@ function viewDisplay() {
       const ds = $('#dstats'); ds.style.display = vis.length ? '' : 'none'; ds.style.gridTemplateColumns = vis.length >= 4 ? vis.map((v) => v[2]).join(' ') : `repeat(${vis.length}, minmax(0, 30vw))`; ds.style.justifyContent = 'center';
       $('.dsp').classList.toggle('nostats', !vis.length); $('.dsp').classList.toggle('fewstats', vis.length <= 1); }
     if (s.lastCall && !$('#hnum').dataset.seq) setHero(s.lastCall, false);
-    $('#hist').innerHTML = (s.history || []).filter((h) => !h.recall).slice(1, 5).map((h) => `<div class="hchip" style="--c:${roomColor(h.room)}"><b style="${h.priority ? 'color:#fda4af' : ''}">${esc(h.label)}</b><span>غرفة ${h.room}</span></div>`).join('') || '<span style="color:#7d9ea6;font-size:1.9vh">لا توجد نداءات سابقة بعد</span>';
     if (tickerText !== s.settings.ticker) { tickerText = s.settings.ticker; const tt = $('#tt'); const parts = String(tickerText || '').split(/[.•\n]+/).map((x) => x.trim()).filter(Boolean);
       tt.innerHTML = parts.map((x) => `<span class="tk-i">${esc(x)}</span>`).join('<i class="tk-sep"></i>');
       tt.style.animationDuration = Math.max(25, tickerText.length * 0.28 + parts.length * 3) + 's'; }
