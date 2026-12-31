@@ -786,7 +786,6 @@ html.mob .rv-dash .rv-r{padding:4px}
 .mg .corner{display:none}
 html.mob .mg,.mg.x{height:auto}
 @media (max-width:900px){.mg{height:auto;min-height:100vh;overflow:visible;padding:10px 10px 0}.mg-top{flex-wrap:wrap}.mg-alerts{flex-direction:column}.mg-al{white-space:normal}.mg-board{display:flex;flex-direction:column}.a-sea{height:250px}.a-gauge,.a-tree{height:290px}.a-next{height:220px}.a-cup{height:200px}.a-flow{height:160px}.mg-rooms{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:118px}.mg-kpis{grid-auto-rows:80px;grid-template-columns:repeat(2,minmax(0,1fr))}.mg-tick{position:sticky;bottom:0;margin-inline:-10px}.mg-top .brand h1{font-size:15px;white-space:normal}.mgr{padding:5px 8px}.mgr .ring{width:32px;font-size:10px}.mgr .cur b{font-size:22px}.mgr dl{font-size:10px;white-space:nowrap}.mgr dl b{font-size:11px}.mg-clock{display:none}}
-@media (prefers-reduced-motion:reduce){.mg *{animation:none!important}}
 /* --- الزجاج والتوهج حسب الحالة --- */
 .mg{--g1:#0e7490;--g2:#1d4ed8;--g3:#059669;background:#05070d;gap:8px;isolation:isolate}
 .mg[data-lv="1"]{--g1:#a16207;--g2:#1d4ed8;--g3:#0f766e}
@@ -860,7 +859,6 @@ html.mob .mg,.mg.x{height:auto}
 .mg-tick::before{top:auto;bottom:0}
 .mg-ev{padding:4px 12px}
 @media (max-width:900px){.mg-board{display:flex}.a-press{height:270px;flex:none}.a-sea{flex:none}.a-gauge,.a-tree,.a-next,.a-cup,.a-flow{flex:none}.mg-tick{position:static;margin:0;flex:none}.mgr .body{grid-template-columns:repeat(3,1fr)}.mgr .cur{grid-column:1/-1}.mg-rooms{grid-auto-rows:150px;flex:none}.mg-kpis{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;flex:none}.mg-kpi span{font-size:11px}.mg-kpi small{display:none}.a-cup{height:150px}}
-@media (prefers-reduced-motion:reduce){.mg *{animation:none!important}}
 /* ===== ثيم الزجاج الزمردي والإطار الذهبي (3.16) ===== */
 .mg{--gold:#e2c27f;--gold2:#c89f55;--base:#0e3a30;--base2:#07201b;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);row-gap:10px;padding:30px 32px;background:#061410}
 .mg[data-lv="1"]{--base:#35391a;--base2:#14180c}.mg[data-lv="2"]{--base:#4a2f14;--base2:#1c1209}.mg[data-lv="3"]{--base:#4a1c28;--base2:#1d0b12}
@@ -1283,7 +1281,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.29.0';
+const APP_VERSION = '3.29.1';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -3051,7 +3049,7 @@ function viewManager() {
   const set = (id, v) => { const e = $('#' + id); if (e && e.textContent !== String(v)) e.textContent = v; };
   const html = (id, v) => { const e = $('#' + id); if (e && e._h !== v) { e._h = v; e.innerHTML = v; } };
   const sndBtn = () => { const b = $('#mgsnd'); b.textContent = MG.sound ? '🔊 الصوت يعمل' : '🔇 الصوت مغلق'; b.classList.toggle('on', MG.sound); };
-  $('#mgsnd').onclick = () => { MG.sound = !MG.sound; if (MG.sound) { Snd.unlock(); setTimeout(() => Snd.chime(), 200); } sndBtn(); };
+  $('#mgsnd').onclick = () => { MG.sound = !MG.sound; try { localStorage.setItem('bq_msnd', MG.sound ? '1' : '0'); } catch (e) {} if (MG.sound) { Snd.unlock(); setTimeout(() => Snd.chime(), 200); } sndBtn(); };
   const ntfBtn = () => { const b = $('#mgntf'); b.textContent = MG.ntf ? '🔔 الإشعارات تعمل' : '🔕 الإشعارات متوقفة'; b.classList.toggle('on', MG.ntf); b.setAttribute('aria-pressed', MG.ntf); };
   $('#mgntf').onclick = async () => {
     MG.ntf = !MG.ntf; try { localStorage.setItem('bq_mntf', MG.ntf ? '1' : '0'); } catch (e) {}
@@ -3060,7 +3058,7 @@ function viewManager() {
     toast(MG.ntf ? 'تم تشغيل الإشعارات ✓' : 'تم إطفاء الإشعارات');
   };
   $('#mgout').onclick = () => { SS.del('bq_mpin'); route(); };
-  MG.sound = false; MG.seen = null; try { MG.ntf = localStorage.getItem('bq_mntf') !== '0'; } catch (e) { MG.ntf = true; } sndBtn(); ntfBtn();
+  try { MG.sound = localStorage.getItem('bq_msnd') !== '0'; } catch (e) { MG.sound = true; } if (MG.sound) Snd.unlock(); MG.seen = null; try { MG.ntf = localStorage.getItem('bq_mntf') !== '0'; } catch (e) { MG.ntf = true; } sndBtn(); ntfBtn();
   /* شريط الإشعارات المتحرك: يقف عند تمرير المؤشر، والضغط على أي تنبيه يعرض تفاصيله */
   const tk = { x: 0, w: 0, sig: '', hover: false, stop: false, open: '', d: null };
   const bar = $('#mgal');
@@ -3141,7 +3139,7 @@ function viewManager() {
       list: byAge.map((t) => ({ label: t.label, room: t.room })),
       rooms: d.rooms.map((r) => { const nx = byAge.find((t) => t.room === r.n); return { n: r.n, open: r.open, p: r.p, w: r.w, done: r.done, cur: r.cur && r.cur.label, next: nx && nx.label, nextAge: nx && Math.floor(d.age(nx)), late: nx && d.age(nx) > d.maxW, color: !r.open ? '#64748b' : r.p ? '#fbbf24' : ['#34d399', '#eab308', '#fb923c', '#f87171'][mgLv(r.longest / d.maxW)] }; }) };
   }
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const still = false; /* شاشة متابعة: الحركة تعمل حتى لو كانت تأثيرات ويندوز مطفأة */
   let raf, last = 0;
   const paint = (ms) => {
     if (!$('#mg')) return;
