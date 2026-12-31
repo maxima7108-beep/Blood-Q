@@ -1287,7 +1287,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.30.0';
+const APP_VERSION = '3.30.1';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2711,7 +2711,7 @@ void main(){
     st.ph = (st.ph || 0) + clamp(t - (st.pt == null ? t : st.pt), 0, .08) * (.95 + S * .5); st.pt = t; if (u) gl.uniform1f(u.P, st.ph);
     const phase = t * .55, k = Math.floor(phase), flashOn = S > .72 && Math.abs(Math.sin(k * 91.7)) > .35, FL = flashOn ? Math.exp(-(phase - k) * 9) * (.55 + .45 * Math.sin(t * 55)) : 0;
     const w = cg.clientWidth, h = cg.clientHeight; if (!w || !h) return;
-    const q = Math.min(1, 640 / w) * (st.q || 1), pw = Math.round(w * q), ph = Math.round(h * q);
+    const q = Math.min(1, 720 / w) * (st.q || 1), pw = Math.round(w * q), ph = Math.round(h * q);
     if (cg.width !== pw || cg.height !== ph) { cg.width = pw; cg.height = ph; }
     gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 3600); gl.uniform1f(u.S, S); gl.uniform1f(u.FL, Math.max(0, FL)); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const f = fit(c2); if (!f) return; const g = f.g;
@@ -3100,22 +3100,30 @@ function viewManager() {
       const one = tr.firstChild.offsetWidth, k = one ? Math.max(1, Math.ceil(tk.vw / one)) : 1;
       const unit = `<div class="tk-unit">${sig.repeat(k)}</div>`;
       tr.innerHTML = unit + unit; tk.w = tr.firstChild.offsetWidth;
+      tkRun();
     }
     mgPop();
   }
-  function tkMove(dt) {
-    if (!tk.w) return;
-    if (!tk.hover && !tk.stop && !tk.open) tk.x = (tk.x + dt * 65) % tk.w;
-    $('#tktrack').style.transform = `translateX(${tk.x}px)`;
+  /* الشريط يتحرك من كرت الشاشة (خارج المعالج) فما يتقطع حتى لو الصفحة مشغولة */
+  function tkRun() {
+    const tr = $('#tktrack'); if (!tr || !tk.w) return;
+    const at = tk.anim ? ((tk.anim.currentTime || 0) / 1000) * 65 % tk.old : 0;
+    if (tk.anim) tk.anim.cancel();
+    tk.old = tk.w;
+    tk.anim = tr.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${tk.w}px,0,0)` }], { duration: (tk.w / 65) * 1000, iterations: Infinity, easing: 'linear' });
+    tk.anim.currentTime = ((at % tk.w) / 65) * 1000;
+    tkHold();
   }
-  bar.onpointerover = (e) => { tk.hover = e.pointerType === 'mouse' && !!e.target.closest('.tk-view'); };
-  bar.onpointerleave = () => { tk.hover = false; };
+  function tkHold() { if (!tk.anim) return; if (tk.hover || tk.stop || tk.open) tk.anim.pause(); else tk.anim.play(); }
+  bar.onpointerover = (e) => { tk.hover = e.pointerType === 'mouse' && !!e.target.closest('.tk-view'); tkHold(); };
+  bar.onpointerleave = () => { tk.hover = false; tkHold(); };
   bar.onclick = (e) => {
     const it = e.target.closest('.tk-it');
     if (e.target.closest('#tkplay')) { tk.stop = !tk.stop; set('tkplay', tk.stop ? '▶' : '⏸'); }
     else if (e.target.closest('#tkx')) tk.open = '';
     else if (it) tk.open = tk.open === it.dataset.k ? '' : it.dataset.k;
     mgPop();
+    tkHold();
   };
   function notify(d) {
     if (!MG.ntf) return;
@@ -3146,21 +3154,26 @@ function viewManager() {
       rooms: d.rooms.map((r) => { const nx = byAge.find((t) => t.room === r.n); return { n: r.n, open: r.open, p: r.p, w: r.w, done: r.done, cur: r.cur && r.cur.label, next: nx && nx.label, nextAge: nx && Math.floor(d.age(nx)), late: nx && d.age(nx) > d.maxW, color: !r.open ? '#64748b' : r.p ? '#fbbf24' : ['#34d399', '#eab308', '#fb923c', '#f87171'][mgLv(r.longest / d.maxW)] }; }) };
   }
   let raf, last = 0, tick = 0, slow = 0;
+  /* جهاز بدون كرت شاشة: الرسم يتم على المعالج */
+  let lite = false;
+  try { const gl = document.createElement('canvas').getContext('webgl'), ex = gl && gl.getExtension('WEBGL_debug_renderer_info'); lite = !gl || /swiftshader|software|basic render|llvmpipe/i.test(ex ? gl.getParameter(ex.UNMASKED_RENDERER_WEBGL) : ''); } catch (e) {}
   const paint = (ms) => {
     if (!$('#mg')) return;
     raf = requestAnimationFrame(paint);
-    tkMove(Math.min(0.1, (ms - (tk.t || ms)) / 1000)); tk.t = ms;
     if (ms - last < 31) return;
     const gap = last ? ms - last : 33; last = ms; tick++;
     /* إذا الجهاز بطيء نقلل دقة البحر تدريجياً */
     slow = slow * .95 + Math.min(200, gap) * .05;
-    if (tick % 60 === 0 && slow > 45 && (ost.q || 1) > .55) ost.q = (ost.q || 1) * .85;
-    const t = ms / 1000, k = tick % 3;
-    MGX.ocean($('#c_gl'), $('#c_sea'), { level: view.level, ratio: view.ratio, storm: view.storm }, t, ost);
-    /* الرسومات الثانية بالتناوب عشان ما تتكدس في إطار واحد */
-    if (k === 0) { MGX.gauge($('#c_gauge'), { value: view.longest, max: view.maxW }, t, gst); MGX.flow($('#c_flow'), { values: view.values, labels: view.labels }, t); }
-    else if (k === 1) { MGX.tree($('#c_tree'), { rooms: view.rooms }, t, $('#c_treegl'), ost.s || 0); MGX.cup($('#c_cup'), { ratio: view.cup }, t, cst); }
-    else if (view.map) MGX.nexus($('#c_map'), view.map, t, mst);
+    if (tick % 60 === 0 && slow > 45) lite = true;
+    const t = ms / 1000;
+    /* البحر أثقل رسمة: على الأجهزة الضعيفة دقة أقل وكل إطارين، والباقي كله بنفس السرعة */
+    ost.q = lite ? .6 : 1;
+    if (!lite || tick % 2) MGX.ocean($('#c_gl'), $('#c_sea'), { level: view.level, ratio: view.ratio, storm: view.storm }, t, ost);
+    MGX.gauge($('#c_gauge'), { value: view.longest, max: view.maxW }, t, gst);
+    MGX.flow($('#c_flow'), { values: view.values, labels: view.labels }, t);
+    MGX.tree($('#c_tree'), { rooms: view.rooms }, t, $('#c_treegl'), ost.s || 0);
+    if (!lite || !(tick % 2)) MGX.cup($('#c_cup'), { ratio: view.cup }, t, cst);
+    if (view.map) MGX.nexus($('#c_map'), view.map, t, mst);
   };
   cleanup.push(() => cancelAnimationFrame(raf));
   function draw() {
