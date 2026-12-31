@@ -970,6 +970,12 @@ html.mob .mg,.mg.x{height:auto}
 /* 3.26 */
 .mg .a-map h3{display:flex;align-items:center;gap:8px;font-size:clamp(17px,1.35vw,24px);top:10px;right:14px}
 .mg .a-map h3 em{font-style:normal;font-family:'RUB',sans-serif;font-weight:700;font-size:.72em;letter-spacing:2px;direction:ltr;background:#ef4444;color:#fff;border-radius:8px;padding:2px 9px 1px;box-shadow:0 0 14px #ef4444aa;animation:mgBlink 1.8s infinite}
+
+/* ---------- سلاسة الداش بورد على الأجهزة الضعيفة: بدون تغبيش حي ولا دوران/طفو كامل الشاشة ---------- */
+.mg,.mg *,.mg *::before,.mg *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mg .mg-bg i,.mg .mg-bg::before,.mg .mg-frame{animation:none!important}
+.mg .mg-bg::before{display:none!important}
+.mg .mg-frame{filter:none!important}
 .mg .a-map h3 .live{display:none}
 /* 3.27: شاشة الغرفة على الجوال — صفحة واحدة ثابتة */
 .rv-myq-t{display:none}
@@ -1281,7 +1287,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.29.1';
+const APP_VERSION = '3.30.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -2278,7 +2284,7 @@ const MGX = (() => {
   const oval = (g, x, y, rx, ry, fill, rot) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
   const path = (g, d, fill, stroke, lw) => { const p = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(p); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(p); } };
   function fit(c) {
-    const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+    const w = c.clientWidth, h = c.clientHeight, d = Math.min(1, window.devicePixelRatio || 1);
     if (!w || !h) return null;
     if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
     const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
@@ -2705,7 +2711,7 @@ void main(){
     st.ph = (st.ph || 0) + clamp(t - (st.pt == null ? t : st.pt), 0, .08) * (.95 + S * .5); st.pt = t; if (u) gl.uniform1f(u.P, st.ph);
     const phase = t * .55, k = Math.floor(phase), flashOn = S > .72 && Math.abs(Math.sin(k * 91.7)) > .35, FL = flashOn ? Math.exp(-(phase - k) * 9) * (.55 + .45 * Math.sin(t * 55)) : 0;
     const w = cg.clientWidth, h = cg.clientHeight; if (!w || !h) return;
-    const q = Math.min(1.5, 1280 / w), pw = Math.round(w * q), ph = Math.round(h * q);
+    const q = Math.min(1, 640 / w) * (st.q || 1), pw = Math.round(w * q), ph = Math.round(h * q);
     if (cg.width !== pw || cg.height !== ph) { cg.width = pw; cg.height = ph; }
     gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 3600); gl.uniform1f(u.S, S); gl.uniform1f(u.FL, Math.max(0, FL)); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const f = fit(c2); if (!f) return; const g = f.g;
@@ -2725,7 +2731,7 @@ void main(){
     const N = 54;
     for (let i = 0; i < N; i++) {
       const v = (max * (i + .5)) / N, a0 = A0 + (SW * i) / N + .012, a1 = A0 + (SW * (i + 1)) / N - .012, on = v <= st.v;
-      g.save(); if (on) { g.shadowColor = col(v); g.shadowBlur = R * .09; } ring(R * .79, R * .12, on ? col(v) : col(v) + '2b', a0, a1); g.restore();
+      if (on) ring(R * .79, R * .17, col(v) + '2e', a0, a1); ring(R * .79, R * .12, on ? col(v) : col(v) + '2b', a0, a1);
     }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i <= 8; i++) { const v = (max / 8) * i, a = ang(v); g.fillStyle = '#cbd5e1'; g.font = `700 ${R * .085}px RUB, sans-serif`; g.fillText(Math.round(v), cx + Math.cos(a) * R * .59, cy + Math.sin(a) * R * .59); }
@@ -2770,7 +2776,7 @@ void main(){
   function tree(c, o, t, cg, storm) {
     const G = glInit(cg, FST, ['R', 'T', 'S', 'A']), w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return;
     if (G) {
-      const { gl, u } = G, d = Math.min(1.5, window.devicePixelRatio || 1), pw = Math.round(w * d), ph = Math.round(hh * d);
+      const { gl, u } = G, d = .7, pw = Math.round(w * d), ph = Math.round(hh * d);
       if (!G.tex) { G.tex = true; photoTex(G, 0, TREE_IMG); gl.uniform1i(u.A, 0); }
       if (cg.width !== pw || cg.height !== ph) { cg.width = pw; cg.height = ph; }
       gl.viewport(0, 0, pw, ph); gl.uniform2f(u.R, pw, ph); gl.uniform1f(u.T, t % 3600); gl.uniform1f(u.S, storm || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -2795,7 +2801,7 @@ void main(){
   function cup(c, o, t, st) {
     const G = glInit(c, FSU, ['R', 'T', 'L', 'V', 'A', 'B']); if (!G) return;
     const w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return;
-    const d = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(w * d), ph = Math.round(hh * d);
+    const d = .8, pw = Math.round(w * d), ph = Math.round(hh * d);
     if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
     const { gl, u } = G;
     if (!G.tex) { G.tex = true; photoTex(G, 0, CUP_F); photoTex(G, 1, CUP_E); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); }
@@ -2811,7 +2817,7 @@ void main(){
     const curve = () => { g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < n; i++) { const m = (P[i - 1][0] + P[i][0]) / 2; g.bezierCurveTo(m, P[i - 1][1], m, P[i][1], P[i][0], P[i][1]); } };
     g.strokeStyle = '#ffffff12'; g.lineWidth = 1; for (let i = 0; i < 3; i++) { const y = pt + (i * (h - pt - pb)) / 2; g.beginPath(); g.moveTo(pl, y); g.lineTo(w - pr, y); g.stroke(); }
     g.beginPath(); curve(); g.lineTo(P[n - 1][0], h - pb); g.lineTo(P[0][0], h - pb); g.closePath(); g.fillStyle = lin(g, 0, pt, 0, h - pb, [[0, '#22d3ee88'], [1, '#6366f100']]); g.fill();
-    g.save(); g.shadowColor = '#22d3ee'; g.shadowBlur = 14; g.beginPath(); curve(); g.strokeStyle = lin(g, pl, 0, w - pr, 0, [[0, '#818cf8'], [.5, '#22d3ee'], [1, '#34d399']]); g.lineWidth = 3; g.stroke();
+    g.save(); g.beginPath(); curve(); g.strokeStyle = '#22d3ee33'; g.lineWidth = 9; g.stroke(); g.beginPath(); curve(); g.strokeStyle = lin(g, pl, 0, w - pr, 0, [[0, '#818cf8'], [.5, '#22d3ee'], [1, '#34d399']]); g.lineWidth = 3; g.stroke();
     g.setLineDash([2, 26]); g.lineDashOffset = -t * 40; g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#ffffffcc'; g.beginPath(); curve(); g.stroke(); g.restore();
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     P.forEach(([x, y], i) => { g.fillStyle = '#94a3b8'; g.font = '10px RUB, sans-serif'; g.fillText(o.labels[i], x, h - 3); if (v[i]) { oval(g, x, y, 3.5, 3.5, '#fff'); g.fillStyle = '#fff'; g.font = '700 12px RUB, sans-serif'; g.fillText(v[i], x, y - 8); } });
@@ -3139,21 +3145,22 @@ function viewManager() {
       list: byAge.map((t) => ({ label: t.label, room: t.room })),
       rooms: d.rooms.map((r) => { const nx = byAge.find((t) => t.room === r.n); return { n: r.n, open: r.open, p: r.p, w: r.w, done: r.done, cur: r.cur && r.cur.label, next: nx && nx.label, nextAge: nx && Math.floor(d.age(nx)), late: nx && d.age(nx) > d.maxW, color: !r.open ? '#64748b' : r.p ? '#fbbf24' : ['#34d399', '#eab308', '#fb923c', '#f87171'][mgLv(r.longest / d.maxW)] }; }) };
   }
-  const still = false; /* شاشة متابعة: الحركة تعمل حتى لو كانت تأثيرات ويندوز مطفأة */
-  let raf, last = 0;
+  let raf, last = 0, tick = 0, slow = 0;
   const paint = (ms) => {
     if (!$('#mg')) return;
     raf = requestAnimationFrame(paint);
-    if (!still) tkMove(Math.min(0.1, (ms - (tk.t || ms)) / 1000)); tk.t = ms;
-    if (ms - last < (still ? 1000 : 29)) return; last = ms;
-    const t = still ? 0 : ms / 1000;
-    if (still) { gst.v = view.longest; cst.v = view.cup; ost.s = view.storm; ost.r = view.ratio; }
+    tkMove(Math.min(0.1, (ms - (tk.t || ms)) / 1000)); tk.t = ms;
+    if (ms - last < 31) return;
+    const gap = last ? ms - last : 33; last = ms; tick++;
+    /* إذا الجهاز بطيء نقلل دقة البحر تدريجياً */
+    slow = slow * .95 + Math.min(200, gap) * .05;
+    if (tick % 60 === 0 && slow > 45 && (ost.q || 1) > .55) ost.q = (ost.q || 1) * .85;
+    const t = ms / 1000, k = tick % 3;
     MGX.ocean($('#c_gl'), $('#c_sea'), { level: view.level, ratio: view.ratio, storm: view.storm }, t, ost);
-    MGX.gauge($('#c_gauge'), { value: view.longest, max: view.maxW }, t, gst);
-    MGX.tree($('#c_tree'), { rooms: view.rooms }, t, $('#c_treegl'), ost.s || 0);
-    MGX.cup($('#c_cup'), { ratio: view.cup }, t, cst);
-    MGX.flow($('#c_flow'), { values: view.values, labels: view.labels }, t);
-    if (view.map) MGX.nexus($('#c_map'), view.map, t, mst);
+    /* الرسومات الثانية بالتناوب عشان ما تتكدس في إطار واحد */
+    if (k === 0) { MGX.gauge($('#c_gauge'), { value: view.longest, max: view.maxW }, t, gst); MGX.flow($('#c_flow'), { values: view.values, labels: view.labels }, t); }
+    else if (k === 1) { MGX.tree($('#c_tree'), { rooms: view.rooms }, t, $('#c_treegl'), ost.s || 0); MGX.cup($('#c_cup'), { ratio: view.cup }, t, cst); }
+    else if (view.map) MGX.nexus($('#c_map'), view.map, t, mst);
   };
   cleanup.push(() => cancelAnimationFrame(raf));
   function draw() {
