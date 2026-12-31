@@ -1083,7 +1083,7 @@ html.mob .rv-mbar button{height:32px}
   var root = document.createElement('div'); root.id = 'tvl';
   root.innerHTML = '<div id="tvh"></div><div id="tvc"></div><div id="tvm"><div id="tvcap">يُخدم الآن</div><div id="tvn">—</div><div id="tvt">بانتظار النداء</div><div id="tvr"></div></div><div id="tvg"></div><div id="tvy"></div><div id="tvf"></div><button id="tvs">🔊 اضغط OK لتشغيل الصوت</button>';
   document.body.appendChild(root);
-  function size() { root.style.fontSize = Math.round((window.innerHeight || 720) / 38) + 'px'; }
+  function size() { root.style.fontSize = Math.round(Math.min((window.innerHeight || 720) / 37, (window.innerWidth || 1280) / 66)) + 'px'; }
   size(); window.onresize = size;
 
   /* ---- الصوت ---- */
