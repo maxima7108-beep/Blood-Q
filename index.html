@@ -1118,7 +1118,7 @@ html.mob .rv-mbar button{height:32px}
   var root = document.createElement('div'); root.id = 'tvl';
   root.innerHTML = '<div id="tvstage"><div class="logo">' + DROP + '</div><div class="tvh1" id="tvh"></div><div class="tvh2" id="tvd"></div><div class="clk" id="tvc"></div><div class="dat" id="tvdt"></div>' +
     '<div class="pn" id="tvm"></div><div id="tvg"></div><div id="tvstats"></div><div class="tick" id="tvtk"><div class="tag">إرشادات</div><div id="tvtt"></div></div>' +
-    '<button id="tvs">⛶ اضغط OK لملء الشاشة وتشغيل الصوت</button><div class="ver" id="tvf"></div></div><div id="tvov"></div>';
+    '<button id="tvs">⛶ اضغط OK لملء الشاشة وتشغيل الصوت</button><div class="ver" id="tvf"></div><div id="tvmsg" style="display:none;left:26px;width:760px;height:34px;line-height:34px;text-align:center;background:#fbbf24;color:#111;border-radius:10px;font-size:15px;z-index:6"></div></div><div id="tvov"></div>';
   document.body.appendChild(root);
   var H = 650, HEROW = 491, HEROH = 423, sig = '', heroCall = null;
   function box(el, l, t, w, h) { el.style.left = l + 'px'; el.style.top = t + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; }
@@ -1141,13 +1141,34 @@ html.mob .rv-mbar button{height:32px}
     return 'data:audio/wav;base64,' + btoa(s);
   }
   var CHIME = chimeURI();
-  function playOne(src, done) {
+  /* المسار الأساسي Web Audio (أضمن على متصفحات التلفزيون)، و<audio> احتياطي */
+  var AC = window.AudioContext || window.webkitAudioContext, ctx = null, bufs = {}, pressed = false, heard = false, failed = false;
+  function getCtx() { if (!ctx && AC) { try { ctx = new AC(); } catch (e) {} } return ctx; }
+  function ready() { return !!ctx && (ctx.state === 'running' || (ctx.state === undefined && pressed)); }
+  function htmlPlay(src, done) {
     var over = false, timer;
-    function end(ok) { if (over) return; over = true; clearTimeout(timer); au.onended = au.onerror = null; done(ok); }
+    function end(ok) { if (over) return; over = true; clearTimeout(timer); au.onended = au.onerror = null; if (ok) heard = true; else failed = true; syncBtn(); done(ok); }
     au.onended = function () { end(true); }; au.onerror = function () { end(false); };
     timer = setTimeout(function () { end(false); }, 7000);
-    try { au.src = src; var p = au.play(); if (p && p.then) p.then(function () { unlocked = true; syncBtn(); }, function () { syncBtn(); end(false); }); else { unlocked = true; syncBtn(); } }
-    catch (e) { end(false); }
+    try { au.src = src; var p = au.play(); if (p && p.then) p.then(function () { unlocked = true; syncBtn(); }, function () { end(false); }); } catch (e) { end(false); }
+  }
+  function decode(src, ok, no) {
+    if (bufs[src]) return ok(bufs[src]);
+    try {
+      var bin = atob(src.substr(src.indexOf(',') + 1)), arr = new Uint8Array(bin.length), i, settled = false;
+      for (i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var good = function (b) { if (settled) return; settled = true; bufs[src] = b; ok(b); }, bad = function () { if (settled) return; settled = true; no(); };
+      var p = ctx.decodeAudioData(arr.buffer, good, bad); if (p && p.then) p.then(good, bad);
+    } catch (e) { no(); }
+  }
+  function playOne(src, done) {
+    if (!ready()) return htmlPlay(src, done);
+    decode(src, function (b) {
+      var over = false, n;
+      function end() { if (over) return; over = true; done(true); }
+      try { n = ctx.createBufferSource(); n.buffer = b; n.connect(ctx.destination); n.onended = end; if (n.start) n.start(0); else n.noteOn(0); heard = true; failed = false; syncBtn(); setTimeout(end, b.duration * 1000 + 250); }
+      catch (e) { htmlPlay(src, done); }
+    }, function () { htmlPlay(src, done); });
   }
   function playList(list, done) {
     var i = 0;
@@ -1166,14 +1187,34 @@ html.mob .rv-mbar button{height:32px}
     return list;
   }
   /* ملء الشاشة: المتصفح يشترط ضغطة من المستخدم، فنفعّله مع الصوت بنفس ضغطة OK */
-  var de = document.documentElement, fsReq = de.requestFullscreen || de.webkitRequestFullscreen || de.webkitRequestFullScreen || de.mozRequestFullScreen || de.msRequestFullscreen, pressed = false;
+  var de = document.documentElement, fsReq = de.requestFullscreen || de.webkitRequestFullscreen || de.webkitRequestFullScreen || de.mozRequestFullScreen || de.msRequestFullscreen;
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || document.mozFullScreenElement || document.msFullscreenElement); }
   function goFull() { if (!fsReq || isFull()) return; try { var r = fsReq.call(de); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
-  function syncBtn() { $('tvs').style.display = (!unlocked || (fsReq && !isFull() && !pressed)) ? '' : 'none'; }
-  function press() { pressed = true; goFull(); if (!unlocked) playList([CHIME], syncBtn); syncBtn(); }
+  function syncBtn() {
+    var el = $('tvs'), sound = unlocked || ready() || heard;
+    el.innerHTML = failed && !heard ? '🔇 الصوت ما اشتغل، اضغط OK مرة ثانية' : '⛶ اضغط OK لملء الشاشة وتشغيل الصوت';
+    el.style.display = (!sound || (failed && !heard) || (fsReq && !isFull() && !pressed)) ? '' : 'none';
+  }
+  var SILENT = (function () { var i, s = 'RIFF', w = function (n, b) { for (var k = 0; k < b; k++) s += String.fromCharCode((n >> (8 * k)) & 255); }; w(36 + 80, 4); s += 'WAVEfmt '; w(16, 4); w(1, 2); w(1, 2); w(8000, 4); w(8000, 4); w(1, 2); w(8, 2); s += 'data'; w(80, 4); for (i = 0; i < 80; i++) s += String.fromCharCode(128); return 'data:audio/wav;base64,' + btoa(s); })();
+  /* فتح الصوت لازم يصير داخل ضغطة المستخدم نفسها */
+  function unlock() {
+    var c = getCtx();
+    if (c) { try { if (c.resume) c.resume(); var n = c.createBufferSource(); n.buffer = c.createBuffer(1, 1, 22050); n.connect(c.destination); if (n.start) n.start(0); else n.noteOn(0); } catch (e) {} }
+    if (!busy) { try { au.src = SILENT; var p = au.play(); if (p && p.then) p.then(function () { unlocked = true; }, function () {}); } catch (e) {} }
+  }
+  var lastPress = 0;
+  var toastT;
+  function toast(t) { var el = $('tvmsg'); el.innerHTML = esc(t); el.style.top = (H - 42) + 'px'; el.style.display = ''; clearTimeout(toastT); toastT = setTimeout(function () { el.style.display = 'none'; }, 8000); }
+  function press() {
+    var now = new Date().getTime(); if (now - lastPress < 600) return; lastPress = now;
+    pressed = true; goFull(); unlock();
+    setTimeout(function () { if (!busy) playList([CHIME], syncBtn); syncBtn(); }, 250);
+    /* رسالة تشخيص مؤقتة: لو ما سمعت النغمة، صوّرها */
+    setTimeout(function () { toast('نغمة تجربة الصوت: ' + (heard ? 'المتصفح شغّلها' : 'المتصفح ما قدر يشغّلها') + ' [' + (ctx ? 'WA-' + (ctx.state || 'old') : 'HTML') + (failed ? '-ERR' : '') + ']'); }, 2500);
+  }
   document.addEventListener('keydown', function (e) { if (e.keyCode === 13) { e.preventDefault(); press(); } });
   document.addEventListener('click', press);
-  setTimeout(function () { playList([CHIME], syncBtn); }, 1500);
+  setTimeout(function () { getCtx(); if (ready()) playList([CHIME], syncBtn); else htmlPlay(CHIME, function () { if (!pressed) failed = false; syncBtn(); }); }, 1500);
 
   /* ---- العرض ---- */
   var S = null, lastSeq = null;
@@ -1539,7 +1580,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.32.0';
+const APP_VERSION = '3.32.1';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
