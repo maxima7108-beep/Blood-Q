@@ -172,7 +172,7 @@ input,textarea,select{font-family:inherit}
 .rc-num{flex:1;display:grid;place-items:center;font-family:'RUB','MBA',sans-serif;font-size:min(9.5vh,5.6vw);line-height:1;min-height:0}
 .rc-num.pr{color:#fda4af}
 .rc-num.empty{font-size:2.8vh;color:#7d9ea6;font-family:'MBA','RUB','Tajawal',sans-serif}
-.rc-bot{display:flex;justify-content:space-between;align-items:center;gap:1vh;border-top:1px solid rgba(255,255,255,.08);padding-top:1.1vh;min-height:4.2vh}
+.rc-bot{display:none;justify-content:space-between;align-items:center;gap:1vh;border-top:1px solid rgba(255,255,255,.08);padding-top:1.1vh;min-height:4.2vh}
 .rc-up{display:flex;gap:.6vh;align-items:center;font-size:1.8vh;color:#8fb7c0;overflow:hidden;white-space:nowrap}
 .rc-up b{font-size:2.2vh;color:#fff;background:rgba(255,255,255,.08);padding:.2vh .9vh;border-radius:.8vh}
 .rc-up b.pr{color:#fda4af}
@@ -345,6 +345,7 @@ input,textarea,select{font-family:inherit}
   #print-area .p-n{font-family:Arial,'Segoe UI',sans-serif;font-size:32vw;font-weight:900;line-height:.95;margin:0 0 1vw;letter-spacing:.3vw}
   #print-area .p-r{font-size:9.2vw;font-weight:700;border:1vw solid #000;border-radius:4vw;display:block;padding:.8vw 2vw;margin:0 0 1.5vw;line-height:1.25}
   #print-area .p-r small{display:block;font-size:5.8vw;line-height:1.25}
+  #print-area .p-w{font-size:7vw}
   #print-area .p-g{font-size:5.4vw;font-weight:700;line-height:1.35}
   #print-area .p-f{font-size:6.4vw;font-weight:700;border-top:.6vw dashed #000;margin-top:1.2vw;padding-top:1vw;line-height:1.35}
 }
@@ -1266,7 +1267,7 @@ html.mob .rv-mbar button{height:32px}
           '<div class="no" style="background:' + col + '"><b>' + i + '</b></div><div class="nm">غرفة السحب</div>' +
           '<div class="pst"><i style="background:' + col + '"></i>' + (!open ? 'مغلقة' : S.paused[i] ? 'استراحة' : cur ? 'تخدم الآن' : 'جاهزة') + '</div>' +
           (cur ? '<div class="rn" style="top:' + Math.round(ch / 2 - 42) + 'px;line-height:74px"><b>' + esc(cur.label) + '</b></div>' : '<div class="rn em" style="top:' + Math.round(ch / 2 - 20) + 'px;line-height:30px">' + (open ? (S.paused[i] ? 'استراحة قصيرة' : 'بانتظار النداء') : 'غير متاحة اليوم') + '</div>') +
-          '<div class="ln"></div>' + (open && q.length ? '<div class="up">التالي <b>' + esc(q[0].label) + '</b></div>' : '') + '</div>';
+          '</div>';
       }
       $('tvg').innerHTML = h;
     }
@@ -1409,6 +1410,8 @@ html.mob .rv-mbar button{height:32px}
     s.settings.roomCount = Math.max(1, Math.min(MAX_ROOMS, parseInt(s.settings.roomCount, 10) || 6));
     s.tickets = s.tickets || []; s.current = s.current || {}; s.paused = s.paused || {};
     s.history = s.history || [];
+    /* طابور مشترك: الرقم المنتظر ما له غرفة لين تناديه غرفة */
+    s.tickets.forEach(function (t) { if (t.status === 'waiting') t.room = null; });
   }
 
   function isOpen(s, r) {
@@ -1430,28 +1433,7 @@ html.mob .rv-mbar button{height:32px}
   function allWaiting(s) {
     return s.tickets.filter(function (t) { return t.status === 'waiting'; }).sort(sortQueue);
   }
-  function load(s, room) { return waitingFor(s, room).length + (s.current[room] ? 1 : 0); }
   function byId(s, id) { for (var i = 0; i < s.tickets.length; i++) if (s.tickets[i].id === id) return s.tickets[i]; return null; }
-
-  function pickRoom(s) {
-    var rooms = openRooms(s);
-    if (!rooms.length) return null;
-    var best = null, bl = 1e9, start = s.rr % rooms.length;
-    for (var k = 0; k < rooms.length; k++) {
-      var r = rooms[(start + k) % rooms.length], l = load(s, r);
-      if (l < bl) { bl = l; best = r; }
-    }
-    s.rr = (rooms.indexOf(best) + 1) % rooms.length;
-    return best;
-  }
-
-  function rebalance(s) {
-    var rooms = openRooms(s);
-    if (!rooms.length) return;
-    allWaiting(s).forEach(function (t) {
-      if (rooms.indexOf(t.room) < 0) { t.movedFrom = t.room; t.room = pickRoom(s); }
-    });
-  }
 
   function finish(s, room, status, now) {
     var id = s.current[room];
@@ -1463,9 +1445,9 @@ html.mob .rv-mbar button{height:32px}
   }
 
   function eta(s, t) {
-    var a = waitingFor(s, t.room).findIndex(function (x) { return x.id === t.id; });
+    var a = allWaiting(s).findIndex(function (x) { return x.id === t.id; });
     a = a < 0 ? 0 : a;
-    return { ahead: a, eta: Math.round((a + (s.current[t.room] ? 0.5 : 0)) * s.settings.avgServiceMin) };
+    return { ahead: a, eta: Math.round(a / Math.max(1, openRooms(s).length) * s.settings.avgServiceMin) };
   }
 
   function announce(s, t, room, now, recall) {
@@ -1489,13 +1471,12 @@ html.mob .rv-mbar button{height:32px}
 
     switch (action.type) {
       case 'issue': {
-        var r = pickRoom(s);
-        if (!r) return { state: prev, error: 'لا توجد غرف سحب متاحة حالياً' };
+        if (!openRooms(s).length) return { state: prev, error: 'لا توجد غرف سحب متاحة حالياً' };
         var pr = !!action.priority && s.settings.priorityEnabled;
         var num, label;
         if (pr) { s.pcounter++; num = s.pcounter; label = 'P' + pad(num); }
         else { num = (parseInt(s.settings.startNumber, 10) || 1) + s.counter; s.counter++; label = pad(num); }
-        var t = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), num: num, label: label, priority: pr, room: r, status: 'waiting', createdAt: now, remote: !!action.remote };
+        var t = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), num: num, label: label, priority: pr, room: null, status: 'waiting', createdAt: now, remote: !!action.remote };
         s.tickets.push(t);
         var e = eta(s, t);
         res = { ticket: t, ahead: e.ahead, eta: e.eta, day: s.day };
@@ -1504,10 +1485,8 @@ html.mob .rv-mbar button{height:32px}
       case 'next': {
         if (!room) return { state: prev, error: 'رقم الغرفة غير صحيح' };
         finish(s, room, 'done', now);
-        var q = waitingFor(s, room)[0];
-        if (!q && s.settings.allowSteal) q = allWaiting(s)[0];
+        var q = allWaiting(s)[0];
         if (!q) { res = { empty: true }; break; }
-        if (q.room !== room) q.movedFrom = q.room;
         q.room = room; q.status = 'serving'; q.calledAt = now;
         s.current[room] = q.id;
         announce(s, q, room, now, false);
@@ -1519,7 +1498,6 @@ html.mob .rv-mbar button{height:32px}
         var ct = byId(s, action.id);
         if (!ct || ct.status !== 'waiting') return { state: prev, error: 'هذا الرقم لم يعد في الانتظار (تم نداؤه من غرفة أخرى)' };
         finish(s, room, 'done', now);
-        if (ct.room !== room) ct.movedFrom = ct.room;
         ct.room = room; ct.status = 'serving'; ct.calledAt = now;
         s.current[room] = ct.id;
         announce(s, ct, room, now, false);
@@ -1538,13 +1516,11 @@ html.mob .rv-mbar button{height:32px}
       case 'noshow': res = { ticket: finish(s, room, 'noshow', now) }; break;
       case 'pause':
         if (action.value) s.paused[room] = true; else delete s.paused[room];
-        rebalance(s);
         break;
       case 'settings': {
         var ns = action.settings || {};
         for (var k in ns) if (ns[k] !== undefined) s.settings[k] = ns[k];
         ensure(s);
-        rebalance(s);
         break;
       }
       case 'reset': s = freshState(s.settings, now); break;
@@ -1583,7 +1559,7 @@ html.mob .rv-mbar button{height:32px}
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.38.0';
+const APP_VERSION = '3.39.0';
 /* ========== أيقونات ========== */
 const IC = {
   drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c-.3 0-.6.15-.8.4C9.6 5 5 11 5 14.8 5 18.8 8.1 22 12 22s7-3.2 7-7.2C19 11 14.4 5 12.8 2.9c-.2-.25-.5-.4-.8-.4Zm-3.1 12.7c.4 0 .7.3.7.7 0 1.3 1 2.4 2.3 2.4.4 0 .7.3.7.7s-.3.7-.7.7c-2.1 0-3.8-1.7-3.8-3.8 0-.4.4-.7.8-.7Z"/></svg>',
@@ -1956,7 +1932,7 @@ function viewKiosk() {
     <div class="k-head"><div id="kb"></div><div class="k-clock"><b class="num" id="kt"></b><span id="kd"></span></div></div>
     <div class="k-main">
       <div class="k-title">أهلاً بك 👋 اضغط للحصول على رقم الانتظار</div>
-      <div class="k-sub">${VIEW.mob() ? 'سيتم تحديد غرفة السحب تلقائياً' : 'سيتم تحديد غرفة السحب تلقائياً وطباعة تذكرتك'}</div>
+      <div class="k-sub">خذ رقمك وتابع شاشة النداء لمعرفة غرفة السحب</div>
       <button class="big-btn" id="kbtn">${IC.drop}<b>احصل على رقم</b><small>Take a number</small></button>
     </div>
     <div class="k-foot" id="kfoot"><div class="pill" id="kpw">${IC.users.replace('<svg', '<svg width="24" height="24"')} في الانتظار الآن <b id="kw">0</b></div><div class="pill" id="kpr">الغرف العاملة <div class="room-dots" id="kr"></div></div></div>
@@ -2012,11 +1988,11 @@ function viewKiosk() {
       <h4>${tkHosp(s.settings.hospital)}</h4><div class="dept">${esc(s.settings.dept)}</div>
       <div class="lbl">${t.priority ? 'رقم الأولوية' : 'رقم التذكرة'}</div>
       <div class="tnum">${esc(t.label)}</div>
-      <div class="troom" style="${t.priority ? '' : 'background:' + roomColor(t.room)}">عند النداء توجّه إلى غرفة السحب <span class="num">${t.room}</span></div>
+      <div class="troom">📺 تابع شاشة النداء لمعرفة غرفة السحب</div>
       ${SHOW(s, 'ticketEta') ? `<div class="tgrid"><div>أمامك<b>${res.ahead}</b></div><div>الانتظار المتوقع<b>${res.eta} د</b></div></div>` : ''}
       <div class="tdate">${fG.format(d)} • ${fH.format(d)}<br>وقت الطباعة: <span class="num">${fTs.format(d)}</span></div>
     </div></div>
-    <div class="t-msg">✓ ${t.remote ? (stations === 0 ? 'صدر الرقم، وسيُطبع عند تشغيل محطة الشباك' : 'أُرسلت التذكرة لطابعة الشباك') : 'تمت طباعة تذكرتك'}<small>تابع شاشة النداء — قد تُنادى من غرفة أخرى إذا أصبحت شاغرة قبل غرفتك</small></div>`;
+    <div class="t-msg">✓ ${t.remote ? (stations === 0 ? 'صدر الرقم، وسيُطبع عند تشغيل محطة الشباك' : 'أُرسلت التذكرة لطابعة الشباك') : 'تمت طباعة تذكرتك'}<small>لا تتوجه لأي غرفة حتى يظهر رقمك على شاشة النداء</small></div>`;
     ov.classList.add('on');
     if (s.settings.autoPrint && !t.remote) requestAnimationFrame(() => printTicket(s, res));
     clearTimeout(hideT); hideT = setTimeout(() => ov.classList.remove('on'), 4500);
@@ -2029,9 +2005,9 @@ function printTicket(s, res) {
   const t = res.ticket, d = new Date(t.createdAt);
   $('#print-area').innerHTML = `<div class="p-h">${tkHosp(s.settings.hospital)}</div><div class="p-d">${esc(s.settings.dept)}</div>
     <div class="p-l">${t.priority ? 'رقم الأولوية' : 'رقم التذكرة'}</div><div class="p-n">${esc(t.label)}</div>
-    <div class="p-r"><small>عند النداء توجّه إلى</small>غرفة السحب ${t.room}</div>
+    <div class="p-r p-w"><small>⚠️ تنبيه</small>تابع شاشة النداء<br>لمعرفة غرفة السحب</div>
     <div class="p-g">${SHOW(s, 'ticketEta') ? `أمامك: ${res.ahead} &nbsp;|&nbsp; الانتظار المتوقع: حوالي ${res.eta} دقيقة<br>` : ''}التاريخ: ${fGs.format(d)} م<br>${fH.format(d)}<br>وقت الطباعة: ${fTs.format(d)}</div>
-    <div class="p-f">يرجى الاحتفاظ بالتذكرة ومتابعة شاشة النداء<br>نتمنى لكم دوام الصحة والعافية</div>`;
+    <div class="p-f">يرجى الاحتفاظ بالتذكرة<br>نتمنى لكم دوام الصحة والعافية</div>`;
   setTimeout(() => { try { window.print(); } catch (e) {} }, 150);
 }
 
@@ -2071,7 +2047,7 @@ function viewStation() {
     $('#stdot').classList.toggle('off', paused || (!Sync.online && Sync.mode === 'server'));
     $('#stpause').textContent = paused ? '▶ استئناف' : '⏸ إيقاف مؤقت';
     const last = mine(s).slice(-8).reverse();
-    el.innerHTML = last.length ? last.map((t) => `<div class="st-r"><b class="num">${esc(t.label)}</b><span>غرفة ${t.room}</span><span class="st-s">${done.has(t.id) ? '✓ أُرسلت للطابعة' : 'بالانتظار'}</span><button class="btn" data-id="${t.id}">إعادة طباعة</button></div>`).join('') : '<p class="note">ما فيه تذاكر من الجوالات اليوم</p>';
+    el.innerHTML = last.length ? last.map((t) => `<div class="st-r"><b class="num">${esc(t.label)}</b><span>${t.room ? 'غرفة ' + t.room : 'بالصالة'}</span><span class="st-s">${done.has(t.id) ? '✓ أُرسلت للطابعة' : 'بالانتظار'}</span><button class="btn" data-id="${t.id}">إعادة طباعة</button></div>`).join('') : '<p class="note">ما فيه تذاكر من الجوالات اليوم</p>';
     el.querySelectorAll('button').forEach((b) => (b.onclick = () => { queue.push(b.dataset.id); pump(); }));
   };
   const scan = (s) => {
@@ -2132,14 +2108,12 @@ function viewDisplay() {
     if (builtCount !== s.settings.roomCount) buildRooms(s.settings.roomCount);
     for (let i = 1; i <= s.settings.roomCount; i++) {
       const el = $('#rc' + i), open = QCore.isOpen(s, i), paused = !!s.paused[i];
-      const cur = QCore.byId(s, s.current[i]); const q = QCore.waitingFor(s, i);
+      const cur = QCore.byId(s, s.current[i]); 
       el.classList.toggle('closed', !open); el.classList.toggle('paused', open && paused);
       el.querySelector('.rc-st span').textContent = !open ? 'مغلقة' : paused ? 'استراحة' : cur ? 'تخدم الآن' : 'جاهزة';
       const n = el.querySelector('.rc-num');
       if (cur) { n.textContent = cur.label; n.className = 'rc-num' + (cur.priority ? ' pr' : ''); }
       else { n.textContent = open ? (paused ? 'استراحة قصيرة' : 'بانتظار النداء') : 'غير متاحة اليوم'; n.className = 'rc-num empty'; }
-      el.querySelector('.rc-up').innerHTML = open && q.length ? 'التالي ' + q.slice(0, 1).map((t) => `<b class="${t.priority ? 'pr' : ''}">${esc(t.label)}</b>`).join('') : '';
-      el.querySelector('.rc-w').innerHTML = '';
     }
     const st = QCore.stats(s);
     $('#sw').textContent = st.waiting; $('#sd').textContent = st.done; $('#sa').textContent = fmtMin(st.avgWait);
@@ -2200,7 +2174,7 @@ function viewRoom(room) {
   $('#app').innerHTML = `<div class="lt rv"><div class="bar"><div id="rb"></div><div class="rv-mt"><span class="rv-mt-no">${room}</span><div><b>غرفة السحب ${room}</b><small id="rmtc"></small></div></div><div class="row"><span id="rconn"></span><label class="switch" title="تشغيل صوت النداء على جهاز الغرفة إذا ما فيه شاشة نداء"><input type="checkbox" id="rvoice"><i></i>🔊 الصوت هنا</label><label class="switch"><input type="checkbox" id="rpause"><i></i>استراحة</label></div></div>
     <div class="wrap rv-wrap"><div id="rban"></div><div class="rv-grid">
       <section class="rv-main">
-        <div class="rv-myq" id="rmyq"><div class="rv-myq-n"><b id="rmyqn" class="num">0</b><span>رقم بانتظار غرفتك</span></div><div class="rv-myq-side"><b class="rv-myq-t">أرقام غرفتك المحجوزة</b><div class="rv-myq-st" id="rmyqst"></div><div class="rv-myq-list" id="rmyql"></div></div></div>
+        <div class="rv-myq" id="rmyq"><div class="rv-myq-n"><b id="rmyqn" class="num">0</b><span>رقم بانتظار السحب</span></div><div class="rv-myq-side"><b class="rv-myq-t">أرقام الانتظار (لكل الغرف)</b><div class="rv-myq-st" id="rmyqst"></div><div class="rv-myq-list" id="rmyql"></div></div></div>
         <div class="card now" id="rnow"></div>
         <button class="rv-next" id="bnext"><span class="rv-next-ic">${IC.next}</span><span class="rv-next-t"><b>نداء الرقم التالي</b><small id="rnexthint">—</small></span><kbd>Enter</kbd></button>
         <div class="rv-sec">
@@ -2216,15 +2190,14 @@ function viewRoom(room) {
         <div class="rv-dh"><span class="rv-live"><i></i>مباشر</span><h3>صالة الانتظار</h3></div>
         <div class="rv-hall">
           <div class="rv-big"><b id="rqn" class="num">0</b><span>منتظر في الصالة</span></div>
-          <div class="rv-mini"><div><b id="rmine" class="num">0</b><span>لغرفتي</span></div><div><b id="reta" class="num">0</b><span>انتظار متوقع (د)</span></div><div><b id="rlong" class="num">0</b><span>أطول انتظار (د)</span></div></div>
+          <div class="rv-mini"><div><b id="rmine" class="num">0</b><span>سحبتهم اليوم</span></div><div><b id="reta" class="num">0</b><span>انتظار متوقع (د)</span></div><div><b id="rlong" class="num">0</b><span>أطول انتظار (د)</span></div></div>
         </div>
         <div class="rv-rooms" id="rall"></div>
         <div class="rv-foot"><button class="rv-pull" id="bpull">${IC.arrow}<span><b>سحب رقم من الصالة</b><small id="rpullhint">—</small></span></button>
         <button class="rv-dclose" id="rdclose">✕ إغلاق</button></div>
       </aside>
     </div></div>
-    <div class="rv-modal" id="rem"><div class="rv-sheet rv-ask" id="rems"></div></div>
-    <div class="rv-modal" id="rpm"><div class="rv-sheet"><div class="rv-sh"><h3>سحب رقم إلى غرفة ${room}</h3><button class="btn" id="rpx">إغلاق</button></div><p class="note">اختر الرقم — يُنقل لغرفتك ويُنادى عليه مباشرة، ويختفي من الغرفة الأخرى.</p><div class="rv-plist" id="rpl"></div></div></div>
+    <div class="rv-modal" id="rpm"><div class="rv-sheet"><div class="rv-sh"><h3>سحب رقم معيّن إلى غرفة ${room}</h3><button class="btn" id="rpx">إغلاق</button></div><p class="note">اختر الرقم — يُنادى عليه مباشرة لغرفتك ويختفي من باقي الغرف.</p><div class="rv-plist" id="rpl"></div></div></div>
     ${cornerHTML()}</div>`;
   const act = async (type, extra) => {
     if ((type === 'next' || type === 'recall' || type === 'callId') && roomVoiceOn()) Snd.unlock();
@@ -2254,26 +2227,13 @@ function viewRoom(room) {
   };
   $('#rvoice').checked = roomVoiceOn();
   $('#rvoice').onchange = (e) => { voiceOn = e.target.checked; if (e.target.checked) { Snd.unlock(); toast('سيتم تشغيل صوت النداء على هذا الجهاز 🔊'); } };
-  /* «التالي» ينادي أرقام غرفتي فقط؛ السحب من الصالة بموافقة الموظف */
-  const emptyOpen = () => $('#rem').classList.contains('on');
-  const closeEmpty = () => $('#rem').classList.remove('on');
-  function drawEmpty(s) {
-    const mine = QCore.waitingFor(s, room)[0], o = s.settings.allowSteal ? QCore.allWaiting(s).filter((t) => t.room !== room)[0] : null, cur = QCore.byId(s, s.current[room]);
-    const pick = mine || o;
-    $('#rems').innerHTML = `<div class="rv-ask-ic">${mine ? '🔔' : '📭'}</div><h3>${mine ? 'وصل رقم جديد لغرفتك' : 'لا يوجد أرقام في غرفتك'}</h3>
-      <p>${mine ? 'هل تريد نداءه الآن؟' : o ? 'هل تريد سحب رقم من صالة الانتظار؟' : 'ولا يوجد أرقام تنتظر في الصالة حالياً.'}</p>
-      ${pick ? `<div class="rv-ask-n"><b class="num">${esc(pick.label)}</b><span>${mine ? 'محجوز لغرفتك' : 'محجوز لغرفة ' + pick.room}</span></div>` : ''}
-      <div class="rv-ask-b">${pick ? `<button class="btn p" id="remyes" data-id="${pick.id}">${mine ? 'نعم، نادِ الرقم' : 'نعم، اسحب الرقم'}</button><button class="btn" id="remno">لا</button>` : '<button class="btn p" id="remno">حسناً</button>'}</div>
-      ${cur ? `<small>المريض الحالي (${esc(cur.label)}) يبقى كما هو إلى أن تضغط «تم السحب»${pick ? ' أو توافق على النداء' : ''}.</small>` : ''}`;
-    $('#remno').onclick = closeEmpty;
-    const y = $('#remyes'); if (y) y.onclick = async () => { closeEmpty(); await act('callId', { id: y.dataset.id }); };
-  }
-  const goNext = () => {
-    const mine = QCore.waitingFor(Sync.state, room)[0];
-    if (mine) return act('callId', { id: mine.id, own: true });
-    drawEmpty(Sync.state); $('#rem').classList.add('on');
+  /* طابور مشترك: «التالي» يسحب أقدم رقم في الصالة لأي غرفة */
+  let calling = false;
+  const goNext = async () => {
+    if (calling) return;
+    if (!QCore.allWaiting(Sync.state).length) return toast('لا يوجد أحد في الانتظار حالياً');
+    calling = true; try { await act('next'); } finally { setTimeout(() => (calling = false), 1200); }
   };
-  $('#rem').onclick = (e) => { if (e.target.id === 'rem') closeEmpty(); };
   $('#bnext').onclick = goNext;
   $('#brecall').onclick = () => act('recall');
   $('#bno').onclick = () => act('noshow');
@@ -2281,7 +2241,6 @@ function viewRoom(room) {
   $('#rpause').onchange = (e) => act('pause', { value: e.target.checked });
   const key = (e) => {
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return;
-    if (emptyOpen()) { if (e.key === 'Escape') closeEmpty(); if (e.key === 'Enter' || e.code === 'Space') e.preventDefault(); return; }
     if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) goNext(); }
     else if (e.key === 'r' || e.key === 'R' || e.key === 'ق') act('recall');
     else if (e.key === 'n' || e.key === 'N' || e.key === 'ى') act('noshow');
@@ -2320,7 +2279,7 @@ function viewRoom(room) {
   cleanup.push(() => { window.removeEventListener('resize', fitScreen); window.removeEventListener('orientationchange', fitScreen); if (vvp) vvp.removeEventListener('resize', fitScreen); });
   fitScreen(); setTimeout(fitScreen, 300); setTimeout(fitScreen, 1200);
   window.scrollTo(0, 0);
-  const others = (s) => QCore.allWaiting(s).filter((t) => t.room !== room);
+  const others = (s) => QCore.allWaiting(s);
   const openPull = () => { drawPull(Sync.state); $('#rpm').classList.add('on'); };
   const closePull = () => $('#rpm').classList.remove('on');
   $('#bpull').onclick = openPull;
@@ -2329,15 +2288,15 @@ function viewRoom(room) {
   $('#rdclose').onclick = () => dashT(false); $('#rpx').onclick = closePull; $('#rpm').onclick = (e) => { if (e.target.id === 'rpm') closePull(); };
   function drawPull(s) {
     const list = others(s).sort((a, b) => a.createdAt - b.createdAt);
-    $('#rpl').innerHTML = list.length ? list.map((t, i) => `<button class="rv-pi" data-id="${t.id}" style="--c:${roomColor(t.room)}"><b class="num">${esc(t.label)}</b><span class="rv-from">من غرفة ${t.room}${i === 0 ? '<em>الأقدم</em>' : ''}</span><span class="rv-w">${mins(Date.now() - t.createdAt)} د انتظار</span><i>سحب ←</i></button>`).join('')
-      : '<div class="note" style="text-align:center;padding:30px">ما فيه أرقام منتظرة في الغرف الأخرى 👌</div>';
+    $('#rpl').innerHTML = list.length ? list.map((t, i) => `<button class="rv-pi" data-id="${t.id}" ><b class="num">${esc(t.label)}</b><span class="rv-from">${i === 0 ? '<em>التالي بالدور</em>' : ''}</span><span class="rv-w">${mins(Date.now() - t.createdAt)} د انتظار</span><i>سحب ←</i></button>`).join('')
+      : '<div class="note" style="text-align:center;padding:30px">ما فيه أرقام منتظرة في الصالة 👌</div>';
     $('#rpl').querySelectorAll('.rv-pi').forEach((b) => (b.onclick = async () => { closePull(); dashT(false); await act('callId', { id: b.dataset.id }); }));
   }
   const draw = (s) => {
     $('#rb').innerHTML = brandHTML(s, ` • <b style="color:#0f766e">غرفة السحب ${room}</b> • v${APP_VERSION}`);
     $('#rconn').innerHTML = connBadge();
     const open = QCore.isOpen(s, room);
-    $('#rban').innerHTML = !open ? `<div class="banner">⚠️ هذه الغرفة مغلقة اليوم في الإعدادات — لن تُوزَّع عليها تذاكر جديدة، لكن يمكنك السحب من الصالة.</div>` : s.paused[room] ? `<div class="banner">⏸ الغرفة في وضع الاستراحة — التذاكر الجديدة تُوزّع على الغرف الأخرى.</div>` : '';
+    $('#rban').innerHTML = !open ? `<div class="banner">⚠️ هذه الغرفة مغلقة اليوم في الإعدادات.</div>` : s.paused[room] ? `<div class="banner">⏸ الغرفة في وضع الاستراحة.</div>` : '';
     $('#rpause').checked = !!s.paused[room];
     const cur = QCore.byId(s, s.current[room]); const nowEl = $('#rnow');
     nowEl.className = 'card now' + (cur && cur.priority ? ' pr' : '') + (cur ? '' : ' empty');
@@ -2345,35 +2304,33 @@ function viewRoom(room) {
       <div class="meta"><span>انتظر <b class="num">${mins(cur.calledAt - cur.createdAt)}</b> د</span><span>منذ النداء <b class="num" data-since="${cur.calledAt}">0:00</b></span>${cur.movedFrom ? `<span>مسحوب من غرفة ${cur.movedFrom}</span>` : ''}${cur.recalls ? `<span>أعيد النداء ${cur.recalls}×</span>` : ''}</div>`
       : `<div class="none">${VIEW.mob() ? 'لا يوجد مريض بغرفتك حالياً' : 'لا يوجد مريض حالياً'}<br><small>اضغط «نداء الرقم التالي»</small></div>`;
     ['brecall', 'bno', 'bdone'].forEach((id) => ($('#' + id).disabled = !cur));
-    const all = QCore.allWaiting(s), mine = QCore.waitingFor(s, room), oth = others(s);
-    const nxt = mine[0] || null;
-    $('#rnexthint').textContent = nxt ? 'التالي: ' + nxt.label : oth.length ? 'لا يوجد أرقام في غرفتك' : 'لا يوجد منتظرون';
-    if (emptyOpen()) drawEmpty(s);
+    const all = QCore.allWaiting(s), nxt = all[0] || null;
+    $('#rnexthint').textContent = nxt ? 'التالي: ' + nxt.label : 'لا يوجد منتظرون';
     $('#bnext').classList.toggle('empty', !nxt);
     const st = QCore.stats(s); const rooms = Math.max(1, QCore.openRooms(s, true).length);
     const avgSvc = (st.perRoom[room] && st.perRoom[room].avgService) || st.avgService || s.settings.avgServiceMin || 4;
     const longest = all.length ? Math.max(...all.map((t) => mins(Date.now() - t.createdAt))) : 0;
-    tween($('#rqn'), all.length); tween($('#rmine'), mine.length);
+    tween($('#rqn'), all.length); tween($('#rmine'), (st.perRoom[room] || { done: 0 }).done);
     { const box = $('#rmyq'), ps = !!s.paused[room];
-      box.className = 'rv-myq' + (!open ? ' off' : ps ? ' ps' : mine.length >= 8 ? ' hot' : mine.length ? '' : ' zero');
-      tween($('#rmyqn'), open ? mine.length : 0);
-      $('#rmyqst').innerHTML = !open ? '<i></i>الغرفة مغلقة — لا تُحجز عليها أرقام حتى يتم تفعيلها' : ps ? '<i></i>استراحة — الأرقام الجديدة تروح للغرف الثانية' : '<i></i>الغرفة مفتوحة وتستقبل أرقام';
-      $('#rmyql').innerHTML = open && mine.length ? mine.map((t, i) => `<span class="${i === 0 ? 'first' : ''}"><b class="num">${esc(t.label)}</b>${i === 0 ? `<small>${mins(Date.now() - t.createdAt)} د</small>` : ''}</span>`).join('')
-        : `<em>${open && !ps ? 'ما فيه أحد بالانتظار على غرفتك' : '—'}</em>`;
+      box.className = 'rv-myq' + (!open ? ' off' : ps ? ' ps' : all.length >= Math.max(1, QCore.openRooms(s, true).length) * 5 ? ' hot' : all.length ? '' : ' zero');
+      tween($('#rmyqn'), all.length);
+      $('#rmyqst').innerHTML = !open ? '<i></i>الغرفة مغلقة في الإعدادات' : ps ? '<i></i>استراحة' : '<i></i>طابور مشترك — أي غرفة تخلص تسحب الرقم التالي';
+      $('#rmyql').innerHTML = all.length ? all.map((t, i) => `<span class="${i === 0 ? 'first' : ''}"><b class="num">${esc(t.label)}</b>${i === 0 ? `<small>${mins(Date.now() - t.createdAt)} د</small>` : ''}</span>`).join('')
+        : '<em>ما فيه أحد بالانتظار</em>';
       fitMine(); }
     tween($('#reta'), Math.round(Math.ceil(all.length / rooms) * (st.avgService > 0.5 ? st.avgService : (s.settings.avgServiceMin || 4)))); tween($('#rlong'), longest);
     $('.rv-big').classList.toggle('hot', all.length >= rooms * 5);
-    let ra = '', mx = 1; for (let i = 1; i <= s.settings.roomCount; i++) mx = Math.max(mx, QCore.waitingFor(s, i).length);
+    let ra = '', mx = 1; for (let i = 1; i <= s.settings.roomCount; i++) mx = Math.max(mx, (st.perRoom[i] || { done: 0 }).done);
     for (let i = 1; i <= s.settings.roomCount; i++) {
-      const op = QCore.isOpen(s, i), c = QCore.byId(s, s.current[i]), q = QCore.waitingFor(s, i).length;
+      const op = QCore.isOpen(s, i), c = QCore.byId(s, s.current[i]), q = (st.perRoom[i] || { done: 0 }).done;
       ra += `<div class="rv-r ${i === room ? 'me' : ''} ${op ? '' : 'off'}" style="--c:${roomColor(i)}"><span class="rv-no">${i}</span><div class="rv-bar"><i style="width:${op ? Math.max(4, (q / mx) * 100) : 0}%"></i></div><b class="num">${op ? q : '—'}</b><em>${!op ? 'مغلقة' : s.paused[i] ? 'استراحة' : c ? esc(c.label) : 'جاهزة'}</em></div>`;
     }
-    $('#rall').innerHTML = '<div class="rv-rh"><span>الغرفة</span><span>المنتظرون</span><span>يخدم الآن</span></div>' + ra;
-    $('#bpull').disabled = !oth.length;
+    $('#rall').innerHTML = '<div class="rv-rh"><span>الغرفة</span><span>تم سحبهم</span><span>يخدم الآن</span></div>' + ra;
+    $('#bpull').disabled = !all.length;
     $('#rmhall').textContent = all.length;
     $('#rmtc').innerHTML = connBadge();
     $('#bnext').classList.toggle('idle', !cur && !!nxt);
-    $('#rpullhint').textContent = oth.length ? oth.length + ' رقم في الغرف الأخرى — اختر واحد' : 'لا توجد أرقام في الغرف الأخرى';
+    $('#rpullhint').textContent = all.length ? 'اختر رقم معيّن (' + all.length + ' في الصالة)' : 'لا توجد أرقام في الصالة';
     if ($('#rpm').classList.contains('on')) drawPull(s);
     const pr = st.perRoom[room] || { done: 0, avgService: 0 };
     const ns = s.tickets.filter((t) => t.room === room && t.status === 'noshow').length;
@@ -2398,7 +2355,7 @@ function viewAdmin() {
   $('#app').innerHTML = `<div class="lt"><div class="bar"><div id="ab"></div><div class="row"><span id="aconn"></span><button class="btn" onclick="location.hash=''">الرئيسية</button><button class="btn" onclick="SS.del('bq_pin');route()">خروج</button></div></div>
   <div class="wrap"><div class="adm-grid">
     <div class="card span12"><div class="h2"><span>🚪 الغرف المتاحة للسحب اليوم</span><span class="row"><button class="btn" id="allon">فتح الكل</button><button class="btn" id="alloff">إغلاق الكل</button></span></div>
-      <div class="rtog" id="rtog"></div><p class="note" style="margin-top:12px">اضغط على الغرفة لفتحها أو إغلاقها. عند إغلاق غرفة يُعاد توزيع منتظريها تلقائياً على الغرف المفتوحة.</p></div>
+      <div class="rtog" id="rtog"></div><p class="note" style="margin-top:12px">اضغط على الغرفة لفتحها أو إغلاقها. الأرقام المنتظرة مشتركة، وأي غرفة تخلص تسحب الرقم التالي.</p></div>
     <div class="card span7"><div class="h2"><span>📊 إحصائيات اليوم</span><button class="btn p" id="csv">تصدير Excel (CSV)</button></div><div class="akpis" id="akp"></div>
       <div class="h2" style="margin-top:22px;font-size:16px">التذاكر حسب الساعة</div><div class="bars" id="hours"></div><div style="height:26px"></div></div>
     <div class="card span5"><div class="h2">🧪 أداء الغرف</div><div id="perroom"></div></div>
@@ -2423,7 +2380,6 @@ function viewAdmin() {
     <div class="f"><label>تنبيه المدير: عدد المنتظرين أكثر من</label><input id="s_mgrMaxCount" type="number" min="1" value="${S.mgrMaxCount || 40}"></div>
     <div class="f full"><label>شريط الإرشادات في شاشة النداء <small style="font-weight:400;color:#5b7b83">— افصل بين كل إرشاد والثاني بنقطة (.)</small></label><textarea id="s_ticker">${esc(S.ticker)}</textarea></div>
     <div class="f full" style="gap:12px">
-      <label class="switch"><input type="checkbox" id="s_allowSteal" ${S.allowSteal ? 'checked' : ''}><i></i>الغرفة الشاغرة تسحب أقدم مريض من الغرف الأخرى إذا فرغت قائمتها</label>
       <label class="switch"><input type="checkbox" id="s_voice" ${S.voice ? 'checked' : ''}><i></i>النداء الصوتي بالعربي في شاشة النداء</label>
       <label class="switch"><input type="checkbox" id="s_autoPrint" ${S.autoPrint ? 'checked' : ''}><i></i>طباعة التذكرة تلقائياً</label>
       <label class="switch"><input type="checkbox" id="s_autoReset" ${S.autoReset ? 'checked' : ''}><i></i>تصفير الأرقام تلقائياً مع بداية كل يوم</label>
@@ -2444,7 +2400,7 @@ function viewAdmin() {
     const g = (k) => $('#s_' + k);
     const ns = { hospital: g('hospital').value.trim(), dept: g('dept').value.trim(), roomCount: +g('roomCount').value, startNumber: +g('startNumber').value || 1,
       avgServiceMin: +g('avgServiceMin').value || 4, pin: P(g('pin').value) || (Sync.secure ? '' : '1234'), roomKey: g('roomKey') ? P(g('roomKey').value) : undefined, ticker: g('ticker').value.trim(),
-      allowSteal: g('allowSteal').checked, voice: g('voice').checked, autoPrint: g('autoPrint').checked, autoReset: g('autoReset').checked,
+      voice: g('voice').checked, autoPrint: g('autoPrint').checked, autoReset: g('autoReset').checked,
       dspWaiting: g('dspWaiting').checked, dspDone: g('dspDone').checked, dspAvg: g('dspAvg').checked, dspRooms: g('dspRooms').checked, ticketEta: g('ticketEta').checked, kioskWaiting: g('kioskWaiting').checked, kioskRooms: g('kioskRooms').checked,
       mgrMaxWait: +g('mgrMaxWait').value || 40, mgrMaxCount: +g('mgrMaxCount').value || 40, mgrPin: P(g('mgrPin').value) || undefined };
     const r = await Sync.dispatch({ type: 'settings', settings: ns, pin: pin() });
@@ -2468,7 +2424,7 @@ function viewAdmin() {
     const s = Sync.state, T = (v) => (v ? fTs.format(new Date(v)) : '');
     const st = { waiting: 'بالانتظار', serving: 'قيد الخدمة', done: 'تم', noshow: 'لم يحضر' };
     const rows = [['رقم التذكرة', 'أولوية', 'الغرفة', 'الحالة', 'وقت الإصدار', 'وقت النداء', 'وقت الانتهاء', 'الانتظار (د)', 'مدة الخدمة (د)', 'محوّل من']];
-    s.tickets.forEach((t) => rows.push([t.label, t.priority ? 'نعم' : 'لا', t.room, st[t.status], T(t.createdAt), T(t.calledAt), T(t.doneAt), t.calledAt ? mins(t.calledAt - t.createdAt) : '', t.doneAt && t.calledAt ? mins(t.doneAt - t.calledAt) : '', t.movedFrom || '']));
+    s.tickets.forEach((t) => rows.push([t.label, t.priority ? 'نعم' : 'لا', t.room || '', st[t.status], T(t.createdAt), T(t.calledAt), T(t.doneAt), t.calledAt ? mins(t.calledAt - t.createdAt) : '', t.doneAt && t.calledAt ? mins(t.doneAt - t.calledAt) : '', t.movedFrom || '']));
     const csv = '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'BloodDraw_Queue_' + s.day + '.csv'; a.click();
   };
@@ -2547,8 +2503,8 @@ function viewAdmin() {
     $('#aconn').innerHTML = connBadge();
     let h = '';
     for (let i = 1; i <= s.settings.roomCount; i++) {
-      const o = QCore.isOpen(s, i), p = !!s.paused[i], cur = QCore.byId(s, s.current[i]), w = QCore.waitingFor(s, i).length;
-      h += `<button class="rt ${o ? 'on' : ''} ${o && p ? 'ps' : ''}" data-r="${i}"><span class="tick">${o ? '✓' : ''}</span><div class="rn">${i}</div><div class="rs">${!o ? 'مغلقة' : p ? 'استراحة' : 'مفتوحة'}</div><div class="rx">${o ? (cur ? 'يخدم ' + esc(cur.label) + ' • ' : '') + 'انتظار ' + w : 'اضغط للفتح'}</div></button>`;
+      const o = QCore.isOpen(s, i), p = !!s.paused[i], cur = QCore.byId(s, s.current[i]);
+      h += `<button class="rt ${o ? 'on' : ''} ${o && p ? 'ps' : ''}" data-r="${i}"><span class="tick">${o ? '✓' : ''}</span><div class="rn">${i}</div><div class="rs">${!o ? 'مغلقة' : p ? 'استراحة' : 'مفتوحة'}</div><div class="rx">${o ? (cur ? 'يخدم ' + esc(cur.label) : 'جاهزة') : 'اضغط للفتح'}</div></button>`;
     }
     $('#rtog').innerHTML = h;
     $('#rtog').querySelectorAll('.rt').forEach((b) => (b.onclick = () => { const r = +b.dataset.r; setRooms((i, o) => (i === r ? !o : o)); }));
@@ -3214,7 +3170,7 @@ void main(){
     const L = st.last, hot = st.fx.some((e) => e.hit);
     g.fillStyle = hot ? '#08414cf0' : '#050e12e6'; g.fillRect(12, 310, 316, 22); g.fillStyle = hot ? '#5ff0ff' : TEAL; g.fillRect(326, 310, 2, 22);
     g.direction = 'rtl'; g.textAlign = 'right'; g.font = '700 11px RUB, sans-serif'; g.fillStyle = hot ? '#fff' : '#cdebe2';
-    g.fillText(L ? `${hot ? 'تم الإسقاط الآن' : 'آخر إسقاط'} — تذكرة ${L.label} على غرفة ${L.room}` : 'بانتظار سحب تذكرة', 318, 321.5);
+    g.fillText(L ? `${hot ? 'تم الإسقاط الآن' : 'آخر إسقاط'} — تذكرة ${L.label} على غرفة ${L.room}` : 'بانتظار نداء رقم', 318, 321.5);
     g.restore(); g.direction = 'inherit';
   }
   /* ---------- خريطة القسم الحية: عرض مداري، كل غرفة قطاع يدور مع بقية الغرف ---------- */
@@ -3262,10 +3218,10 @@ void main(){
       const state = !r.open ? 'مغلقة' : r.p ? 'استراحة' : null;
       g.fillStyle = '#eafaf6';
       if (state) { g.font = '700 10px RUB, sans-serif'; g.fillText(`غرفة ${r.n}`, x + bw / 2, y + 9); g.font = '8.5px RUB, sans-serif'; g.fillStyle = r.p && r.open ? '#fbbf24' : '#94a3b8'; g.fillText(state, x + bw / 2, y + 20.5); }
-      else { dot(x + 14, y + 14, 10.5, col, 1); g.fillStyle = '#04121a'; g.font = '700 11px RUB, sans-serif'; g.fillText(String(r.w), x + 14, y + 14.5); g.fillStyle = '#eafaf6'; g.font = '700 10.5px RUB, sans-serif'; g.fillText(`غرفة ${r.n}`, x + 43, y + 14.5); }
+      else { dot(x + 14, y + 14, 10.5, col, 1); g.fillStyle = '#04121a'; g.font = '700 11px RUB, sans-serif'; g.fillText(String(r.done), x + 14, y + 14.5); g.fillStyle = '#eafaf6'; g.font = '700 10.5px RUB, sans-serif'; g.fillText(`غرفة ${r.n}`, x + 43, y + 14.5); }
     });
     /* المركز: المنتظرون في الصالة */
-    const total = o.rooms.reduce((s, r) => s + r.w, 0);
+    const total = o.list.length;
     glow(CX, CY, '#4fe8c0', 66, .75);
     for (let k = 0; k < 2; k++) { const u = (t * .45 + k * .5) % 1; arc(38 + u * 18, 0, TAU, `rgba(79,232,192,${(1 - u) * .5})`, 1); }
     dot(CX, CY, 39, '#04151a', 1); arc(39, 0, TAU, '#4fe8c0', 2.2); arc(34, t * .8, t * .8 + 1.6, '#a7f3d0', 1.2); arc(34, t * .8 + Math.PI, t * .8 + Math.PI + 1.6, '#a7f3d0', 1.2);
@@ -3313,7 +3269,7 @@ function mgData(s) {
 function mgEvents(s) {
   const ev = [];
   s.tickets.forEach((t) => {
-    ev.push({ at: t.createdAt, c: '#38bdf8', x: `🎫 تذكرة ${t.label} صدرت للغرفة ${t.room}` });
+    ev.push({ at: t.createdAt, c: '#38bdf8', x: `🎫 تذكرة ${t.label} صدرت` });
     if (t.calledAt) ev.push({ at: t.calledAt, c: '#a78bfa', x: `📣 الغرفة ${t.room} نادت ${t.label} بعد ${mins(t.calledAt - t.createdAt)} د` });
     if (t.doneAt && t.status !== 'noshow') ev.push({ at: t.doneAt, c: '#4ade80', x: `✅ اكتمل سحب ${t.label} — غرفة ${t.room}` });
   });
@@ -3382,7 +3338,7 @@ function viewManager() {
     const pop = $('#tkpop'), d = tk.d; pop.hidden = !tk.open || !d; if (pop.hidden) return;
     const late = tk.open === 'late' || tk.open === 'long';
     const rows = late ? (tk.open === 'late' ? d.late : d.waiting.slice().sort((a, b) => d.age(b) - d.age(a)).slice(0, 12)).map((t) => `<span><b>${t.label}</b> · ${Math.round(d.age(t))} د</span>`)
-      : d.rooms.map((r) => `<span><b>غرفة ${r.n}</b> · ${!r.open ? 'مغلقة' : r.p ? 'استراحة' : 'فعّالة'} · ينتظر ${r.w} · سُحبوا ${r.done}</span>`);
+      : d.rooms.map((r) => `<span><b>غرفة ${r.n}</b> · ${!r.open ? 'مغلقة' : r.p ? 'استراحة' : 'فعّالة'} · سُحبوا ${r.done}</span>`);
     html('tkpop', `<h4>${late ? 'المنتظرون (رقم التذكرة ومدة الانتظار)' : 'حالة الغرف'}<button id="tkx">✕</button></h4><div>${rows.join('') || '<span>لا يوجد</span>'}</div>`);
   }
   function mgBar(d) {
@@ -3437,11 +3393,11 @@ function viewManager() {
   const gst = { v: 0, s: 0 }, cst = { v: 0 }, ost = { s: null, r: 0 }, mst = { fx: [], seen: null, ever: new Set(), last: null };
   const roomHit = (n) => { const e = document.querySelectorAll('#mgr .mgr')[n - 1]; if (e && e.animate) e.animate([{ boxShadow: '0 0 0 2px #38e8ff, 0 0 30px #38e8ff', transform: 'scale(1.035)' }, { boxShadow: '0 0 0 0 #38e8ff00', transform: 'scale(1)' }], { duration: 1100, easing: 'ease-out' }); };
   function mgMap(d) {
-    const ids = new Set(d.waiting.map((t) => t.id));
-    if (mst.seen) d.waiting.filter((t) => !mst.seen.has(t.id) && !mst.ever.has(t.id)).slice(-6).forEach((t, k) => mst.fx.push({ kind: 'new', label: t.label, room: t.room, delay: k * 1.3 }));
-    if (!mst.seen && d.waiting.length) { const l = d.waiting.reduce((a, b) => (b.createdAt > a.createdAt ? b : a)); mst.last = { label: l.label, room: l.room }; }
-    d.waiting.forEach((t) => mst.ever.add(t.id));
-    mst.seen = ids;
+    /* الحركة على الخريطة لحظة ما غرفة تسحب رقم */
+    const calls = d.rooms.filter((r) => r.cur).map((r) => r.cur);
+    if (mst.primed) calls.filter((t) => !mst.ever.has(t.id)).forEach((t, k) => mst.fx.push({ kind: 'new', label: t.label, room: t.room, delay: k * 1.3 }));
+    mst.primed = true; calls.forEach((t) => mst.ever.add(t.id));
+    if (!mst.last && calls.length) { const l = calls.reduce((a, b) => (b.calledAt > a.calledAt ? b : a)); mst.last = { label: l.label, room: l.room }; }
     const byAge = d.waiting.slice().sort((a, b) => a.createdAt - b.createdAt);
     view.map = { total: d.st.issued, hit: roomHit,
       list: byAge.map((t) => ({ label: t.label, room: t.room })),
@@ -3491,15 +3447,15 @@ function viewManager() {
     set('hi', hr < 12 ? 'صباح الخير' : 'مساء الخير');
     set('hid', new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(d.now)) + ' · قسم سحب الدم · ' + d.waiting.length + ' في الانتظار');
 
-    const share = Math.ceil(d.maxN / Math.max(1, d.active));
+    
     html('mgr', d.rooms.map((r) => {
-      const l = mgLv(Math.max(r.w / share, r.longest / d.maxW));
-      const c = !r.open ? '#64748b' : r.p ? '#94a3b8' : MG_LV[l][1];
-      const state = !r.open ? 'مغلقة' : r.p ? '⏸ استراحة' : MG_LV[l][2] + ' ' + MG_LV[l][0];
+      const l = 0;
+      const c = !r.open ? '#64748b' : r.p ? '#94a3b8' : r.cur ? '#38bdf8' : '#22c55e';
+      const state = !r.open ? 'مغلقة' : r.p ? '⏸ استراحة' : r.cur ? '● تسحب' : '✓ شاغرة';
       const part = d.st.done ? Math.round((r.done / d.st.done) * 100) : 0;
       return `<article class="mgr ${r.open ? '' : 'off'} ${r.open && !r.p && l === 3 ? 'crit' : ''}" style="--c:${c};--p:${part}%"><header><span>غرفة <b>${r.n}</b></span><em>${state}</em></header>
         <div class="body"><div class="cur"><b>${r.cur ? r.cur.label : '—'}</b><small>${r.cur ? 'قيد السحب ' + mins(d.now - r.cur.calledAt) + ' د' : r.open && !r.p ? 'شاغرة' : 'غير فعّالة'}</small></div>
-        <div class="st"><b>${r.done}</b><small>تم السحب</small></div><div class="st"><b>${r.w}</b><small>في الانتظار</small></div></div><div class="bar2" title="حصتها من الإنتاج ${part}%"><i></i></div></article>`;
+        <div class="st"><b>${r.done}</b><small>تم السحب</small></div><div class="st"><b>${r.avg ? r.avg.toFixed(1) : '—'}</b><small>متوسط (د)</small></div></div><div class="bar2" title="حصتها من الإنتاج ${part}%"><i></i></div></article>`;
     }).join(''));
     const hrs = Object.keys(d.st.hourly).map(Number), to = Math.max(14, new Date(d.now).getHours(), ...hrs), from = Math.min(7, to - 6, ...hrs);
     view.values = []; view.labels = [];
